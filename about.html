@@ -45,7 +45,7 @@
         <div class="page-body">
           <p>我写了十年 Java，主要做架构，工作中曾引入 Apache Pulsar 和 Spring 生态的组件。现在转向 AI 工程，最感兴趣的是那些只有在系统出错时才会浮现的问题。</p>
 <p>以前处理消息重投，要判断一条消息是不是已经消费过。今天让 Agent 创建工单，同一个问题换了个样子：模型重新规划后，连调用 ID 都变了。应该由谁来判断这是一次重试？</p>
-<p>我在 <a href="/lab/agent-retry/">Chao Lab 第 001 期</a> 用一个小型 SQLite 实验拆解了这个问题。你可以<a href="/#experiment">切换去重策略</a>，也可以直接下载脚本，改掉故障位置，看看结论是否还成立。</p>
+<p>我在 <a href="/lab/agent-retry/">Chao Lab 第 001 期</a> 用 SQLite 拆解了这个问题。<a href="/lab/pulsar-ack/">第 002 期</a> 又在 Pulsar 上复现了一次消费者崩溃。你可以<a href="/#experiment">切换去重策略</a>，也可以下载脚本，改掉故障位置，看看结论是否还成立。</p>
 <p><a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub · DoChaoing</a> · <a href="/subscribe/">订阅实验与文章</a></p>
 <h2 id="关于-Chao-Lab"><a href="#关于-Chao-Lab" class="headerlink" title="关于 Chao Lab"></a>关于 Chao Lab</h2><p>这里收录我的 AI 工程笔记和故障实验。</p>
 <p>核心方向是：<strong>从开源项目出发，把大模型技术做成可以运行、评测和部署的工程系统。</strong></p>

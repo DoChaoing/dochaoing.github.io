@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>工单已提交，Pulsar 消费者在 ACK 前退出：为什么只按消息 ID 去重还会多一张？ · Chao Lab</title>
+  <meta name="description" content="消费者提交 SQLite 后未 ACK 就退出，生产者又补发同一命令。对比三组真实 Pulsar 消费记录，区分消息标识与业务意图。">
+  <meta property="og:title" content="工单已提交，Pulsar 消费者在 ACK 前退出：为什么只按消息 ID 去重还会多一张？ · Chao Lab">
+  <meta property="og:description" content="消费者提交 SQLite 后未 ACK 就退出，生产者又补发同一命令。对比三组真实 Pulsar 消费记录，区分消息标识与业务意图。">
+  <meta name="theme-color" content="#0b0d0f">
+  <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/css/lab.css">
+  <script defer src="/js/lab.js"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body class="post-page">
+  <header class="mast">
+  <div class="wrap">
+    <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
+    <nav aria-label="主导航">
+      
+        <a href="/#experiment">实验室</a>
+      
+        <a href="/archives/">文章</a>
+      
+        <a href="/projects/">项目</a>
+      
+        <a href="/about.html">关于</a>
+      
+    </nav>
+    <div class="actions">
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/dochaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
+    </div>
+  </div>
+</header>
+
+  
+  <main class="site-main">
+    <div class="container">
+      <article class="post hover-lift">
+  <header class="post-header">
+    <h1 class="post-title">
+      
+        <a href="/lab/pulsar-ack/">工单已提交，Pulsar 消费者在 ACK 前退出：为什么只按消息 ID 去重还会多一张？</a>
+      
+    </h1>
+    <div class="post-meta">
+      <time datetime="2026-12-18T08:10:00.000Z">
+        2026-12-18
+      </time>
+      
+        <span class="separator">•</span>
+        
+          <a href="/categories/%E6%95%85%E9%9A%9C%E5%AE%9E%E9%AA%8C/">故障实验</a>
+        
+      
+    </div>
+  </header>
+  
+  <div class="post-content">
+    
+      <p><strong>Chao Lab · AI 系统故障实验 02</strong>　｜　Apache Pulsar 4.0.14 · Python 客户端 3.8.0 · SQLite</p>
+<p>上期，用户确实想要两张标题相同的工单。这次把问题反过来：用户只确认了一次操作 <code>op-1</code>。消息在消费端重投一次，发送端又发布了一次。数据库里应该始终只有一行。</p>
+<p>最有意思的是中间那组实验：我让消费者用 Pulsar 的消息 ID 去重。杀掉进程、重新连接、消费成功，数据库里只有一张工单。到这里，测试是绿的。再让生产者把同一个操作重新发一遍，数据库里立刻出现了第二张。</p>
+<h2 id="先看证据：三次交付到底是不是同一条消息？"><a href="#先看证据：三次交付到底是不是同一条消息？" class="headerlink" title="先看证据：三次交付到底是不是同一条消息？"></a>先看证据：三次交付到底是不是同一条消息？</h2><p>这是按消息 ID 去重那组的原始记录。消息 ID 取自客户端 <code>message_id().serialize().hex()</code>，没有把业务 ID 当成消息 ID。不同运行分配到的具体值会变。</p>
+<table>
+<thead>
+<tr>
+<th>消费者观察到的事件</th>
+<th>消息 ID</th>
+<th>操作 ID</th>
+<th>工单动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>写入后退出，未 ACK</td>
+<td><code>08071000</code></td>
+<td><code>op-1</code></td>
+<td>新建</td>
+</tr>
+<tr>
+<td>重连原订阅，Broker 重投</td>
+<td><code>08071000</code></td>
+<td><code>op-1</code></td>
+<td>复用</td>
+</tr>
+<tr>
+<td>生产者再次发布同一命令</td>
+<td><code>08071001</code></td>
+<td><code>op-1</code></td>
+<td>新建</td>
+</tr>
+</tbody></table>
+<p>第二行是同一条已存储消息的再次交付。第三行则是生产者第二次调用 <code>send</code>，Broker 接受并保存了一条新消息。它的正文和用户意图都没变，存储位置变了。以消息 ID 为键的唯一约束自然允许这次写入。</p>
+<p>这里特意用第二次显式发送模拟应用层补发，例如发件任务已经成功投递，却在记录发送成功之前崩溃。实验没有注入生产者网络故障，也没有把客户端内部的发送重试当成一次新发布。</p>
+<h2 id="让消费者真的退出"><a href="#让消费者真的退出" class="headerlink" title="让消费者真的退出"></a>让消费者真的退出</h2><pre><code class="hljs text">发布者           Pulsar             消费者 A             SQLite
+   ├─ op-1 ──────▶ M1 ───────────────▶│                   │
+   │                 │                ├─ 写入并提交 ─────▶ 1
+   │                 │                × os._exit(73)
+   │                 │                  尚未 ACK
+   │                 │             消费者 B
+   │                 ├─ 再交付 M1 ───▶│── 去重判断 ──────▶ ?
+   │                 │◀──── ACK ──────┤
+   ├─ 补发 op-1 ──▶ M2 ───────────────▶│── 去重判断 ──────▶ ?</code></pre>
+
+<p>每组使用新建的持久化主题和同名独占订阅。发送前先建好订阅，关闭批量发送。首个消费者是独立子进程，写入工单和消费记录，退出事务后直接调用 <code>os._exit(73)</code>。父进程核对退出码，用另一个客户端连接原订阅。没有调用 <code>negative_acknowledge</code>，也没有手动把第一条消息塞回队列。</p>
+<p><strong>工单表和消费记录表必须分开。</strong> 如果日志只写在成功建单的分支，去重后你会误以为 Broker 从没重投。这里每次处理都写 <code>receipts</code>，只有创建新工单时才写 <code>tickets</code>，两张表在同一个 SQLite 事务里提交。</p>
+<h2 id="三种去重策略，一组对照"><a href="#三种去重策略，一组对照" class="headerlink" title="三种去重策略，一组对照"></a>三种去重策略，一组对照</h2><p>每个数字都是对应步骤结束后查询 <code>COUNT(*)</code> 得到的累计工单数。预期是 <code>1 → 1 → 1</code>。</p>
+<table>
+<thead>
+<tr>
+<th>唯一键策略</th>
+<th align="right">首次提交</th>
+<th align="right">重投后</th>
+<th align="right">重新发布后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>不去重</td>
+<td align="right">1</td>
+<td align="right">2</td>
+<td align="right">3</td>
+</tr>
+<tr>
+<td>租户 + 消息 ID（单主题）</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">2</td>
+</tr>
+<tr>
+<td>租户 + 业务操作 ID</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">1</td>
+</tr>
+</tbody></table>
+<p>三个独立主题里，消费者都处理了三次，退出码都是 73。<strong>最后一行保证的是本实验中的工单只有一条，处理函数仍然跑了三次。</strong> 如果函数还调用了外部邮件接口，SQLite 里的唯一约束不会自动阻止第三方重复发邮件。</p>
+<h2 id="复现这-9-次交付"><a href="#复现这-9-次交付" class="headerlink" title="复现这 9 次交付"></a>复现这 9 次交付</h2><p>在安装了 Docker、Python 3.9 和 <code>venv</code> 的环境执行。确保本机 6650 端口空闲。用的是本地临时单节点 Pulsar，脚本退出时清理容器。首次运行需要下载镜像。</p>
+<pre><code class="hljs bash">git <span class="hljs-built_in">clone</span> https://github.com/DoChaoing/chao-lab.git
+<span class="hljs-built_in">cd</span> chao-lab/02-pulsar-ack
+python3 -m venv .venv
+<span class="hljs-built_in">source</span> .venv/bin/activate
+python3 -m pip install -r requirements.txt
+sh run.sh &gt; my-run.json
+python3 -c <span class="hljs-string">&#x27;import json; print(&#123;k:v[&quot;counts&quot;] for k,v in json.load(open(&quot;my-run.json&quot;)).items()&#125;)&#x27;</span></code></pre>
+
+<p><a target="_blank" rel="noopener" href="https://github.com/DoChaoing/chao-lab/blob/main/02-pulsar-ack/experiment.py">实验代码</a> · <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/chao-lab/blob/main/02-pulsar-ack/run.sh">容器启动脚本</a> · <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/chao-lab/blob/main/02-pulsar-ack/results.json">原始 JSON</a></p>
+<p>脚本检查三件事：子进程是否在指定位置退出、前两次交付的消息 ID 是否相同且与第三次不同、三次计数是否符合预期。首次运行环境为 macOS arm64、OrbStack、Python 3.9.6。业务命令由脚本固定生成，未调用大模型。</p>
+<h2 id="为什么不把-ACK-直接挪到前面？"><a href="#为什么不把-ACK-直接挪到前面？" class="headerlink" title="为什么不把 ACK 直接挪到前面？"></a>为什么不把 ACK 直接挪到前面？</h2><p>先 ACK 再提交会打开另一个窗口：Broker 已接受 ACK，数据库还没提交，消费者退出。原来的重复执行风险就变成了任务丢失风险。这是时序推演，未纳入上表实测。</p>
+<p>我的选择是先把业务结果与幂等记录原子提交，再 ACK。消费端要能接受结果已经存在；如果处理同一操作时参数变化，应该明确报冲突。要是两个不同用户真的分别确认了相同内容，必须产生新的操作 ID。这正是<a href="https://dochaoing.github.io/lab/agent-retry/">第一期实验</a>验证的反例。</p>
+<h2 id="用在实际系统前，还有三个边界"><a href="#用在实际系统前，还有三个边界" class="headerlink" title="用在实际系统前，还有三个边界"></a>用在实际系统前，还有三个边界</h2><ol>
+<li><strong>标识的作用域。</strong> 实验只处理一个租户的一类操作、每组只用一个非分区主题。跨主题追踪消息时应保留主题和分区上下文。多工具共享幂等表时，还要区分操作类型。</li>
+<li><strong>谁分配操作 ID。</strong> 在业务层确认写操作时生成并保存，补发和重新规划应沿用它。若发布者每次补发都重新生成 UUID，消费端无法推断两条消息对应一次用户确认。</li>
+<li><strong>记录保留多久。</strong> 清理周期要覆盖消息保留、死信回放、人工补发等实际窗口。若允许长期重放，优先用业务表的持久唯一约束。这个实验没有模拟键过期、Broker 故障或跨系统事务。</li>
+</ol>
+<p>Pulsar 的生产端去重可以减少特定生产者、序列号范围内的重复写入。这里两次显式发送没有复用序列号。Pulsar 事务也不能自动将任意外部 SQLite 写入纳入它的原子提交范围。讨论“只执行一次”时，要先指出究竟在哪个系统里数什么。</p>
+<h3 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h3><ul>
+<li><a target="_blank" rel="noopener" href="https://pulsar.apache.org/docs/4.0.x/concepts-messaging/#message-redelivery">Pulsar 4.0：消息确认与重投</a></li>
+<li><a target="_blank" rel="noopener" href="https://pulsar.apache.org/docs/4.0.x/cookbooks-deduplication/">Pulsar 4.0：生产端消息去重</a></li>
+<li><a target="_blank" rel="noopener" href="https://pulsar.apache.org/docs/4.0.x/txn-what/">Pulsar 4.0：事务</a></li>
+</ul>
+
+    
+  </div>
+  
+  
+    
+      <nav class="reading-path" aria-label="可靠 Agent 系列">
+        <h2>系列阅读 · 一张工单的故障链路</h2>
+        
+          <a href="/lab/agent-retry/" ><small>LAB 001</small><span>一次重试与一次新意图，如何区分？ →</span></a>
+        
+          <a href="/notes/spring-agent-outbox/" ><small>架构笔记</small><span>生产端：从 Spring 事务到 Outbox →</span></a>
+        
+          <a href="/lab/pulsar-ack/" aria-current="page"><small>LAB 002</small><span>消费端：同一条消息重投，还是生产者补发？（本篇）</span></a>
+        
+      </nav>
+    
+    <div class="links">
+      <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
+      <a href="/#experiment">查看实验回放 →</a>
+    </div>
+  
+  
+  <footer class="post-footer">
+    <div class="post-tags">
+      
+        <a href="/tags/Agent/">#Agent</a>
+      
+        <a href="/tags/%E5%B9%82%E7%AD%89/">#幂等</a>
+      
+        <a href="/tags/Pulsar/">#Pulsar</a>
+      
+        <a href="/tags/%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/">#消息队列</a>
+      
+    </div>
+  </footer>
+  
+</article>
+
+      
+      <!-- 上一篇/下一篇導航 -->
+      <nav class="post-nav">
+        
+        
+          <a href="/notes/spring-agent-outbox/" class="next">
+            Spring 事务提交了，Agent 的任务为什么还会丢？ →
+          </a>
+        
+      </nav>
+    </div>
+  </main>
+  
+  <footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/ai-learning/">AI 学习</a>
+    <a href="/interview/">AI 面试</a>
+    <a target="_blank" rel="noopener" href="https://github.com/dochaoing">GitHub ↗</a>
+    <a href="/atom.xml">RSS ↗</a>
+  </div>
+</footer>
+
+</body>
+</html>

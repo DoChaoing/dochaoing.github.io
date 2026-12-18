@@ -43,8 +43,11 @@
       <article class="page-content">
         <h1 class="page-title">AI 项目实战</h1>
         <div class="page-body">
-          <h2 id="Chao-Lab-001-·-工具调用的可靠性"><a href="#Chao-Lab-001-·-工具调用的可靠性" class="headerlink" title="Chao Lab 001 · 工具调用的可靠性"></a>Chao Lab 001 · 工具调用的可靠性</h2><p>一次建单超时、一次自动重试、一次用户主动再建。用四种去重策略对比，再让进程在 SQLite 提交前后退出，检查恢复时能否识别已完成的操作。</p>
-<p><a href="/#experiment">交互回放</a> · <a href="/lab/agent-retry/">实验报告</a> · <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/chao-lab">GitHub 仓库</a> · <a href="/lab/files/lab.py">主程序</a> · <a href="/lab/files/test_recovery.py">故障测试</a></p>
+          <h2 id="Chao-Lab-002-·-写入成功，消息还没确认"><a href="#Chao-Lab-002-·-写入成功，消息还没确认" class="headerlink" title="Chao Lab 002 · 写入成功，消息还没确认"></a>Chao Lab 002 · 写入成功，消息还没确认</h2><p>消费者在 SQLite 提交后直接退出，另一个进程从同一订阅收取未确认消息。随后，生产者补发同一业务操作。用 9 条交付记录检查消息 ID 的去重边界。</p>
+<p><a href="/#pulsar-ack">交互回放</a> · <a href="/lab/pulsar-ack/">实验报告</a> · <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/chao-lab/tree/main/02-pulsar-ack">原始数据与源码</a></p>
+<p>配套架构笔记：<a href="/notes/spring-agent-outbox/">Spring 事务提交了，Agent 的任务为什么还会丢？</a></p>
+<h2 id="Chao-Lab-001-·-工具调用的可靠性"><a href="#Chao-Lab-001-·-工具调用的可靠性" class="headerlink" title="Chao Lab 001 · 工具调用的可靠性"></a>Chao Lab 001 · 工具调用的可靠性</h2><p>一次建单超时、一次自动重试、一次用户主动再建。用四种去重策略对比，再让进程在 SQLite 提交前后退出，检查恢复时能否识别已完成的操作。</p>
+<p><a href="/#agent-retry">交互回放</a> · <a href="/lab/agent-retry/">实验报告</a> · <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/chao-lab">GitHub 仓库</a> · <a href="/lab/files/lab.py">主程序</a> · <a href="/lab/files/test_recovery.py">故障测试</a></p>
 <h2 id="新手可以先做的项目"><a href="#新手可以先做的项目" class="headerlink" title="新手可以先做的项目"></a>新手可以先做的项目</h2><h3 id="7-个-Python-AI-小项目｜已发布"><a href="#7-个-Python-AI-小项目｜已发布" class="headerlink" title="7 个 Python AI 小项目｜已发布"></a>7 个 Python AI 小项目｜已发布</h3><p>从模型调用逐步进入界面、API、检索、Agent 和模型原理。每个项目只增加一个核心概念，并提供最小验收标准。</p>
 <ul>
 <li><a href="/2026/08/11/2026-Python%E6%96%B0%E6%89%8B%E5%8F%AF%E4%B8%8A%E6%89%8B%E7%9A%84%E5%BC%80%E6%BA%90AI%E9%A1%B9%E7%9B%AE/">查看 7 个两天内能完成的项目</a></li>

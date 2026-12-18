@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Chao Lab · AI 系统实验室</title>
+  <meta name="description" content="我是 Chao，做了十年 Java 与系统架构。在这里用可复现的实验研究 AI Agent、分布式系统与故障恢复。">
+  <meta property="og:title" content="Chao Lab · AI 系统实验室">
+  <meta property="og:description" content="我是 Chao，做了十年 Java 与系统架构。在这里用可复现的实验研究 AI Agent、分布式系统与故障恢复。">
+  <meta name="theme-color" content="#0b0d0f">
+  <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/css/lab.css">
+  <script defer src="/js/lab.js"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <header class="mast">
+  <div class="wrap">
+    <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
+    <nav aria-label="主导航">
+      
+        <a href="/#experiment">实验室</a>
+      
+        <a href="/archives/">文章</a>
+      
+        <a href="/projects/">项目</a>
+      
+        <a href="/about.html">关于</a>
+      
+    </nav>
+    <div class="actions">
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/dochaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
+    </div>
+  </div>
+</header>
+
+  <main class="wrap home">
+    <section class="hero">
+      <div class="intro">
+        <div class="eyebrow"><i></i> CHAO / ENGINEERING NOTES</div>
+        <h1>AI 系统实验室<span>.</span></h1>
+        <p>我是 Chao，写了十年 Java，做过分布式系统架构。<br>现在用可复现的实验，研究 AI Agent 在故障中如何恢复。</p>
+        <div class="links">
+          <a class="primary" href="#experiment">探索实验 <span>↓</span></a>
+          <a href="/about.html">关于我 <span>↗</span></a>
+        </div>
+      </div>
+      <div class="terrain" aria-hidden="true">
+        <canvas id="signal" width="1240" height="740"></canvas>
+      </div>
+    </section>
+
+    <section id="experiment">
+      <div class="section-title"><h2>故障实验</h2><small>EXPERIMENTS</small><a href="/projects/">项目索引 →</a></div>
+      <div class="feature" id="pulsar-ack">
+        <div class="copy">
+          <div class="eyebrow">LAB 002 <b>/</b> APACHE PULSAR</div>
+          <h3><a href="/lab/pulsar-ack/">写完工单，还没 ACK，<br>消费者突然退出了。</a></h3>
+          <p>一次用户确认，三次消息交付。切换去重策略，对照真实的 Pulsar 消息 ID，看看哪一张工单是多出来的。</p>
+          <div class="links">
+            <a href="/lab/pulsar-ack/">阅读实验报告 <span>→</span></a>
+            <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/chao-lab/tree/main/02-pulsar-ack">实验源码 <span>↗</span></a>
+          </div>
+        </div>
+        
+<div class="replay broker">
+  <div class="replay-header"><span><b>&gt;_</b> 消费记录</span><small>Pulsar 4.0.14</small></div>
+  <fieldset>
+    <legend>切换 Pulsar 消费端去重策略</legend>
+    
+      <label><input type="radio" name="broker-policy" value="none" ><span>不去重</span></label>
+    
+      <label><input type="radio" name="broker-policy" value="message" checked><span>消息 ID</span></label>
+    
+      <label><input type="radio" name="broker-policy" value="operation" ><span>操作 ID</span></label>
+    
+  </fieldset>
+  <div aria-live="polite">
+    
+      <div class="result" data-policy="none">
+        <div class="trace head"><span>事件</span><span>消息 ID</span><span>动作</span><span>累计</span></div>
+        
+          <div class="trace">
+            <span>提交后退出</span>
+            <code>08051000</code>
+            <span>新建</span>
+            <span>1 张</span>
+          </div>
+        
+          <div class="trace">
+            <span>Broker 重投</span>
+            <code>08051000</code>
+            <span>新建</span>
+            <span>2 张</span>
+          </div>
+        
+          <div class="trace">
+            <span>应用补发</span>
+            <code>08051001</code>
+            <span>新建</span>
+            <span>3 张</span>
+          </div>
+        
+        <div class="verdict ">
+          <strong>共 3 张</strong><span>每次交付都创建了工单</span>
+        </div>
+      </div>
+    
+      <div class="result" data-policy="message">
+        <div class="trace head"><span>事件</span><span>消息 ID</span><span>动作</span><span>累计</span></div>
+        
+          <div class="trace">
+            <span>提交后退出</span>
+            <code>08071000</code>
+            <span>新建</span>
+            <span>1 张</span>
+          </div>
+        
+          <div class="trace">
+            <span>Broker 重投</span>
+            <code>08071000</code>
+            <span>复用</span>
+            <span>1 张</span>
+          </div>
+        
+          <div class="trace">
+            <span>应用补发</span>
+            <code>08071001</code>
+            <span>新建</span>
+            <span>2 张</span>
+          </div>
+        
+        <div class="verdict ">
+          <strong>共 2 张</strong><span>挡住了重投，没挡住补发</span>
+        </div>
+      </div>
+    
+      <div class="result" data-policy="operation">
+        <div class="trace head"><span>事件</span><span>消息 ID</span><span>动作</span><span>累计</span></div>
+        
+          <div class="trace">
+            <span>提交后退出</span>
+            <code>08091000</code>
+            <span>新建</span>
+            <span>1 张</span>
+          </div>
+        
+          <div class="trace">
+            <span>Broker 重投</span>
+            <code>08091000</code>
+            <span>复用</span>
+            <span>1 张</span>
+          </div>
+        
+          <div class="trace">
+            <span>应用补发</span>
+            <code>08091001</code>
+            <span>复用</span>
+            <span>1 张</span>
+          </div>
+        
+        <div class="verdict pass">
+          <strong>共 1 张</strong><span>同一操作始终复用首张工单</span>
+        </div>
+      </div>
+    
+  </div>
+</div>
+
+      </div>
+      <div class="feature" id="agent-retry">
+        <div class="copy">
+          <div class="eyebrow">LAB 001 <b>/</b> AGENT RELIABILITY</div>
+          <h3><a href="/lab/agent-retry/">Agent 调工具超时了，<br>工单到底建了几张？</a></h3>
+          <p>第一次建单成功，响应却丢了。Agent 自动重试后，用户又要一张相同的工单。四种去重策略，谁能交付恰好两张？</p>
+          <div class="links">
+            <a href="/lab/agent-retry/">阅读实验报告 <span>→</span></a>
+            <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/chao-lab/tree/main/01-agent-retry">实验源码 <span>↗</span></a>
+          </div>
+        </div>
+        
+<div class="replay">
+  <div class="replay-header"><span><b>&gt;_</b> 实验回放</span><small>Python / SQLite</small></div>
+  <fieldset>
+    <legend>切换工单服务的去重策略</legend>
+    
+      <label><input type="radio" name="policy" value="none" ><span>不去重</span></label>
+    
+      <label><input type="radio" name="policy" value="call" ><span>调用 ID</span></label>
+    
+      <label><input type="radio" name="policy" value="payload" ><span>参数</span></label>
+    
+      <label><input type="radio" name="policy" value="intent" checked><span>操作 ID</span></label>
+    
+  </fieldset>
+  <div aria-live="polite">
+    
+      <div class="result" data-policy="none">
+        
+          <div class="step"><span>01</span><span>首次建单</span><code>op-1 / call-1</code><strong>响应超时</strong></div>
+        
+          <div class="step"><span>02</span><span>自动重试</span><code>op-1 / call-2</code><strong>工单 #2</strong></div>
+        
+          <div class="step"><span>03</span><span>用户再建</span><code>op-2 / call-3</code><strong>工单 #3</strong></div>
+        
+        <div class="verdict ">
+          <strong>共 3 张</strong><span>重试创建了第 2 张工单</span>
+        </div>
+      </div>
+    
+      <div class="result" data-policy="call">
+        
+          <div class="step"><span>01</span><span>首次建单</span><code>op-1 / call-1</code><strong>响应超时</strong></div>
+        
+          <div class="step"><span>02</span><span>自动重试</span><code>op-1 / call-2</code><strong>工单 #2</strong></div>
+        
+          <div class="step"><span>03</span><span>用户再建</span><code>op-2 / call-3</code><strong>工单 #3</strong></div>
+        
+        <div class="verdict ">
+          <strong>共 3 张</strong><span>重试换了调用 ID，重复建单</span>
+        </div>
+      </div>
+    
+      <div class="result" data-policy="payload">
+        
+          <div class="step"><span>01</span><span>首次建单</span><code>op-1 / call-1</code><strong>响应超时</strong></div>
+        
+          <div class="step"><span>02</span><span>自动重试</span><code>op-1 / call-2</code><strong>工单 #1</strong></div>
+        
+          <div class="step"><span>03</span><span>用户再建</span><code>op-2 / call-3</code><strong>工单 #1</strong></div>
+        
+        <div class="verdict ">
+          <strong>共 1 张</strong><span>新请求参数相同，被误判为重试</span>
+        </div>
+      </div>
+    
+      <div class="result" data-policy="intent">
+        
+          <div class="step"><span>01</span><span>首次建单</span><code>op-1 / call-1</code><strong>响应超时</strong></div>
+        
+          <div class="step"><span>02</span><span>自动重试</span><code>op-1 / call-2</code><strong>工单 #1</strong></div>
+        
+          <div class="step"><span>03</span><span>用户再建</span><code>op-2 / call-3</code><strong>工单 #2</strong></div>
+        
+        <div class="verdict pass">
+          <strong>共 2 张</strong><span>重试复用旧单，新请求独立建单</span>
+        </div>
+      </div>
+    
+  </div>
+</div>
+
+      </div>
+    </section>
+    <section id="notes">
+      <div class="section-title"><h2>工程笔记</h2><small>JOURNAL</small><a href="/archives/">全部 32 篇 →</a></div>
+      
+        <a class="entry" href="/notes/spring-agent-outbox/">
+          <time>2026.12.18</time>
+          <strong>Spring 事务提交了，Agent 的任务为什么还会丢？</strong>
+          <small>架构笔记</small>
+          <span>↗</span>
+        </a>
+      
+        <a class="entry" href="/2026/11/19/2026-Agent%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86-%E4%BB%8E%E6%96%87%E4%BB%B6%E5%88%B0mem0%E4%B8%8EZep/">
+          <time>2026.11.19</time>
+          <strong>Agent 长期记忆：从文件到 mem0 与 Zep</strong>
+          <small>AI 应用实战</small>
+          <span>↗</span>
+        </a>
+      
+        <a class="entry" href="/2026/11/19/2026-LLMAPI%E5%85%A5%E9%97%A8-Messages%E4%B8%8E%E6%B5%81%E5%BC%8F%E5%93%8D%E5%BA%94/">
+          <time>2026.11.19</time>
+          <strong>LLM API 调用入门：messages、流式响应与错误处理</strong>
+          <small>AI 学习路线</small>
+          <span>↗</span>
+        </a>
+      
+        <a class="entry" href="/2026/11/19/2026-MCP%E5%85%A5%E9%97%A8-%E5%8D%8F%E8%AE%AE%E4%B8%8E%E7%AC%AC%E4%B8%80%E4%B8%AAMCP%E5%B7%A5%E5%85%B7/">
+          <time>2026.11.19</time>
+          <strong>MCP 入门：协议拆解与开发第一个 MCP 工具</strong>
+          <small>AI 应用实战</small>
+          <span>↗</span>
+        </a>
+      
+        <a class="entry" href="/2026/11/19/2026-%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8EToken%E8%AE%A1%E8%B4%B9-%E7%9C%81%E9%92%B1%E5%8E%9F%E7%90%86/">
+          <time>2026.11.19</time>
+          <strong>上下文是什么？token 怎么计费？</strong>
+          <small>AI 学习路线</small>
+          <span>↗</span>
+        </a>
+      
+        <a class="entry" href="/2026/11/19/2026-%E7%BB%99Agent%E8%AE%BE%E5%AE%9A%E7%9B%AE%E6%A0%87-%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%BE%AA%E7%8E%AF/">
+          <time>2026.11.19</time>
+          <strong>给 Agent 设定目标：验收标准与自动循环</strong>
+          <small>AI 应用实战</small>
+          <span>↗</span>
+        </a>
+      
+    </section>
+    <section class="topics" aria-label="按分类浏览">
+      
+        <a href="/categories/AI-%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/">AI 学习路线 <small>7</small></a>
+      
+        <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战 <small>16</small></a>
+      
+        <a href="/categories/AI-%E9%9D%A2%E8%AF%95/">AI 面试 <small>5</small></a>
+      
+        <a href="/categories/%E5%85%B6%E4%BB%96/">其他 <small>1</small></a>
+      
+        <a href="/categories/%E6%95%85%E9%9A%9C%E5%AE%9E%E9%AA%8C/">故障实验 <small>2</small></a>
+      
+        <a href="/categories/%E6%9E%B6%E6%9E%84%E7%AC%94%E8%AE%B0/">架构笔记 <small>1</small></a>
+      
+    </section>
+  </main>
+  <footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/ai-learning/">AI 学习</a>
+    <a href="/interview/">AI 面试</a>
+    <a target="_blank" rel="noopener" href="https://github.com/dochaoing">GitHub ↗</a>
+    <a href="/atom.xml">RSS ↗</a>
+  </div>
+</footer>
+
+</body>
+</html>

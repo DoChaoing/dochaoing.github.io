@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Spring 事务提交了，Agent 的任务为什么还会丢？ · Chao Lab</title>
+  <meta name="description" content="对比事务内发送、AFTER_COMMIT 与 Outbox，推演四个故障窗口，并给出任务表、租约和重试的设计。">
+  <meta property="og:title" content="Spring 事务提交了，Agent 的任务为什么还会丢？ · Chao Lab">
+  <meta property="og:description" content="对比事务内发送、AFTER_COMMIT 与 Outbox，推演四个故障窗口，并给出任务表、租约和重试的设计。">
+  <meta name="theme-color" content="#0b0d0f">
+  <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/css/lab.css">
+  <script defer src="/js/lab.js"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body class="post-page">
+  <header class="mast">
+  <div class="wrap">
+    <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
+    <nav aria-label="主导航">
+      
+        <a href="/#experiment">实验室</a>
+      
+        <a href="/archives/">文章</a>
+      
+        <a href="/projects/">项目</a>
+      
+        <a href="/about.html">关于</a>
+      
+    </nav>
+    <div class="actions">
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/dochaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
+    </div>
+  </div>
+</header>
+
+  
+  <main class="site-main">
+    <div class="container">
+      <article class="post hover-lift">
+  <header class="post-header">
+    <h1 class="post-title">
+      
+        <a href="/notes/spring-agent-outbox/">Spring 事务提交了，Agent 的任务为什么还会丢？</a>
+      
+    </h1>
+    <div class="post-meta">
+      <time datetime="2026-12-18T07:00:00.000Z">
+        2026-12-18
+      </time>
+      
+        <span class="separator">•</span>
+        
+          <a href="/categories/%E6%9E%B6%E6%9E%84%E7%AC%94%E8%AE%B0/">架构笔记</a>
+        
+      
+    </div>
+  </header>
+  
+  <div class="post-content">
+    
+      <p>用户确认让 Agent 创建一张工单。接口返回了任务编号，页面显示“已受理”。十分钟后，工单没有出现，队列里也没有积压。第一步你会查哪里？</p>
+<p>我会先查<strong>任务记录和发件记录能不能对上</strong>。消费者的监控只能告诉你它收到了什么，一条从来没发出去的消息不会出现在积压曲线里。</p>
+<p>这篇是架构推演。下面的 Java 是简化示例，SQL 面向 PostgreSQL。假设 Spring 管理单个关系数据库的本地事务，消息通过独立的 Pulsar 客户端发送，没有跨资源事务。</p>
+<h2 id="把-send-放进事务，消息会跟着回滚吗？"><a href="#把-send-放进事务，消息会跟着回滚吗？" class="headerlink" title="把 send 放进事务，消息会跟着回滚吗？"></a>把 send 放进事务，消息会跟着回滚吗？</h2><pre><code class="hljs java"><span class="hljs-meta">@Transactional</span>
+<span class="hljs-keyword">public</span> UUID <span class="hljs-title function_">accept</span><span class="hljs-params">(CreateTicket request)</span> &#123;
+    <span class="hljs-type">Task</span> <span class="hljs-variable">task</span> <span class="hljs-operator">=</span> tasks.insert(request);
+    sender.sendAndWait(task.toCommand());
+    <span class="hljs-keyword">return</span> task.id();
+&#125;</code></pre>
+
+<p>这里刻意等 Broker 确认发送成功。如果消费者足够快，它甚至能在数据库提交之前收到消息。此时读不到任务，是记录还没提交，还是它根本不会提交？</p>
+<p>让数据库在方法返回后的提交阶段失败。Pulsar 已经接受的消息仍然有效，消费者却找不到对应任务。更糟的是，消费者如果只依赖消息正文，它可能已经创建了工单。Spring 回滚本地事务无法撤销这次远端写入。</p>
+<h2 id="把发送挪到-AFTER-COMMIT-呢？"><a href="#把发送挪到-AFTER-COMMIT-呢？" class="headerlink" title="把发送挪到 AFTER_COMMIT 呢？"></a>把发送挪到 AFTER_COMMIT 呢？</h2><pre><code class="hljs java"><span class="hljs-meta">@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">publish</span><span class="hljs-params">(TaskAccepted event)</span> &#123;
+    sender.sendAndWait(event.command());
+&#125;</code></pre>
+
+<p>这样能避免因本地事务回滚而发出任务。现在把故障点往后挪一点：</p>
+<pre><code class="hljs text">数据库       写入 task ── COMMIT 成功 ────────── 可查询
+应用进程                      │   × 退出
+事件监听器                    └────────────── 还没运行
+消息队列                                     没收到消息</code></pre>
+
+<p>进程重启，<code>task</code> 还在，内存里的事件已经消失。<code>AFTER_COMMIT</code> 规定了回调顺序。需要跨重启恢复时，还得有一份持久化记录说明哪些事没做完。给监听器加 <code>@Async</code> 会改变调度位置，也不会把内存事件自动持久化。</p>
+<p>如果丢的是一条缓存预热通知，我通常可以接受。如果丢的是已经承诺处理的工单，就要让“待发送”可查询、可恢复。</p>
+<h2 id="一次提交，保存两件事"><a href="#一次提交，保存两件事" class="headerlink" title="一次提交，保存两件事"></a>一次提交，保存两件事</h2><p>把 <code>task</code> 和 <code>outbox</code> 放进同一数据库事务。只有这两行都提交成功时，接口才返回“已受理”。这个承诺只覆盖接收任务，最终执行结果要另外查询。</p>
+<pre><code class="hljs sql"><span class="hljs-keyword">CREATE TABLE</span> outbox (
+    event_id     uuid <span class="hljs-keyword">PRIMARY KEY</span>,
+    tenant_id    uuid <span class="hljs-keyword">NOT NULL</span>,
+    operation_id uuid <span class="hljs-keyword">NOT NULL</span>,
+    event_type   text <span class="hljs-keyword">NOT NULL</span>,
+    payload      jsonb <span class="hljs-keyword">NOT NULL</span>,
+    available_at timestamptz <span class="hljs-keyword">NOT NULL</span> <span class="hljs-keyword">DEFAULT</span> now(),
+    lease_token  uuid,
+    attempts     <span class="hljs-type">integer</span> <span class="hljs-keyword">NOT NULL</span> <span class="hljs-keyword">DEFAULT</span> <span class="hljs-number">0</span>,
+    sent_at      timestamptz,
+    <span class="hljs-keyword">UNIQUE</span> (tenant_id, operation_id, event_type)
+);
+<span class="hljs-keyword">CREATE</span> INDEX outbox_pending <span class="hljs-keyword">ON</span> outbox (available_at, event_id)
+    <span class="hljs-keyword">WHERE</span> sent_at <span class="hljs-keyword">IS</span> <span class="hljs-keyword">NULL</span>;</code></pre>
+
+<p>这个唯一约束假设每个操作只发一个同类型事件。如果同一工单允许多次发送 <code>StatusChanged</code>，就必须引入事件序号或业务版本。照抄这个约束会吃掉正常更新。</p>
+<p>还有更早的重试窗口：接口已经提交，但 HTTP 响应丢了。调用方需要复用确认操作时分配的 <code>operation_id</code>；服务端在任务表也要约束租户与操作 ID，重复请求要核对参数并返回原任务。每次 HTTP 请求现场生成一个新 UUID，无法识别同一次确认。</p>
+<h2 id="为什么不一直持有数据库锁等-Broker？"><a href="#为什么不一直持有数据库锁等-Broker？" class="headerlink" title="为什么不一直持有数据库锁等 Broker？"></a>为什么不一直持有数据库锁等 Broker？</h2><p>因为消息系统变慢时，等待会占住数据库连接。比较稳妥的起点是用一个短事务领取任务，提交后再执行网络请求。下面的 <code>:lease</code> 表示每次领取时新生成的 UUID。</p>
+<pre><code class="hljs sql"><span class="hljs-keyword">WITH</span> picked <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> event_id <span class="hljs-keyword">FROM</span> outbox
+    <span class="hljs-keyword">WHERE</span> sent_at <span class="hljs-keyword">IS</span> <span class="hljs-keyword">NULL</span> <span class="hljs-keyword">AND</span> available_at <span class="hljs-operator">&lt;=</span> now()
+    <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> available_at, event_id
+    LIMIT <span class="hljs-number">20</span> <span class="hljs-keyword">FOR</span> <span class="hljs-keyword">UPDATE</span> <span class="hljs-keyword">SKIP</span> LOCKED
+)
+<span class="hljs-keyword">UPDATE</span> outbox <span class="hljs-keyword">AS</span> o
+<span class="hljs-keyword">SET</span> lease_token <span class="hljs-operator">=</span> :lease,
+    available_at <span class="hljs-operator">=</span> now() <span class="hljs-operator">+</span> <span class="hljs-type">interval</span> <span class="hljs-string">&#x27;30 seconds&#x27;</span>,
+    attempts <span class="hljs-operator">=</span> attempts <span class="hljs-operator">+</span> <span class="hljs-number">1</span>
+<span class="hljs-keyword">FROM</span> picked
+<span class="hljs-keyword">WHERE</span> o.event_id <span class="hljs-operator">=</span> picked.event_id
+RETURNING o.<span class="hljs-operator">*</span>;</code></pre>
+
+<p>发送成功后，用新事务更新这条记录：</p>
+<pre><code class="hljs sql"><span class="hljs-keyword">UPDATE</span> outbox <span class="hljs-keyword">SET</span> sent_at <span class="hljs-operator">=</span> now(), lease_token <span class="hljs-operator">=</span> <span class="hljs-keyword">NULL</span>
+<span class="hljs-keyword">WHERE</span> event_id <span class="hljs-operator">=</span> :event <span class="hljs-keyword">AND</span> lease_token <span class="hljs-operator">=</span> :lease <span class="hljs-keyword">AND</span> sent_at <span class="hljs-keyword">IS</span> <span class="hljs-keyword">NULL</span>;</code></pre>
+
+<p>影响行数是 0 时，需要检查任务是否已被其他发布者重新领取。旧发布者的确认不能覆盖新发布者的状态。这里的 20 条和 30 秒只是示例，串行发送一批时，最后一条在开始前就可能已过期。还要根据延迟分布决定批量、续租和失败退避。</p>
+<p><strong>租约可以阻止旧进程覆盖数据库状态，却拦不住它已经发出的网络请求。</strong> 两个发布者仍可能分别发送一份相同的业务命令。<code>SKIP LOCKED</code> 也不保证同一业务对象的严格顺序；有顺序要求时，消费端还要检查版本或依赖关系。</p>
+<h2 id="设计评审时，我会在这四处切断进程"><a href="#设计评审时，我会在这四处切断进程" class="headerlink" title="设计评审时，我会在这四处切断进程"></a>设计评审时，我会在这四处切断进程</h2><table>
+<thead>
+<tr>
+<th>故障点</th>
+<th>重启后能看到什么</th>
+<th>恢复动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>本地事务提交前</td>
+<td>任务与发件记录均未提交</td>
+<td>保持操作 ID 重试请求</td>
+</tr>
+<tr>
+<td>本地提交后，发布前</td>
+<td>有待发记录</td>
+<td>发布者重新领取</td>
+</tr>
+<tr>
+<td>Broker 收到后，写入 sent_at 前</td>
+<td>有消息，记录仍待发</td>
+<td>允许重发，消费端按业务操作去重</td>
+</tr>
+<tr>
+<td>工单写入后，消费者 ACK 前</td>
+<td>工单已存在，消息可能重投</td>
+<td>返回原工单编号，再 ACK</td>
+</tr>
+</tbody></table>
+<p>第三行与第四行最容易混淆。第三行可能出现两条不同的消息；第四行可能是同一条消息再次交付。只靠消息 ID 去重，能处理其中一类。</p>
+<p>上线后我会先看三项：最老未发送记录的年龄、领取次数过多的记录数，以及已受理但长期没有终态的任务数。队列积压为零时，第三项仍可能很高。超过重试预算的任务需要保留失败原因和人工重放入口，重放也应沿用原业务标识。</p>
+<h2 id="什么情况下我会省掉这张表？"><a href="#什么情况下我会省掉这张表？" class="headerlink" title="什么情况下我会省掉这张表？"></a>什么情况下我会省掉这张表？</h2><p>如果只有一个执行器，任务行已经包含完整命令，数据库轮询也满足延迟与并发要求，可以直接让执行器领取 <code>task</code>。当多个独立订阅者需要同一事件，或者状态变动必须留下不可变快照时，再单独引入发件表。</p>
+<p>最终要验收的是：<strong>任意一个已受理的任务，都能找到执行结果，或者找到一条仍可恢复、可解释的记录。</strong></p>
+<h3 id="继续验证"><a href="#继续验证" class="headerlink" title="继续验证"></a>继续验证</h3><ul>
+<li><a href="/lab/agent-retry/">LAB 001：执行服务如何区分重试与新的用户意图？</a></li>
+<li><a href="/lab/pulsar-ack/">LAB 002：用 Pulsar 实测消费重投和应用补发的区别</a></li>
+<li><a target="_blank" rel="noopener" href="https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html">Spring Framework：事务绑定事件</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE">PostgreSQL：SELECT 与 SKIP LOCKED</a></li>
+<li><a target="_blank" rel="noopener" href="https://microservices.io/patterns/data/transactional-outbox.html">Transactional Outbox 模式</a></li>
+</ul>
+
+    
+  </div>
+  
+  
+    
+      <nav class="reading-path" aria-label="可靠 Agent 系列">
+        <h2>系列阅读 · 一张工单的故障链路</h2>
+        
+          <a href="/lab/agent-retry/" ><small>LAB 001</small><span>一次重试与一次新意图，如何区分？ →</span></a>
+        
+          <a href="/notes/spring-agent-outbox/" aria-current="page"><small>架构笔记</small><span>生产端：从 Spring 事务到 Outbox（本篇）</span></a>
+        
+          <a href="/lab/pulsar-ack/" ><small>LAB 002</small><span>消费端：同一条消息重投，还是生产者补发？ →</span></a>
+        
+      </nav>
+    
+    <div class="links">
+      <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
+      <a href="/#experiment">查看实验回放 →</a>
+    </div>
+  
+  
+  <footer class="post-footer">
+    <div class="post-tags">
+      
+        <a href="/tags/Agent/">#Agent</a>
+      
+        <a href="/tags/Pulsar/">#Pulsar</a>
+      
+        <a href="/tags/Spring/">#Spring</a>
+      
+        <a href="/tags/Outbox/">#Outbox</a>
+      
+    </div>
+  </footer>
+  
+</article>
+
+      
+      <!-- 上一篇/下一篇導航 -->
+      <nav class="post-nav">
+        
+          <a href="/lab/pulsar-ack/" class="prev">
+            ← 工单已提交，Pulsar 消费者在 ACK 前退出：为什么只按消息 ID 去重还会多一张？
+          </a>
+        
+        
+          <a href="/lab/agent-retry/" class="next">
+            Agent 调工具超时了，工单到底建了几张？ →
+          </a>
+        
+      </nav>
+    </div>
+  </main>
+  
+  <footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/ai-learning/">AI 学习</a>
+    <a href="/interview/">AI 面试</a>
+    <a target="_blank" rel="noopener" href="https://github.com/dochaoing">GitHub ↗</a>
+    <a href="/atom.xml">RSS ↗</a>
+  </div>
+</footer>
+
+</body>
+</html>
