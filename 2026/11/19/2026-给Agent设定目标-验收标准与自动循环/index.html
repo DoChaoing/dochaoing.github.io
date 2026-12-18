@@ -2,95 +2,39 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>给 Agent 设定目标：验收标准与自动循环 | Chao Blog</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   
-  <!-- SEO -->
+  <title>给 Agent 设定目标：验收标准与自动循环 · Chao Lab</title>
   <meta name="description" content="把它做完不是目标，测试全绿才是。定义可验证的完成标准、先规划再执行、必要时让 Agent 自检迭代，直到目标达成。">
-  <meta name="keywords" content="Agent,Claude Code,自动化">
-  
-  <!-- Google Fonts - 字體 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- 霞鹜文楷简体中文字体 -->
-  <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai:wght@300;400;700&display=swap" rel="stylesheet">
-  <!-- Inter - 英文字體 -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- JetBrains Mono - 程式碼字體 -->
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <!-- Orbitron - 賽博龐克風格字體 -->
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <!-- Audiowide - Cyberpunk 風格字體 -->
-  <link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
-  <!-- Teko - 斜體科幻風格 -->
-  <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- Russo One - 粗體科幻風格 -->
-  <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
-  
-  <!-- Critical CSS 內聯 -->
-  <style>
-    *{margin:0;padding:0;box-sizing:border-box}
-    body{font-family:'LXGW WenKai','Inter',-apple-system,BlinkMacSystemFont,sans-serif;line-height:1.8;color:#1e293b;background:#f8fafc}
-    .container{max-width:900px;margin:0 auto;padding:20px}
-    a{color:#6366f1;text-decoration:none}
-  </style>
-  
-  <!-- Prism.js 程式碼高亮 - Tomorrow Night 主題 -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
-  
-  <!-- 完整樣式表 -->
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="/css/gsap-styles.css">
-  <link rel="stylesheet" href="/css/embeds.css">
-  <link rel="stylesheet" href="/css/cyberpunk.css">
-<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Chao Blog" type="application/atom+xml">
-</head>
+  <meta property="og:title" content="给 Agent 设定目标：验收标准与自动循环 · Chao Lab">
+  <meta property="og:description" content="把它做完不是目标，测试全绿才是。定义可验证的完成标准、先规划再执行、必要时让 Agent 自检迭代，直到目标达成。">
+  <meta name="theme-color" content="#0b0d0f">
+  <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/css/lab.css">
+  <script defer src="/js/lab.js"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
-  <header class="site-header cyber-header">
-  <div class="container">
-    <div class="header-content">
-      <a href="/" class="site-logo">
-        <span class="logo-bracket">[</span>
-        <span class="logo-text">Chao Blog</span>
-        <span class="logo-bracket">]</span>
-      </a>
-      <nav class="site-nav">
-        
-          <a href="/" class="nav-link">
-            <span class="nav-text">首页</span>
-            <span class="nav-line"></span>
-          </a>
-        
-          <a href="/ai-learning/" class="nav-link">
-            <span class="nav-text">AI 学习</span>
-            <span class="nav-line"></span>
-          </a>
-        
-          <a href="/projects/" class="nav-link">
-            <span class="nav-text">项目实战</span>
-            <span class="nav-line"></span>
-          </a>
-        
-          <a href="/interview/" class="nav-link">
-            <span class="nav-text">AI 面试</span>
-            <span class="nav-line"></span>
-          </a>
-        
-          <a href="/archives/" class="nav-link">
-            <span class="nav-text">归档</span>
-            <span class="nav-line"></span>
-          </a>
-        
-          <a href="/about.html" class="nav-link">
-            <span class="nav-text">关于</span>
-            <span class="nav-line"></span>
-          </a>
-        
-      </nav>
+  <header class="mast">
+  <div class="wrap">
+    <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
+    <nav aria-label="主导航">
+      
+        <a href="/#experiment">实验室</a>
+      
+        <a href="/archives/">文章</a>
+      
+        <a href="/projects/">项目</a>
+      
+        <a href="/about.html">关于</a>
+      
+    </nav>
+    <div class="actions">
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/dochaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
     </div>
   </div>
-  <div class="header-line"></div>
 </header>
 
   
@@ -98,11 +42,11 @@
     <div class="container">
       <article class="post hover-lift">
   <header class="post-header">
-    <h2 class="post-title">
+    <h1 class="post-title">
       
         <a href="/2026/11/19/2026-%E7%BB%99Agent%E8%AE%BE%E5%AE%9A%E7%9B%AE%E6%A0%87-%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%BE%AA%E7%8E%AF/">给 Agent 设定目标：验收标准与自动循环</a>
       
-    </h2>
+    </h1>
     <div class="post-meta">
       <time datetime="2026-11-19T01:00:00.000Z">
         2026-11-19
@@ -120,7 +64,7 @@
     
       <p>对 Agent 说&quot;帮我把这个功能做好&quot;，得到什么全凭运气。Agent 时代的第一个技能是把愿望翻译成<strong>可验证的目标</strong>：模型自己判断是否达成、自己发现偏差、自己迭代。</p>
 <h2 id="完成标准必须是机器可判定的"><a href="#完成标准必须是机器可判定的" class="headerlink" title="完成标准必须是机器可判定的"></a>完成标准必须是机器可判定的</h2><p>对比两种说法：</p>
-<pre><code class="highlight text">愿望型：&quot;给博客加上 RSS，要好用&quot;
+<pre><code class="hljs text">愿望型：&quot;给博客加上 RSS，要好用&quot;
 目标型：&quot;用 hexo 生成 RSS；验收标准：
         1. hexo generate 无报错
         2. public/ 下存在 atom.xml
@@ -136,8 +80,8 @@
 <li><strong>无头模式</strong>：<code>claude -p &quot;修复失败的测试，直到全部通过&quot;</code>，跑在脚本或 CI 里，退出码即成败信号。</li>
 </ul>
 <p>无头模式让 Agent 变成可编排的一环：</p>
-<pre><code class="highlight bash"><span class="comment"># CI 里：构建失败就让它自己修</span>
-npm <span class="built_in">test</span> || claude -p <span class="string">&quot;根据上面的报错修复测试，直到 npm test 通过&quot;</span> --max-turns 20</code></pre>
+<pre><code class="hljs bash"><span class="hljs-comment"># CI 里：构建失败就让它自己修</span>
+npm <span class="hljs-built_in">test</span> || claude -p <span class="hljs-string">&quot;根据上面的报错修复测试，直到 npm test 通过&quot;</span> --max-turns 20</code></pre>
 
 <h2 id="目标之外，护栏也不能少"><a href="#目标之外，护栏也不能少" class="headerlink" title="目标之外，护栏也不能少"></a>目标之外，护栏也不能少</h2><p>自主循环的 Agent 权限越大，越需要约束：</p>
 <ul>
@@ -146,7 +90,7 @@ npm <span class="built_in">test</span> || claude -p <span class="string">&quot;�
 <li>循环检测：让它在&quot;连续两次改动没有任何测试状态变化&quot;时停止——死循环及时止损也是目标达成的一部分。</li>
 </ul>
 <h2 id="拆解长目标"><a href="#拆解长目标" class="headerlink" title="拆解长目标"></a>拆解长目标</h2><p>&quot;把博客从 Hexo 迁移到 Astro&quot;这种大目标，直接扔给 Agent 会失控。做法是拆成机器可判定的小目标链：</p>
-<pre><code class="highlight text">1. 搭建 Astro 骨架，验收：astro dev 能启动
+<pre><code class="hljs text">1. 搭建 Astro 骨架，验收：astro dev 能启动
 2. 迁移文章 front matter，验收：脚本校验全部通过
 3. 迁移主题，验收：首页和文章页视觉对照截图
 4. 迁移部署脚本，验收：CI 全绿</code></pre>
@@ -161,6 +105,12 @@ npm <span class="built_in">test</span> || claude -p <span class="string">&quot;�
 
     
   </div>
+  
+  
+    <div class="links">
+      <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
+      <a href="/#experiment">查看实验回放 →</a>
+    </div>
   
   
   <footer class="post-footer">
@@ -194,83 +144,15 @@ npm <span class="built_in">test</span> || claude -p <span class="string">&quot;�
     </div>
   </main>
   
-  <footer class="site-footer">
-  <div class="container">
-    <p>&copy; 2026 Chao</p>
-    <p>
-      Powered by <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a> 
-      | Theme: <a href="https://github.com/ceeyu/hexo-theme-cyberpunk2077" target="_blank" rel="noopener">Cyberpunk 2077</a>
-    </p>
-    
-    <div class="social-links">
-      
-        <a href="https://github.com/dochaoing" target="_blank" rel="noopener">GitHub</a>
-      
-    </div>
-    
+  <footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/ai-learning/">AI 学习</a>
+    <a href="/interview/">AI 面试</a>
+    <a target="_blank" rel="noopener" href="https://github.com/dochaoing">GitHub ↗</a>
+    <a href="/atom.xml">RSS ↗</a>
   </div>
 </footer>
-
-<!-- Prism.js 程式碼高亮 -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<!-- 預載入常用語言 -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-java.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-dart.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-yaml.min.js"></script>
-
-<!-- GSAP 動畫庫 -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-
-<!-- 自定義腳本 -->
-<script defer src="/js/main.js"></script>
-<script defer src="/js/gsap-animations.js"></script>
-<script defer src="/js/cyberpunk.js"></script>
-
-<!-- 初始化程式碼高亮 -->
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    // 统一 Hexo 输出与 Prism 的语言类，避免重复包装和重复行号。
-    document.querySelectorAll('.post-content pre > code, .page-body pre > code').forEach(function(block) {
-      const content = block.textContent;
-      let lang = 'plaintext';
-      const languageClass = Array.from(block.classList).find(function(name) {
-        return name.startsWith('language-');
-      });
-      const hexoClass = Array.from(block.classList).find(function(name) {
-        return name !== 'highlight' && name !== 'hljs';
-      });
-
-      if (languageClass) {
-        lang = languageClass.replace('language-', '');
-      } else if (hexoClass) {
-        lang = hexoClass;
-      } else if (content.includes('#include') || content.includes('int main')) {
-        lang = 'cpp';
-      } else if (content.includes('def ') || content.includes('import ')) {
-        lang = 'python';
-      } else if (content.includes('function') || content.includes('const ')) {
-        lang = 'javascript';
-      }
-
-      block.className = 'language-' + lang;
-      block.parentElement.className = 'language-' + lang;
-      block.parentElement.dataset.language = lang.toUpperCase();
-
-      if (typeof Prism !== 'undefined' && Prism.languages[lang]) {
-        Prism.highlightElement(block);
-      }
-    });
-  });
-</script>
 
 </body>
 </html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Agent 调工具超时了，工单到底建了几张？ · Chao Lab</title>
+  <meta name="description" content="用四组 SQLite 对照实验和进程崩溃测试，区分一次调用、一次重试和一次新的用户意图。">
+  <meta property="og:title" content="Agent 调工具超时了，工单到底建了几张？ · Chao Lab">
+  <meta property="og:description" content="用四组 SQLite 对照实验和进程崩溃测试，区分一次调用、一次重试和一次新的用户意图。">
+  <meta name="theme-color" content="#0b0d0f">
+  <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/css/lab.css">
+  <script defer src="/js/lab.js"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body class="post-page">
+  <header class="mast">
+  <div class="wrap">
+    <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
+    <nav aria-label="主导航">
+      
+        <a href="/#experiment">实验室</a>
+      
+        <a href="/archives/">文章</a>
+      
+        <a href="/projects/">项目</a>
+      
+        <a href="/about.html">关于</a>
+      
+    </nav>
+    <div class="actions">
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/dochaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
+    </div>
+  </div>
+</header>
+
+  
+  <main class="site-main">
+    <div class="container">
+      <article class="post hover-lift">
+  <header class="post-header">
+    <h1 class="post-title">
+      
+        <a href="/lab/agent-retry/">Agent 调工具超时了，工单到底建了几张？</a>
+      
+    </h1>
+    <div class="post-meta">
+      <time datetime="2026-12-18T02:00:00.000Z">
+        2026-12-18
+      </time>
+      
+        <span class="separator">•</span>
+        
+          <a href="/categories/%E6%95%85%E9%9A%9C%E5%AE%9E%E9%AA%8C/">故障实验</a>
+        
+      
+    </div>
+  </header>
+  
+  <div class="post-content">
+    
+      <p><strong>Chao Lab · AI 系统故障实验 01</strong>　｜　Python 3.9+ · SQLite · 无需模型密钥</p>
+<p>工单服务写入了第 1 张工单。就在返回编号之前，连接断了。Agent 看到的是 <code>timeout</code>，用户看到的是转圈。此时，给 Agent 多一次重试机会，会多出一张工单吗？</p>
+<p>我给这个问题加了第二个条件：稍后用户确实要求“再建一张一样的”。一个合格的方案要同时做到两件事：第一次超时重试不能重复建单，第二次明确下单不能被吞掉。</p>
+<h2 id="先猜结果，再跑实验"><a href="#先猜结果，再跑实验" class="headerlink" title="先猜结果，再跑实验"></a>先猜结果，再跑实验</h2><p>把 <a href="/lab/files/lab.py">lab.py</a> 保存到本地，在文件所在目录执行：</p>
+<pre><code class="hljs bash">python3 lab.py</code></pre>
+
+<p>实验回放三次调用。这里的 <code>op-1</code> 是应用在执行这次写操作前分配的编号；<code>call-1</code> 是模型这一次请求调用工具的编号。我们模拟恢复时重新请求模型、生成新调用编号的情况。</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>应用操作</th>
+<th>工具调用</th>
+<th>工单标题</th>
+<th>发生了什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td>op-1</td>
+<td>call-1</td>
+<td>Build failed</td>
+<td>数据库提交成功，丢弃响应</td>
+</tr>
+<tr>
+<td>B</td>
+<td>op-1</td>
+<td>call-2</td>
+<td>Build failed</td>
+<td>恢复同一操作，重试</td>
+</tr>
+<tr>
+<td>C</td>
+<td>op-2</td>
+<td>call-3</td>
+<td>Build failed</td>
+<td>用户明确要求再建一张</td>
+</tr>
+</tbody></table>
+<p>每种策略都从空库开始。下面两列分别运行 A → B 和 A → B → C，统计数据库里实际存在的工单。最后一列是三步回放中调用方收到的结果。</p>
+<table>
+<thead>
+<tr>
+<th>去重依据</th>
+<th align="right">重试后，期望 1 张</th>
+<th align="right">再建后，期望 2 张</th>
+<th>返回序列</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>不去重</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td><code>timeout, 2, 3</code></td>
+</tr>
+<tr>
+<td>工具调用 ID</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td><code>timeout, 2, 3</code></td>
+</tr>
+<tr>
+<td>完整参数</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td><code>timeout, 1, 1</code></td>
+</tr>
+<tr>
+<td>持久化的业务操作 ID</td>
+<td align="right">1</td>
+<td align="right">2</td>
+<td><code>timeout, 1, 2</code></td>
+</tr>
+</tbody></table>
+<p>本地运行环境：Python 3.9.6，SQLite 3.54.0。表中是确定性故障回放结果，不代表线上故障率。脚本每次调用都会重新打开数据库连接，退出时删除临时库。</p>
+<h2 id="为什么只测重试，会选错方案？"><a href="#为什么只测重试，会选错方案？" class="headerlink" title="为什么只测重试，会选错方案？"></a>为什么只测重试，会选错方案？</h2><p>如果测试到 B 就结束，按参数去重看起来完全正确。到了 C，它仍然返回工单 1，甚至没有报错。<strong>只盯着重复率，会漏掉“新请求被当成旧请求”的静默失败。</strong> 这里直接比较完整参数，换成参数哈希也无法解决：两次合法操作的输入本来就完全相同。</p>
+<p>调用 ID 的情况更微妙。脚本里还有一条对照测试：原样重放 <code>call-1</code> 时，按调用 ID 去重也能通过。要判断能否拿它当幂等键，先查恢复路径：是重新发送保存下来的工具请求，还是重新让模型规划？后者可能生成新的 ID。不能在缺少稳定性约定时把两种路径混为一谈。</p>
+<h2 id="关键决定发生在调用工具之前"><a href="#关键决定发生在调用工具之前" class="headerlink" title="关键决定发生在调用工具之前"></a>关键决定发生在调用工具之前</h2><p>对一个创建工单的写操作，我会让应用按下面的顺序执行：</p>
+<ol>
+<li>将已确认的操作和参数持久化，分配 <code>operation_id</code>。一个对话里可以有多个写操作，每个写操作都有自己的 ID。</li>
+<li>运行时从可信的登录上下文取租户，从操作记录取 ID。不要让模型自由生成这两个字段。</li>
+<li>工单服务在同一事务里保存工单和幂等键。相同租户、相同操作、相同参数再次到达时，返回原工单编号；参数变化则报告冲突，交给上层重新确认。</li>
+<li>超时后将状态视为“结果未知”，按原操作 ID 查结果或安全重放。只有用户确认另一笔操作，才分配新 ID。</li>
+</ol>
+<p>实验只实现第 3 步；其他步骤通过固定输入模拟。SQLite 使用 <code>BEGIN IMMEDIATE</code> 串行化写入，并用 <code>UNIQUE(tenant,k)</code> 约束键。这里只处理建单；若多个工具共用幂等表，还要区分操作类型。脚本额外检查了提交前回滚、同键不同参数、跨租户同键，以及调用 ID 不变的重放。</p>
+<h2 id="把异常换成进程退出"><a href="#把异常换成进程退出" class="headerlink" title="把异常换成进程退出"></a>把异常换成进程退出</h2><p>上面的 <code>TimeoutError</code> 会经过 Python 的异常处理。如果子进程直接退出，没机会执行清理代码，数据库会看到什么？把 <a href="/lab/files/test_recovery.py">test_recovery.py</a> 和 <code>lab.py</code> 放在同一目录，运行：</p>
+<pre><code class="hljs bash">python3 test_recovery.py -v</code></pre>
+
+<p>测试用 <code>spawn</code> 启动独立进程，用 <code>os._exit</code> 跳过 Python 清理。父进程先核对退出码，再重新打开数据库，检查行数并用新的调用 ID 重试。</p>
+<table>
+<thead>
+<tr>
+<th>注入点</th>
+<th align="right">退出码</th>
+<th align="right">重试前</th>
+<th align="right">重试后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>INSERT 已执行，SQLite 即将执行 COMMIT</td>
+<td align="right">71</td>
+<td align="right">0 张</td>
+<td align="right">1 张</td>
+</tr>
+<tr>
+<td>COMMIT 已返回，调用方还没拿到结果</td>
+<td align="right">72</td>
+<td align="right">1 张</td>
+<td align="right">1 张</td>
+</tr>
+</tbody></table>
+<p>两次故障在客户端都表现为“没收到工单号”，但只有第二次需要返回已有结果。另一个对照让 8 个线程在屏障后分别打开连接，用同一个操作 ID 和 8 个不同调用 ID 竞争建单。8 个返回值都是 <code>1</code>，数据库只有 1 行。</p>
+<p>这里的串行化有代价。<code>BEGIN IMMEDIATE</code> 在查询已有记录前就申请写事务，连不同操作 ID 的写请求也要排队。这个测试验证了结果正确性，不能推断吞吐量。迁移到支持多个并发写事务的数据库时，要重新验证唯一约束冲突后的读取与回滚逻辑。</p>
+<h2 id="如果工单服务是第三方的呢？"><a href="#如果工单服务是第三方的呢？" class="headerlink" title="如果工单服务是第三方的呢？"></a>如果工单服务是第三方的呢？</h2><p>假设只有 Agent 自己的数据库可写，第三方既不接受幂等键，也不支持按业务编号查单。现在考虑两条时间线：</p>
+<pre><code class="hljs text">情况一：本地记为执行中 → 请求没有到达第三方 → 超时
+情况二：本地记为执行中 → 第三方已经建单   → 响应丢失 → 超时</code></pre>
+
+<p>恢复时看到的本地记录完全一样。自动重试会在情况二重复建单，放弃重试会在情况一漏单。再给本地表加一个唯一索引，也无法知道第三方发生了什么。对于代价高的写操作，我会保留“结果未知”，提供对账或人工确认入口，并明确告诉用户不要重复提交。</p>
+<p>这个实验的保证只覆盖<strong>工单和操作键可以原子提交、且键仍保留</strong>的范围。它没有接入真实模型、消息队列或外部服务，也没有模拟断电或磁盘损坏。下一期可以把故障点移到消息确认之前：工单已提交，Pulsar 消费者在 ACK 之前退出，消息重投时还能找到原来的操作 ID 吗？</p>
+<h3 id="延伸阅读"><a href="#延伸阅读" class="headerlink" title="延伸阅读"></a>延伸阅读</h3><ul>
+<li><a target="_blank" rel="noopener" href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS Builders&#39; Library：Making retries safe with idempotent APIs</a>：调用者提供请求标识，以及相同参数背后的不同意图。</li>
+<li><a target="_blank" rel="noopener" href="https://www.sqlite.org/lang_transaction.html">SQLite：Transactions</a>：<code>BEGIN IMMEDIATE</code> 的锁行为和并发限制。</li>
+</ul>
+
+    
+  </div>
+  
+  
+    <div class="links">
+      <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
+      <a href="/#experiment">查看实验回放 →</a>
+    </div>
+  
+  
+  <footer class="post-footer">
+    <div class="post-tags">
+      
+        <a href="/tags/Agent/">#Agent</a>
+      
+        <a href="/tags/SQLite/">#SQLite</a>
+      
+        <a href="/tags/%E5%B9%82%E7%AD%89/">#幂等</a>
+      
+    </div>
+  </footer>
+  
+</article>
+
+      
+      <!-- 上一篇/下一篇導航 -->
+      <nav class="post-nav">
+        
+        
+          <a href="/2026/11/19/2026-Agent%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86-%E4%BB%8E%E6%96%87%E4%BB%B6%E5%88%B0mem0%E4%B8%8EZep/" class="next">
+            Agent 长期记忆：从文件到 mem0 与 Zep →
+          </a>
+        
+      </nav>
+    </div>
+  </main>
+  
+  <footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/ai-learning/">AI 学习</a>
+    <a href="/interview/">AI 面试</a>
+    <a target="_blank" rel="noopener" href="https://github.com/dochaoing">GitHub ↗</a>
+    <a href="/atom.xml">RSS ↗</a>
+  </div>
+</footer>
+
+</body>
+</html>
