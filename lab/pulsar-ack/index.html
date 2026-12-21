@@ -8,7 +8,10 @@
   <meta name="description" content="消费者提交 SQLite 后未 ACK 就退出，生产者又补发同一命令。对比三组真实 Pulsar 消费记录，区分消息标识与业务意图。">
   <meta property="og:title" content="工单已提交，Pulsar 消费者在 ACK 前退出：为什么只按消息 ID 去重还会多一张？ · Chao Lab">
   <meta property="og:description" content="消费者提交 SQLite 后未 ACK 就退出，生产者又补发同一命令。对比三组真实 Pulsar 消费记录，区分消息标识与业务意图。">
-  <meta name="theme-color" content="#0b0d0f">
+  <meta name="theme-color" content="#0c0d0f">
+  <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://dochaoing.github.io/lab/pulsar-ack/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg">
   <link rel="stylesheet" href="/css/lab.css">
@@ -177,11 +180,13 @@ python3 -c <span class="hljs-string">&#x27;import json; print(&#123;k:v[&quot;co
         
           <a href="/lab/pulsar-ack/" aria-current="page"><small>LAB 002</small><span>消费端：同一条消息重投，还是生产者补发？（本篇）</span></a>
         
+          <a href="/lab/agent-recovery/" ><small>LAB 003</small><span>恢复执行：日志相同，工具到底执行了没有？ →</span></a>
+        
       </nav>
     
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
-      <a href="/#experiment">查看实验回放 →</a>
+      <a href="/#pulsar-ack">查看实验回放 →</a>
     </div>
   
   
@@ -204,6 +209,10 @@ python3 -c <span class="hljs-string">&#x27;import json; print(&#123;k:v[&quot;co
       
       <!-- 上一篇/下一篇導航 -->
       <nav class="post-nav">
+        
+          <a href="/lab/agent-recovery/" class="prev">
+            ← Agent 重启后，日志里那次工具调用到底执行了吗？
+          </a>
         
         
           <a href="/notes/spring-agent-outbox/" class="next">

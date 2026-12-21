@@ -8,7 +8,10 @@
   <meta name="description" content="对比事务内发送、AFTER_COMMIT 与 Outbox，推演四个故障窗口，并给出任务表、租约和重试的设计。">
   <meta property="og:title" content="Spring 事务提交了，Agent 的任务为什么还会丢？ · Chao Lab">
   <meta property="og:description" content="对比事务内发送、AFTER_COMMIT 与 Outbox，推演四个故障窗口，并给出任务表、租约和重试的设计。">
-  <meta name="theme-color" content="#0b0d0f">
+  <meta name="theme-color" content="#0c0d0f">
+  <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://dochaoing.github.io/notes/spring-agent-outbox/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg">
   <link rel="stylesheet" href="/css/lab.css">
@@ -180,6 +183,8 @@ RETURNING o.<span class="hljs-operator">*</span>;</code></pre>
           <a href="/notes/spring-agent-outbox/" aria-current="page"><small>架构笔记</small><span>生产端：从 Spring 事务到 Outbox（本篇）</span></a>
         
           <a href="/lab/pulsar-ack/" ><small>LAB 002</small><span>消费端：同一条消息重投，还是生产者补发？ →</span></a>
+        
+          <a href="/lab/agent-recovery/" ><small>LAB 003</small><span>恢复执行：日志相同，工具到底执行了没有？ →</span></a>
         
       </nav>
     

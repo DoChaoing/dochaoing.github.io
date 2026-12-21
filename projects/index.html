@@ -8,7 +8,10 @@
   <meta name="description" content="从 Python 小项目到 RAG、Agent 和推理服务的可验证 AI 工程实践。">
   <meta property="og:title" content="AI 项目实战 · Chao Lab">
   <meta property="og:description" content="从 Python 小项目到 RAG、Agent 和推理服务的可验证 AI 工程实践。">
-  <meta name="theme-color" content="#0b0d0f">
+  <meta name="theme-color" content="#0c0d0f">
+  <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://dochaoing.github.io/projects/index.html">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg">
   <link rel="stylesheet" href="/css/lab.css">
@@ -43,7 +46,9 @@
       <article class="page-content">
         <h1 class="page-title">AI 项目实战</h1>
         <div class="page-body">
-          <h2 id="Chao-Lab-002-·-写入成功，消息还没确认"><a href="#Chao-Lab-002-·-写入成功，消息还没确认" class="headerlink" title="Chao Lab 002 · 写入成功，消息还没确认"></a>Chao Lab 002 · 写入成功，消息还没确认</h2><p>消费者在 SQLite 提交后直接退出，另一个进程从同一订阅收取未确认消息。随后，生产者补发同一业务操作。用 9 条交付记录检查消息 ID 的去重边界。</p>
+          <h2 id="Agent-Recovery-·-工具调用崩溃恢复"><a href="#Agent-Recovery-·-工具调用崩溃恢复" class="headerlink" title="Agent Recovery · 工具调用崩溃恢复"></a>Agent Recovery · 工具调用崩溃恢复</h2><p>工具已写入，本地却没记下结果。用两个独立数据库复现这个故障窗口，比较 4 个进程退出点和 3 种恢复策略。Python 标准库即可运行，测试覆盖 8 个执行器竞争同一次操作。</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/DoChaoing/agent-recovery">项目源码</a> · <a href="/#agent-recovery">切换退出点</a> · <a href="/lab/agent-recovery/">LAB 003 报告</a> · <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/agent-recovery/blob/main/results.json">12 组实测</a></p>
+<h2 id="Chao-Lab-002-·-写入成功，消息还没确认"><a href="#Chao-Lab-002-·-写入成功，消息还没确认" class="headerlink" title="Chao Lab 002 · 写入成功，消息还没确认"></a>Chao Lab 002 · 写入成功，消息还没确认</h2><p>消费者在 SQLite 提交后直接退出，另一个进程从同一订阅收取未确认消息。随后，生产者补发同一业务操作。用 9 条交付记录检查消息 ID 的去重边界。</p>
 <p><a href="/#pulsar-ack">交互回放</a> · <a href="/lab/pulsar-ack/">实验报告</a> · <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/chao-lab/tree/main/02-pulsar-ack">原始数据与源码</a></p>
 <p>配套架构笔记：<a href="/notes/spring-agent-outbox/">Spring 事务提交了，Agent 的任务为什么还会丢？</a></p>
 <h2 id="Chao-Lab-001-·-工具调用的可靠性"><a href="#Chao-Lab-001-·-工具调用的可靠性" class="headerlink" title="Chao Lab 001 · 工具调用的可靠性"></a>Chao Lab 001 · 工具调用的可靠性</h2><p>一次建单超时、一次自动重试、一次用户主动再建。用四种去重策略对比，再让进程在 SQLite 提交前后退出，检查恢复时能否识别已完成的操作。</p>

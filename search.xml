@@ -4,6 +4,37 @@
   
     
     <entry>
+      <title>Agent 重启后，日志里那次工具调用到底执行了吗？</title>
+      <link href="//lab/agent-recovery/"/>
+      <url>//lab/agent-recovery/</url>
+      
+        <content type="html"><![CDATA[<p>我把建单工具的调用前后各切断了一次。两次重启，Agent 读到的都是 <code>dispatching</code>，操作 ID 都是 <code>op-1</code>，本地都没有工单号。打开工具的数据库，一边是空的，另一边已经有了工单 1。</p><p>如果你在写自动恢复程序，下一步会做什么？</p><p><a href="/#agent-recovery">切换退出点</a> · <a href="https://github.com/DoChaoing/agent-recovery">运行项目</a> · <a href="https://github.com/DoChaoing/agent-recovery/blob/main/results.json">核对 12 组原始记录</a></p><h2 id="为什么必须分开两份存储"><a href="#为什么必须分开两份存储" class="headerlink" title="为什么必须分开两份存储"></a>为什么必须分开两份存储</h2><p><a href="/lab/agent-retry/">第一期</a>用一个事务解决了工单服务内的重复写入。这次我把执行器的日志放进 <code>agent.sqlite</code>，把工单放进 <code>tool.sqlite</code>。它们各自提交，执行器重启时只读自己的日志。实验程序作为观察者可以额外数工单，用来核查恢复决策。</p><table><thead><tr><th>退出码</th><th>退出前最后一个动作</th><th>日志</th><th align="right">工单数</th></tr></thead><tbody><tr><td>71</td><td>保存用户确认过的请求</td><td>prepared</td><td align="right">0</td></tr><tr><td>72</td><td>记录即将调用工具</td><td>dispatching</td><td align="right">0</td></tr><tr><td>73</td><td>工具提交，执行器尚未记下结果</td><td>dispatching</td><td align="right">1</td></tr><tr><td>74</td><td>执行器保存工单号</td><td>done</td><td align="right">1</td></tr></tbody></table><p>退出 72 和 73 的区别，恰好落在两次本地记账之间。把 <code>dispatching</code> 改成“已发出”，或者在调用前多写一行日志，都不能证明对方已经提交。</p><h2 id="同一个恢复决定，两个相反结果"><a href="#同一个恢复决定，两个相反结果" class="headerlink" title="同一个恢复决定，两个相反结果"></a>同一个恢复决定，两个相反结果</h2><p>我让每种策略各跑四次。每次使用新的目录，子进程用 <code>os._exit</code> 直接退出，再让两个新进程先后恢复。下表只看最容易判断错的两个位置。</p><table><thead><tr><th>恢复策略</th><th>退出 72 后</th><th>退出 73 后</th></tr></thead><tbody><tr><td>不带键直接重放</td><td>1 张</td><td><strong>2 张，重复建单</strong></td></tr><tr><td>暂停，等待人工核对</td><td>0 张，待核对</td><td>1 张，待核对</td></tr><tr><td>按原操作 ID 重放</td><td>1 张，新建</td><td>1 张，返回原单</td></tr></tbody></table><p>这里有个容易误读的数字：退出 72 后，按原键恢复的 <code>attempts</code> 也是 2。计数器在调用前就增加了，工具实际只执行了一次。如果把它当成远端请求量，监控也会出错。</p><h2 id="一次提交，要留下两样东西"><a href="#一次提交，要留下两样东西" class="headerlink" title="一次提交，要留下两样东西"></a>一次提交，要留下两样东西</h2><p>我的执行器只接受 <code>create_ticket</code> 和 <code>title</code>。租户来自应用上下文，操作 ID 来自一次已经确认并持久化的请求。模型的调用 ID 可以变，恢复时读取保存过的操作和参数。</p><p>工单库用 <code>UNIQUE(tenant, op)</code> 约束操作。第一次建单时，工单号与操作键写在同一行。后续相同请求读回原工单号；同键换了标题则拒绝。把写入结果和去重记录拆成两次提交，就会在工具内部重新引入同样的故障窗口。</p><h2 id="自己切断一次进程"><a href="#自己切断一次进程" class="headerlink" title="自己切断一次进程"></a>自己切断一次进程</h2><pre><code class="hljs sh">git <span class="hljs-built_in">clone</span> https://github.com/DoChaoing/agent-recovery.git<span class="hljs-built_in">cd</span> agent-recoverypython3 demo.pypython3 -m unittest -v</code></pre><p>想保留现场，可以在新目录中使用下面的命令。第一条预期退出码为 73，之后逐条执行。最后一次恢复应当读回同一个工单号。</p><pre><code class="hljs sh">python3 recovery.py start --op order-17 --mode keyed --crash committedpython3 recovery.py status --op order-17python3 recovery.py resume --op order-17python3 recovery.py resume --op order-17</code></pre><h2 id="哪些地方需要停下来"><a href="#哪些地方需要停下来" class="headerlink" title="哪些地方需要停下来"></a>哪些地方需要停下来</h2><p>第三方接口如果既不能按业务编号查单，又不接受幂等键，退出 72 和 73 就无法从本地日志区分。对支付、发券等操作，我会先把结果标记为待核对，交给对账流程。这里的 <code>manual</code> 只实现暂停，人工核对仍需业务系统处理。</p><p>这次实验使用固定工具调用 JSON 模拟模型输出，真实执行 Python 子进程退出和 SQLite 事务。同目录用文件锁串行化执行器，另有八进程竞争测试。它依赖操作键持续保留，未验证多机协调、断电恢复或生产吞吐量。</p>]]></content>
+      
+      
+      <categories>
+          
+          <category> 故障实验 </category>
+          
+      </categories>
+      
+      
+        <tags>
+            
+            <tag> Agent </tag>
+            
+            <tag> SQLite </tag>
+            
+            <tag> 幂等 </tag>
+            
+            <tag> 故障恢复 </tag>
+            
+        </tags>
+      
+    </entry>
+    
+    
+    
+    <entry>
       <title>工单已提交，Pulsar 消费者在 ACK 前退出：为什么只按消息 ID 去重还会多一张？</title>
       <link href="//lab/pulsar-ack/"/>
       <url>//lab/pulsar-ack/</url>

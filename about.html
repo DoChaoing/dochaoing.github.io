@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   
   <title>你好，我是 Chao。 · Chao Lab</title>
-  <meta name="description" content="我是 Chao，做了十年 Java 与系统架构。在这里用可复现的实验研究 AI Agent、分布式系统与故障恢复。">
+  <meta name="description" content="十年 Java 开发，主要做系统架构。用可复现的故障实验研究 Agent 工具调用、消息重投和进程恢复。">
   <meta property="og:title" content="你好，我是 Chao。 · Chao Lab">
-  <meta property="og:description" content="我是 Chao，做了十年 Java 与系统架构。在这里用可复现的实验研究 AI Agent、分布式系统与故障恢复。">
-  <meta name="theme-color" content="#0b0d0f">
+  <meta property="og:description" content="十年 Java 开发，主要做系统架构。用可复现的故障实验研究 Agent 工具调用、消息重投和进程恢复。">
+  <meta name="theme-color" content="#0c0d0f">
+  <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://dochaoing.github.io/about.html">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg">
   <link rel="stylesheet" href="/css/lab.css">
@@ -45,7 +48,8 @@
         <div class="page-body">
           <p>我写了十年 Java，主要做架构，工作中曾引入 Apache Pulsar 和 Spring 生态的组件。现在转向 AI 工程，最感兴趣的是那些只有在系统出错时才会浮现的问题。</p>
 <p>以前处理消息重投，要判断一条消息是不是已经消费过。今天让 Agent 创建工单，同一个问题换了个样子：模型重新规划后，连调用 ID 都变了。应该由谁来判断这是一次重试？</p>
-<p>我在 <a href="/lab/agent-retry/">Chao Lab 第 001 期</a> 用 SQLite 拆解了这个问题。<a href="/lab/pulsar-ack/">第 002 期</a> 又在 Pulsar 上复现了一次消费者崩溃。你可以<a href="/#experiment">切换去重策略</a>，也可以下载脚本，改掉故障位置，看看结论是否还成立。</p>
+<p>我在 <a href="/lab/agent-retry/">LAB 001</a> 用 SQLite 拆解了这个问题。<a href="/lab/pulsar-ack/">LAB 002</a> 在 Pulsar 上复现了消费者提交后退出。<a href="/lab/agent-recovery/">LAB 003</a> 把工具与执行器的状态分开保存，观察重启后还能知道什么。</p>
+<p>可以先<a href="/#agent-recovery">切换故障点</a>，再下载 <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/agent-recovery">Agent Recovery</a>，亲手让进程退出一次。</p>
 <p><a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub · DoChaoing</a> · <a href="/subscribe/">订阅实验与文章</a></p>
 <h2 id="关于-Chao-Lab"><a href="#关于-Chao-Lab" class="headerlink" title="关于 Chao Lab"></a>关于 Chao Lab</h2><p>这里收录我的 AI 工程笔记和故障实验。</p>
 <p>核心方向是：<strong>从开源项目出发，把大模型技术做成可以运行、评测和部署的工程系统。</strong></p>

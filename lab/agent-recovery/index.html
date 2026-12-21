@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Agent 重启后，日志里那次工具调用到底执行了吗？ · Chao Lab</title>
+  <meta name="description" content="在四个位置退出进程，对照 12 组恢复记录。相同的 dispatching 日志背后，工具实际写入了零张或一张工单。">
+  <meta property="og:title" content="Agent 重启后，日志里那次工具调用到底执行了吗？ · Chao Lab">
+  <meta property="og:description" content="在四个位置退出进程，对照 12 组恢复记录。相同的 dispatching 日志背后，工具实际写入了零张或一张工单。">
+  <meta name="theme-color" content="#0c0d0f">
+  <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://dochaoing.github.io/lab/agent-recovery/">
+  <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/css/lab.css">
+  <script defer src="/js/lab.js"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body class="post-page">
+  <header class="mast">
+  <div class="wrap">
+    <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
+    <nav aria-label="主导航">
+      
+        <a href="/#experiment">实验室</a>
+      
+        <a href="/archives/">文章</a>
+      
+        <a href="/projects/">项目</a>
+      
+        <a href="/about.html">关于</a>
+      
+    </nav>
+    <div class="actions">
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/dochaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
+    </div>
+  </div>
+</header>
+
+  
+  <main class="site-main">
+    <div class="container">
+      <article class="post hover-lift">
+  <header class="post-header">
+    <h1 class="post-title">
+      
+        <a href="/lab/agent-recovery/">Agent 重启后，日志里那次工具调用到底执行了吗？</a>
+      
+    </h1>
+    <div class="post-meta">
+      <time datetime="2026-12-21T06:00:00.000Z">
+        2026-12-21
+      </time>
+      
+        <span class="separator">•</span>
+        
+          <a href="/categories/%E6%95%85%E9%9A%9C%E5%AE%9E%E9%AA%8C/">故障实验</a>
+        
+      
+    </div>
+  </header>
+  
+  <div class="post-content">
+    
+      <p>我把建单工具的调用前后各切断了一次。两次重启，Agent 读到的都是 <code>dispatching</code>，操作 ID 都是 <code>op-1</code>，本地都没有工单号。打开工具的数据库，一边是空的，另一边已经有了工单 1。</p>
+<p>如果你在写自动恢复程序，下一步会做什么？</p>
+<p><a href="/#agent-recovery">切换退出点</a> · <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/agent-recovery">运行项目</a> · <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/agent-recovery/blob/main/results.json">核对 12 组原始记录</a></p>
+<h2 id="为什么必须分开两份存储"><a href="#为什么必须分开两份存储" class="headerlink" title="为什么必须分开两份存储"></a>为什么必须分开两份存储</h2><p><a href="/lab/agent-retry/">第一期</a>用一个事务解决了工单服务内的重复写入。这次我把执行器的日志放进 <code>agent.sqlite</code>，把工单放进 <code>tool.sqlite</code>。它们各自提交，执行器重启时只读自己的日志。实验程序作为观察者可以额外数工单，用来核查恢复决策。</p>
+<table>
+<thead>
+<tr>
+<th>退出码</th>
+<th>退出前最后一个动作</th>
+<th>日志</th>
+<th align="right">工单数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>71</td>
+<td>保存用户确认过的请求</td>
+<td>prepared</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>72</td>
+<td>记录即将调用工具</td>
+<td>dispatching</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>73</td>
+<td>工具提交，执行器尚未记下结果</td>
+<td>dispatching</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td>74</td>
+<td>执行器保存工单号</td>
+<td>done</td>
+<td align="right">1</td>
+</tr>
+</tbody></table>
+<p>退出 72 和 73 的区别，恰好落在两次本地记账之间。把 <code>dispatching</code> 改成“已发出”，或者在调用前多写一行日志，都不能证明对方已经提交。</p>
+<h2 id="同一个恢复决定，两个相反结果"><a href="#同一个恢复决定，两个相反结果" class="headerlink" title="同一个恢复决定，两个相反结果"></a>同一个恢复决定，两个相反结果</h2><p>我让每种策略各跑四次。每次使用新的目录，子进程用 <code>os._exit</code> 直接退出，再让两个新进程先后恢复。下表只看最容易判断错的两个位置。</p>
+<table>
+<thead>
+<tr>
+<th>恢复策略</th>
+<th>退出 72 后</th>
+<th>退出 73 后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>不带键直接重放</td>
+<td>1 张</td>
+<td><strong>2 张，重复建单</strong></td>
+</tr>
+<tr>
+<td>暂停，等待人工核对</td>
+<td>0 张，待核对</td>
+<td>1 张，待核对</td>
+</tr>
+<tr>
+<td>按原操作 ID 重放</td>
+<td>1 张，新建</td>
+<td>1 张，返回原单</td>
+</tr>
+</tbody></table>
+<p>这里有个容易误读的数字：退出 72 后，按原键恢复的 <code>attempts</code> 也是 2。计数器在调用前就增加了，工具实际只执行了一次。如果把它当成远端请求量，监控也会出错。</p>
+<h2 id="一次提交，要留下两样东西"><a href="#一次提交，要留下两样东西" class="headerlink" title="一次提交，要留下两样东西"></a>一次提交，要留下两样东西</h2><p>我的执行器只接受 <code>create_ticket</code> 和 <code>title</code>。租户来自应用上下文，操作 ID 来自一次已经确认并持久化的请求。模型的调用 ID 可以变，恢复时读取保存过的操作和参数。</p>
+<p>工单库用 <code>UNIQUE(tenant, op)</code> 约束操作。第一次建单时，工单号与操作键写在同一行。后续相同请求读回原工单号；同键换了标题则拒绝。把写入结果和去重记录拆成两次提交，就会在工具内部重新引入同样的故障窗口。</p>
+<h2 id="自己切断一次进程"><a href="#自己切断一次进程" class="headerlink" title="自己切断一次进程"></a>自己切断一次进程</h2><pre><code class="hljs sh">git <span class="hljs-built_in">clone</span> https://github.com/DoChaoing/agent-recovery.git
+<span class="hljs-built_in">cd</span> agent-recovery
+python3 demo.py
+python3 -m unittest -v</code></pre>
+
+<p>想保留现场，可以在新目录中使用下面的命令。第一条预期退出码为 73，之后逐条执行。最后一次恢复应当读回同一个工单号。</p>
+<pre><code class="hljs sh">python3 recovery.py start --op order-17 --mode keyed --crash committed
+python3 recovery.py status --op order-17
+python3 recovery.py resume --op order-17
+python3 recovery.py resume --op order-17</code></pre>
+
+<h2 id="哪些地方需要停下来"><a href="#哪些地方需要停下来" class="headerlink" title="哪些地方需要停下来"></a>哪些地方需要停下来</h2><p>第三方接口如果既不能按业务编号查单，又不接受幂等键，退出 72 和 73 就无法从本地日志区分。对支付、发券等操作，我会先把结果标记为待核对，交给对账流程。这里的 <code>manual</code> 只实现暂停，人工核对仍需业务系统处理。</p>
+<p>这次实验使用固定工具调用 JSON 模拟模型输出，真实执行 Python 子进程退出和 SQLite 事务。同目录用文件锁串行化执行器，另有八进程竞争测试。它依赖操作键持续保留，未验证多机协调、断电恢复或生产吞吐量。</p>
+
+    
+  </div>
+  
+  
+    
+      <nav class="reading-path" aria-label="可靠 Agent 系列">
+        <h2>系列阅读 · 一张工单的故障链路</h2>
+        
+          <a href="/lab/agent-retry/" ><small>LAB 001</small><span>一次重试与一次新意图，如何区分？ →</span></a>
+        
+          <a href="/notes/spring-agent-outbox/" ><small>架构笔记</small><span>生产端：从 Spring 事务到 Outbox →</span></a>
+        
+          <a href="/lab/pulsar-ack/" ><small>LAB 002</small><span>消费端：同一条消息重投，还是生产者补发？ →</span></a>
+        
+          <a href="/lab/agent-recovery/" aria-current="page"><small>LAB 003</small><span>恢复执行：日志相同，工具到底执行了没有？（本篇）</span></a>
+        
+      </nav>
+    
+    <div class="links">
+      <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
+      <a href="/#agent-recovery">查看实验回放 →</a>
+    </div>
+  
+  
+  <footer class="post-footer">
+    <div class="post-tags">
+      
+        <a href="/tags/Agent/">#Agent</a>
+      
+        <a href="/tags/SQLite/">#SQLite</a>
+      
+        <a href="/tags/%E5%B9%82%E7%AD%89/">#幂等</a>
+      
+        <a href="/tags/%E6%95%85%E9%9A%9C%E6%81%A2%E5%A4%8D/">#故障恢复</a>
+      
+    </div>
+  </footer>
+  
+</article>
+
+      
+      <!-- 上一篇/下一篇導航 -->
+      <nav class="post-nav">
+        
+        
+          <a href="/lab/pulsar-ack/" class="next">
+            工单已提交，Pulsar 消费者在 ACK 前退出：为什么只按消息 ID 去重还会多一张？ →
+          </a>
+        
+      </nav>
+    </div>
+  </main>
+  
+  <footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/ai-learning/">AI 学习</a>
+    <a href="/interview/">AI 面试</a>
+    <a target="_blank" rel="noopener" href="https://github.com/dochaoing">GitHub ↗</a>
+    <a href="/atom.xml">RSS ↗</a>
+  </div>
+</footer>
+
+</body>
+</html>

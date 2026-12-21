@@ -8,9 +8,28 @@
   <link href="https://dochaoing.github.io/" rel="alternate"/>
   <link href="https://dochaoing.github.io/atom.xml" rel="self"/>
   <rights>All rights reserved 2026, Chao</rights>
-  <subtitle>AI 系统实验室</subtitle>
+  <subtitle>分布式系统与 AI 工程</subtitle>
   <title>Chao Lab</title>
-  <updated>2026-12-18T08:32:08.403Z</updated>
+  <updated>2026-12-21T07:23:57.085Z</updated>
+  <entry>
+    <author>
+      <name>Chao</name>
+    </author>
+    <category term="故障实验" scheme="https://dochaoing.github.io/categories/%E6%95%85%E9%9A%9C%E5%AE%9E%E9%AA%8C/"/>
+    <category term="Agent" scheme="https://dochaoing.github.io/tags/Agent/"/>
+    <category term="SQLite" scheme="https://dochaoing.github.io/tags/SQLite/"/>
+    <category term="幂等" scheme="https://dochaoing.github.io/tags/%E5%B9%82%E7%AD%89/"/>
+    <category term="故障恢复" scheme="https://dochaoing.github.io/tags/%E6%95%85%E9%9A%9C%E6%81%A2%E5%A4%8D/"/>
+    <content>
+      <![CDATA[<p>我把建单工具的调用前后各切断了一次。两次重启，Agent 读到的都是 <code>dispatching</code>，操作 ID 都是 <code>op-1</code>，本地都没有工单号。打开工具的数据库，一边是空的，另一边已经有了工单 1。</p><p>如果你在写自动恢复程序，下一步会做什么？</p><p><a href="/#agent-recovery">切换退出点</a> · <a href="https://github.com/DoChaoing/agent-recovery">运行项目</a> · <a href="https://github.com/DoChaoing/agent-recovery/blob/main/results.json">核对 12 组原始记录</a></p><h2 id="为什么必须分开两份存储"><a href="#为什么必须分开两份存储" class="headerlink" title="为什么必须分开两份存储"></a>为什么必须分开两份存储</h2><p><a href="/lab/agent-retry/">第一期</a>用一个事务解决了工单服务内的重复写入。这次我把执行器的日志放进 <code>agent.sqlite</code>，把工单放进 <code>tool.sqlite</code>。它们各自提交，执行器重启时只读自己的日志。实验程序作为观察者可以额外数工单，用来核查恢复决策。</p><table><thead><tr><th>退出码</th><th>退出前最后一个动作</th><th>日志</th><th align="right">工单数</th></tr></thead><tbody><tr><td>71</td><td>保存用户确认过的请求</td><td>prepared</td><td align="right">0</td></tr><tr><td>72</td><td>记录即将调用工具</td><td>dispatching</td><td align="right">0</td></tr><tr><td>73</td><td>工具提交，执行器尚未记下结果</td><td>dispatching</td><td align="right">1</td></tr><tr><td>74</td><td>执行器保存工单号</td><td>done</td><td align="right">1</td></tr></tbody></table><p>退出 72 和 73 的区别，恰好落在两次本地记账之间。把 <code>dispatching</code> 改成“已发出”，或者在调用前多写一行日志，都不能证明对方已经提交。</p><h2 id="同一个恢复决定，两个相反结果"><a href="#同一个恢复决定，两个相反结果" class="headerlink" title="同一个恢复决定，两个相反结果"></a>同一个恢复决定，两个相反结果</h2><p>我让每种策略各跑四次。每次使用新的目录，子进程用 <code>os._exit</code> 直接退出，再让两个新进程先后恢复。下表只看最容易判断错的两个位置。</p><table><thead><tr><th>恢复策略</th><th>退出 72 后</th><th>退出 73 后</th></tr></thead><tbody><tr><td>不带键直接重放</td><td>1 张</td><td><strong>2 张，重复建单</strong></td></tr><tr><td>暂停，等待人工核对</td><td>0 张，待核对</td><td>1 张，待核对</td></tr><tr><td>按原操作 ID 重放</td><td>1 张，新建</td><td>1 张，返回原单</td></tr></tbody></table><p>这里有个容易误读的数字：退出 72 后，按原键恢复的 <code>attempts</code> 也是 2。计数器在调用前就增加了，工具实际只执行了一次。如果把它当成远端请求量，监控也会出错。</p><h2 id="一次提交，要留下两样东西"><a href="#一次提交，要留下两样东西" class="headerlink" title="一次提交，要留下两样东西"></a>一次提交，要留下两样东西</h2><p>我的执行器只接受 <code>create_ticket</code> 和 <code>title</code>。租户来自应用上下文，操作 ID 来自一次已经确认并持久化的请求。模型的调用 ID 可以变，恢复时读取保存过的操作和参数。</p><p>工单库用 <code>UNIQUE(tenant, op)</code> 约束操作。第一次建单时，工单号与操作键写在同一行。后续相同请求读回原工单号；同键换了标题则拒绝。把写入结果和去重记录拆成两次提交，就会在工具内部重新引入同样的故障窗口。</p><h2 id="自己切断一次进程"><a href="#自己切断一次进程" class="headerlink" title="自己切断一次进程"></a>自己切断一次进程</h2><pre><code class="hljs sh">git <span class="hljs-built_in">clone</span> https://github.com/DoChaoing/agent-recovery.git<span class="hljs-built_in">cd</span> agent-recoverypython3 demo.pypython3 -m unittest -v</code></pre><p>想保留现场，可以在新目录中使用下面的命令。第一条预期退出码为 73，之后逐条执行。最后一次恢复应当读回同一个工单号。</p><pre><code class="hljs sh">python3 recovery.py start --op order-17 --mode keyed --crash committedpython3 recovery.py status --op order-17python3 recovery.py resume --op order-17python3 recovery.py resume --op order-17</code></pre><h2 id="哪些地方需要停下来"><a href="#哪些地方需要停下来" class="headerlink" title="哪些地方需要停下来"></a>哪些地方需要停下来</h2><p>第三方接口如果既不能按业务编号查单，又不接受幂等键，退出 72 和 73 就无法从本地日志区分。对支付、发券等操作，我会先把结果标记为待核对，交给对账流程。这里的 <code>manual</code> 只实现暂停，人工核对仍需业务系统处理。</p><p>这次实验使用固定工具调用 JSON 模拟模型输出，真实执行 Python 子进程退出和 SQLite 事务。同目录用文件锁串行化执行器，另有八进程竞争测试。它依赖操作键持续保留，未验证多机协调、断电恢复或生产吞吐量。</p>]]>
+    </content>
+    <id>https://dochaoing.github.io/lab/agent-recovery/</id>
+    <link href="https://dochaoing.github.io/lab/agent-recovery/"/>
+    <published>2026-12-21T06:00:00.000Z</published>
+    <summary>在四个位置退出进程，对照 12 组恢复记录。相同的 dispatching 日志背后，工具实际写入了零张或一张工单。</summary>
+    <title>Agent 重启后，日志里那次工具调用到底执行了吗？</title>
+    <updated>2026-12-21T07:23:57.085Z</updated>
+  </entry>
   <entry>
     <author>
       <name>Chao</name>
@@ -358,24 +377,6 @@
     <published>2026-08-22T01:00:00.000Z</published>
     <summary>解释 TTFT、TPOT、吞吐量、并发、KV Cache、量化和批处理，并给出完整的大模型服务压测回答框架。</summary>
     <title>大模型推理面试：首 Token 延迟、吞吐量和 KV Cache</title>
-    <updated>2026-12-18T07:32:09.366Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Chao</name>
-    </author>
-    <category term="AI 面试" scheme="https://dochaoing.github.io/categories/AI-%E9%9D%A2%E8%AF%95/"/>
-    <category term="AI 面试" scheme="https://dochaoing.github.io/tags/AI-%E9%9D%A2%E8%AF%95/"/>
-    <category term="Agent" scheme="https://dochaoing.github.io/tags/Agent/"/>
-    <category term="Tool Calling" scheme="https://dochaoing.github.io/tags/Tool-Calling/"/>
-    <content>
-      <![CDATA[<p>Agent 面试不应只回答“模型可以自主调用工具”。更重要的是解释：模型负责做什么决定，程序控制什么边界，执行如何停止和恢复。</p><h2 id="Agent-和普通工作流有什么区别"><a href="#Agent-和普通工作流有什么区别" class="headerlink" title="Agent 和普通工作流有什么区别"></a>Agent 和普通工作流有什么区别</h2><p>固定工作流的步骤和分支由程序提前定义，适合规则稳定、风险较高的任务。Agent 让模型根据上下文选择工具或下一步，灵活但更难预测和测试。</p><p>如果流程已知，优先使用确定性工作流；只有步骤难以提前枚举时，才让模型参与决策。</p><h2 id="Tool-Calling-的执行主体是谁"><a href="#Tool-Calling-的执行主体是谁" class="headerlink" title="Tool Calling 的执行主体是谁"></a>Tool Calling 的执行主体是谁</h2><p>模型生成工具名和参数，应用程序验证并执行，再把结果返回模型。模型不会因为“调用了工具”就自动获得系统权限。</p><p>执行循环包括：模型响应、解析 tool calls、验证工具白名单与参数、授权、执行、记录 tool result、继续生成或结束。</p><h2 id="如何防止无限循环"><a href="#如何防止无限循环" class="headerlink" title="如何防止无限循环"></a>如何防止无限循环</h2><p>设置最大步骤、总超时、token 预算、重复调用检测和工具级超时。工具连续返回相同结果时可以提前终止。达到上限后返回明确状态，而不是默默截断。</p><h2 id="如何处理状态"><a href="#如何处理状态" class="headerlink" title="如何处理状态"></a>如何处理状态</h2><p>区分消息历史、业务状态和执行状态。消息历史用于模型上下文；业务状态存储真实订单或任务；执行状态记录当前节点、重试次数和工具结果。</p><p>不要只依赖一段越来越长的聊天记录恢复任务。</p><h2 id="如何控制权限"><a href="#如何控制权限" class="headerlink" title="如何控制权限"></a>如何控制权限</h2><p>工具注册表只是第一层。还需要校验参数、当前用户身份、资源权限和操作风险。写操作可以要求人工确认或使用两阶段执行。</p><p>Prompt 中写“不要删除文件”不是权限控制。</p><h2 id="并行工具调用有什么风险"><a href="#并行工具调用有什么风险" class="headerlink" title="并行工具调用有什么风险"></a>并行工具调用有什么风险</h2><p>只读、互不依赖的查询适合并行；存在顺序依赖或写冲突的操作需要串行或事务控制。并行数量还应受限，避免模型一次发起大量昂贵调用。</p><p>Ollama 当前官方文档分别展示了单工具、并行工具调用和多轮 Agent loop，这些能力仍需要应用侧执行和管理。</p><h2 id="如何评测-Agent"><a href="#如何评测-Agent" class="headerlink" title="如何评测 Agent"></a>如何评测 Agent</h2><p>不要只评最终答案。记录任务成功率、工具选择正确率、参数正确率、平均步骤、超时率、重复调用率、人工接管率和总成本。</p><p>建立包含正常、歧义、权限不足、工具失败和恶意输入的测试集。</p><h2 id="可观测性需要记录什么"><a href="#可观测性需要记录什么" class="headerlink" title="可观测性需要记录什么"></a>可观测性需要记录什么</h2><p>记录模型版本、提示版本、每一步工具、参数摘要、授权结果、耗时、返回摘要、重试和终止原因。敏感数据需要脱敏。</p><h2 id="一句话总结"><a href="#一句话总结" class="headerlink" title="一句话总结"></a>一句话总结</h2><p>Agent 是“模型参与决策的受控执行循环”，不是拥有无限权限的自动化脚本。面试回答应同时覆盖灵活性、状态、安全、终止和评测。</p><h2 id="官方资料"><a href="#官方资料" class="headerlink" title="官方资料"></a>官方资料</h2><ul><li><a href="https://docs.ollama.com/capabilities/tool-calling">Ollama：Tool calling</a></li><li><a href="https://platform.openai.com/docs/guides/function-calling">OpenAI API：Function calling</a></li></ul>]]>
-    </content>
-    <id>https://dochaoing.github.io/2026/08/21/2026-AI%E9%9D%A2%E8%AF%95-Agent/</id>
-    <link href="https://dochaoing.github.io/2026/08/21/2026-AI%E9%9D%A2%E8%AF%95-Agent/"/>
-    <published>2026-08-21T01:00:00.000Z</published>
-    <summary>解释 Agent 与工作流、Tool Calling 执行循环、状态管理、权限、终止条件和可观测性等面试高频问题。</summary>
-    <title>Agent 面试高频问题：Tool Calling、工作流和安全边界</title>
     <updated>2026-12-18T07:32:09.366Z</updated>
   </entry>
 </feed>

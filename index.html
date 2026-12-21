@@ -4,11 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   
-  <title>Chao Lab · AI 系统实验室</title>
-  <meta name="description" content="我是 Chao，做了十年 Java 与系统架构。在这里用可复现的实验研究 AI Agent、分布式系统与故障恢复。">
-  <meta property="og:title" content="Chao Lab · AI 系统实验室">
-  <meta property="og:description" content="我是 Chao，做了十年 Java 与系统架构。在这里用可复现的实验研究 AI Agent、分布式系统与故障恢复。">
-  <meta name="theme-color" content="#0b0d0f">
+  <title>Chao Lab · 分布式系统与 AI 工程</title>
+  <meta name="description" content="十年 Java 开发，主要做系统架构。用可复现的故障实验研究 Agent 工具调用、消息重投和进程恢复。">
+  <meta property="og:title" content="Chao Lab · 分布式系统与 AI 工程">
+  <meta property="og:description" content="十年 Java 开发，主要做系统架构。用可复现的故障实验研究 Agent 工具调用、消息重投和进程恢复。">
+  <meta name="theme-color" content="#0c0d0f">
+  <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://dochaoing.github.io/index.html">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg">
   <link rel="stylesheet" href="/css/lab.css">
@@ -40,21 +43,161 @@
   <main class="wrap home">
     <section class="hero">
       <div class="intro">
-        <div class="eyebrow"><i></i> CHAO / ENGINEERING NOTES</div>
-        <h1>AI 系统实验室<span>.</span></h1>
-        <p>我是 Chao，写了十年 Java，做过分布式系统架构。<br>现在用可复现的实验，研究 AI Agent 在故障中如何恢复。</p>
+        <h1>Chao<span>.</span></h1>
+        <div class="specialty">分布式系统 <b>/</b> AI 工程</div>
+        <p>写了十年 Java，主要做系统架构。<br>现在用故障实验研究 Agent 的可靠性。</p>
         <div class="links">
-          <a class="primary" href="#experiment">探索实验 <span>↓</span></a>
-          <a href="/about.html">关于我 <span>↗</span></a>
+          <a class="primary" href="#experiment">回放故障 <span>↓</span></a>
+          <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/agent-recovery">Agent Recovery <span>↗</span></a>
         </div>
       </div>
       <div class="terrain" aria-hidden="true">
-        <canvas id="signal" width="1240" height="740"></canvas>
+        <img src="/lab-assets/loop.webp" width="1368" height="900" alt="" fetchpriority="high">
+        <i></i><i></i>
       </div>
     </section>
 
     <section id="experiment">
       <div class="section-title"><h2>故障实验</h2><small>EXPERIMENTS</small><a href="/projects/">项目索引 →</a></div>
+      <div class="feature" id="agent-recovery">
+        <div class="copy">
+          <div class="eyebrow">LAB 003 <b>/</b> AGENT RECOVERY</div>
+          <h3><a href="/lab/agent-recovery/">进程重启后，<br>这次调用能重试吗？</a></h3>
+          <p>调用前和工具提交后退出，Agent 都只记得自己准备发请求。切换故障点，对比三种恢复策略实际留下的工单数。</p>
+          <div class="links">
+            <a href="/lab/agent-recovery/">阅读实验报告 <span>→</span></a>
+            <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/agent-recovery">复现源码 <span>↗</span></a>
+          </div>
+        </div>
+        
+<div class="replay recovery">
+  <div class="replay-header"><span><b>&gt;_</b> 切换退出点</span><small>Python / SQLite</small></div>
+  <fieldset>
+    <legend>进程退出的位置</legend>
+    
+      <label><input type="radio" name="crash" value="prepared" ><span>已记账</span></label>
+    
+      <label><input type="radio" name="crash" value="dispatching" ><span>调用前</span></label>
+    
+      <label><input type="radio" name="crash" value="committed" checked><span>工具提交后</span></label>
+    
+      <label><input type="radio" name="crash" value="recorded" ><span>已存结果</span></label>
+    
+  </fieldset>
+  <div aria-live="polite">
+    
+      <div class="scene" data-point="prepared">
+        <div class="local-state">本地日志 <code>prepared</code> · 恢复前 0 张</div>
+        
+          <div class="outcome ">
+            <span>无键重试</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>完成</small>
+          </div>
+        
+          <div class="outcome ">
+            <span>不确定时暂停</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>完成</small>
+          </div>
+        
+          <div class="outcome selected">
+            <span>同键重试</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>完成</small>
+          </div>
+        
+        <div class="verdict"><span>尚未开始调用，恢复后可以执行。</span></div>
+      </div>
+    
+      <div class="scene" data-point="dispatching">
+        <div class="local-state">本地日志 <code>dispatching</code> · 恢复前 0 张</div>
+        
+          <div class="outcome ">
+            <span>无键重试</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>完成</small>
+          </div>
+        
+          <div class="outcome ">
+            <span>不确定时暂停</span>
+            <div class="meter" aria-hidden="true"><i style="width:0%"></i></div>
+            <span>0 张</span>
+            <small>待核对</small>
+          </div>
+        
+          <div class="outcome selected">
+            <span>同键重试</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>完成</small>
+          </div>
+        
+        <div class="verdict"><span>实际未建单。暂停会留下 0 张，等待人工核对。</span></div>
+      </div>
+    
+      <div class="scene" data-point="committed">
+        <div class="local-state">本地日志 <code>dispatching</code> · 恢复前 1 张</div>
+        
+          <div class="outcome ">
+            <span>无键重试</span>
+            <div class="meter" aria-hidden="true"><i style="width:100%"></i></div>
+            <span>2 张</span>
+            <small>重复</small>
+          </div>
+        
+          <div class="outcome ">
+            <span>不确定时暂停</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>待核对</small>
+          </div>
+        
+          <div class="outcome selected">
+            <span>同键重试</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>完成</small>
+          </div>
+        
+        <div class="verdict"><span>实际已建单。无键重试重复写入，同键重试返回原单。</span></div>
+      </div>
+    
+      <div class="scene" data-point="recorded">
+        <div class="local-state">本地日志 <code>done</code> · 恢复前 1 张</div>
+        
+          <div class="outcome ">
+            <span>无键重试</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>完成</small>
+          </div>
+        
+          <div class="outcome ">
+            <span>不确定时暂停</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>完成</small>
+          </div>
+        
+          <div class="outcome selected">
+            <span>同键重试</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>完成</small>
+          </div>
+        
+        <div class="verdict"><span>结果已持久化，直接读取工单号。</span></div>
+      </div>
+    
+  </div>
+</div>
+
+      </div>
       <div class="feature" id="pulsar-ack">
         <div class="copy">
           <div class="eyebrow">LAB 002 <b>/</b> APACHE PULSAR</div>
@@ -256,7 +399,7 @@
       </div>
     </section>
     <section id="notes">
-      <div class="section-title"><h2>工程笔记</h2><small>JOURNAL</small><a href="/archives/">全部 32 篇 →</a></div>
+      <div class="section-title"><h2>工程笔记</h2><small>JOURNAL</small><a href="/archives/">全部 33 篇 →</a></div>
       
         <a class="entry" href="/notes/spring-agent-outbox/">
           <time>2026.12.18</time>
@@ -311,7 +454,7 @@
       
         <a href="/categories/%E5%85%B6%E4%BB%96/">其他 <small>1</small></a>
       
-        <a href="/categories/%E6%95%85%E9%9A%9C%E5%AE%9E%E9%AA%8C/">故障实验 <small>2</small></a>
+        <a href="/categories/%E6%95%85%E9%9A%9C%E5%AE%9E%E9%AA%8C/">故障实验 <small>3</small></a>
       
         <a href="/categories/%E6%9E%B6%E6%9E%84%E7%AC%94%E8%AE%B0/">架构笔记 <small>1</small></a>
       
