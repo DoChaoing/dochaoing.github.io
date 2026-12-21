@@ -29,6 +29,9 @@ a:hover, .entry:hover strong, .links a:hover { color:var(--accent) }
 .terrain { position:absolute; width:53%; right:0; top:50%; transform:translateY(-50%); pointer-events:none; isolation:isolate }
 .terrain::before { content:""; position:absolute; inset:0; background:radial-gradient(circle,#71747b .8px,transparent 1px) center/18px 18px; opacity:.4; mask-image:radial-gradient(ellipse,#000,#0009 58%,transparent 76%) }
 .terrain img { display:block; width:100%; height:auto; mix-blend-mode:lighten }
+@media (prefers-reduced-motion:no-preference) {
+  .terrain::after { content:""; position:absolute; inset:0; background:url('../lab-assets/flow.svg') center/100% 100% no-repeat }
+}
 .terrain i { position:absolute; width:12px; height:12px; background:linear-gradient(#666,#666) center/1px 100% no-repeat,linear-gradient(#666,#666) center/100% 1px no-repeat }
 .terrain i:first-of-type { top:12%; right:2% }
 .terrain i:last-child { bottom:12%; left:2% }
