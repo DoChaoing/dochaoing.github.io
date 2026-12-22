@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 632 124">
+  <defs>
+    <g id="chao" fill-rule="evenodd">
+      <path d="M0 24 23 0H79L61 23H31L25 30V79H72L53 103H0ZM47 34 66 27 61 34Z"/>
+      <path d="M79 0H104V40H130V0H155V103H130V63H104V103H79Z"/>
+      <path id="a" d="M163 103V27L189 0H240V103H215V75H188V103ZM188 54H215V22H200L188 35Z"/>
+      <path d="M249 20 269 0H313L328 15V83L308 103H264L249 88ZM274 30V76L279 81H296L303 74V27L298 22H282Z"/>
+    </g>
+    <g id="lab" transform="translate(13)" fill-rule="evenodd">
+      <path d="M355 0H381V79H424L405 103H355Z"/>
+      <use xlink:href="#a" x="262"/>
+      <path d="M511 0H575L590 16V41L579 50L590 61V82L570 103H511ZM536 21V40H562L566 36V25L562 21ZM536 62V82H558L565 75V66L561 62Z"/>
+    </g>
+    <clipPath id="slices"><path d="M0 8H620V11H0ZM0 45H620V47H0ZM0 76H620V78H0ZM100 104H544V107H100Z"/></clipPath>
+  </defs>
+  <g transform="translate(26 7) skewX(-12)">
+    <use xlink:href="#chao" fill="#26edff" x="-3" y="4"/>
+    <use xlink:href="#lab" fill="#8f1775" x="-2" y="5"/>
+    <use xlink:href="#chao" fill="#fbfaff"/>
+    <use xlink:href="#lab" fill="#ff2586"/>
+    <path fill="#ff2d8b" d="M-17 69H28V71H-17ZM64 105H125L77 107ZM271 32H302V34H270Z"/>
+    <path fill="#57f9ff" d="M394 83H442V85H394ZM458 83H503V86H455ZM553 109H583L558 111Z"/>
+  </g>
+  <g clip-path="url(#slices)" transform="translate(0 1)">
+    <g transform="translate(16 7) skewX(-12)">
+      <use xlink:href="#chao" fill="white"/>
+      <use xlink:href="#lab" fill="#ff2b87"/>
+    </g>
+  </g>
+</svg>

@@ -8,21 +8,23 @@
   <meta name="description" content="Chao 的 AI 系统工程笔记。沿着开源代码研究智能体、系统架构、检索和推理，在浏览器里动手验证每个结论。">
   <meta property="og:title" content="Chao Lab · AI 系统工程">
   <meta property="og:description" content="Chao 的 AI 系统工程笔记。沿着开源代码研究智能体、系统架构、检索和推理，在浏览器里动手验证每个结论。">
-  <meta name="theme-color" content="#0c0d0f">
-  <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
+  <meta name="theme-color" content="#0a0816">
+  <meta property="og:image" content="https://dochaoing.github.io/lab-assets/neon-cover.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://dochaoing.github.io/page/3/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
-  <link rel="icon" href="/mark.svg">
-  <link rel="stylesheet" href="/css/lab.css?v=4">
+  <link rel="icon" href="/mark.svg?v=2">
+  <link rel="stylesheet" href="/css/lab.css?v=5">
+  <link rel="stylesheet" href="/css/night.css?v=1">
   <script defer src="/js/lab.js?v=4"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body>
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
+    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
+      <a href="/" aria-current="page">首页</a>
       
         
         <a href="/agent/" >Agent</a>
@@ -50,36 +52,63 @@
   </div>
 </header>
 
-  <main class="wrap home">
-    <section class="hero">
-      <div class="intro">
-        <h1>Chao<span>.</span></h1>
-        <div class="specialty">AI 系统工程 <b>/</b> AI Systems</div>
-        <p>写了十年 Java，主要做系统架构。<br>现在读开源代码，做可以亲手验证的 AI 实验。</p>
-        <div class="links">
-          <a class="primary" href="#play">动手实验 <span>↓</span></a>
-          <a href="/archives/">全部文章 <span>↗</span></a>
+  <main class="home">
+    <section class="poster">
+      <div class="sky" aria-hidden="true">
+        <img src="/lab-assets/skyline.webp" width="2800" height="1060" fetchpriority="high" alt="">
+      </div>
+      <div class="sparks" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="portrait" aria-hidden="true">
+        <img src="/lab-assets/rin.svg" width="960" height="640" fetchpriority="high" alt="">
+      </div>
+      <div class="wrap">
+        <div class="intro">
+          <div class="kicker"><i></i>AI SYSTEMS ENGINEERING</div>
+          <h1><img src="/lab-assets/wordmark.svg" width="632" height="124" alt="Chao Lab"></h1>
+          <p>写了十年 Java，主要做系统架构。<br>现在读开源代码，做可以亲手验证的 AI 实验。</p>
+          <div class="links">
+            <a class="primary" href="#play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2 18 10 4 18Z" fill="currentColor"/></svg>动手实验</a>
+            <a class="browse" href="/archives/">全部文章 <span>↗</span></a>
+          </div>
         </div>
       </div>
-      <div class="terrain" aria-hidden="true">
-        <img src="/lab-assets/loop.webp" width="1368" height="900" alt="" fetchpriority="high">
-        <i></i><i></i>
-      </div>
+      <div class="cut" aria-hidden="true"></div>
     </section>
+    <div class="wrap">
     
 <section class="bench " id="play" aria-label="交互实验" data-selected="">
   <div class="bench-head">
     <h2>实验台</h2>
+    <small class="bench-label">PLAYGROUND</small>
     
       <div class="switches" role="group" aria-label="切换实验" hidden>
         
-          <button type="button" data-switch="agent" aria-controls="case-agent">Agent</button>
+          <button type="button" data-switch="agent" aria-controls="case-agent">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v4m-2-4h4M4 10l3-3h10l3 3v9H4zM2 12v4m20-4v4M9 12v2m6-2v2"/>
+              
+            </svg>Agent
+          </button>
         
-          <button type="button" data-switch="systems" aria-controls="case-systems">Systems</button>
+          <button type="button" data-switch="systems" aria-controls="case-systems">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/>
+              
+            </svg>Systems
+          </button>
         
-          <button type="button" data-switch="retrieval" aria-controls="case-retrieval">Retrieval</button>
+          <button type="button" data-switch="retrieval" aria-controls="case-retrieval">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+              
+            </svg>Retrieval
+          </button>
         
-          <button type="button" data-switch="inference" aria-controls="case-inference">Inference</button>
+          <button type="button" data-switch="inference" aria-controls="case-inference">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3"/>
+            </svg>Inference
+          </button>
         
       </div>
     
@@ -606,6 +635,7 @@
   <a href="/subscribe/">订阅 Chao Lab ↗</a>
 </div>
 
+    </div>
   </main>
   <footer class="foot">
   <div class="wrap">

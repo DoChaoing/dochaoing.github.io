@@ -10,7 +10,7 @@
   <rights>All rights reserved 2026, Chao</rights>
   <subtitle>AI 系统工程</subtitle>
   <title>Chao Lab</title>
-  <updated>2026-12-22T02:12:57.286Z</updated>
+  <updated>2026-12-22T02:54:48.800Z</updated>
   <entry>
     <author>
       <name>Chao</name>
@@ -20,7 +20,7 @@
     <category term="Tool Calling" scheme="https://dochaoing.github.io/tags/Tool-Calling/"/>
     <category term="smolagents" scheme="https://dochaoing.github.io/tags/smolagents/"/>
     <content type="html"><![CDATA[<p>我给 <code>ToolCallingAgent</code> 设置了 <code>max_steps=2</code>。任务结束，查表函数被调了 <strong>6 次</strong>，模型的 <code>generate()</code> 被调了 <strong>3 次</strong>，屏幕上还有一段回答。任务成功了吗？</p>
-<p>先把步数从 2 拨到 3，其他参数别动。留意最右边的橙色圆点。</p>
+<p>先把步数从 2 拨到 3，其他参数别动。留意时间线最右边的圆点，看看下方的「兜底」变成了什么。</p>
 <p><a href="https://dochaoing.github.io/lab/agent-steps/#play">打开交互实验，调整参数 →</a></p>
 
 <h2 id="两次运行，只差最后一个事件"><a href="https://dochaoing.github.io/lab/agent-steps/#两次运行，只差最后一个事件" class="headerlink" title="两次运行，只差最后一个事件"></a>两次运行，只差最后一个事件</h2><p>我固定了模型的行为：前两轮每轮查三条记录，第三轮调用内置的 <code>final_answer</code>。框架、工具分派和内存记录都走 smolagents 1.26.1 的实现。脚本替代模型推理，让两次运行都走到同一个分岔口。</p>
@@ -91,7 +91,7 @@ python3 -c <span class="hljs-string">&#x27;import json; print([r for r in json.l
     <published>2026-12-22T01:48:00.000Z</published>
     <summary>给 ToolCallingAgent 装两个计数器。32 组离线运行里，有两次生成和查询次数完全相同，结束状态却相反。</summary>
     <title>Agent 只走两步，为什么查了六次？读 smolagents 的执行循环</title>
-    <updated>2026-12-22T02:12:57.286Z</updated>
+    <updated>2026-12-22T02:54:48.800Z</updated>
   </entry>
   <entry>
     <author>
