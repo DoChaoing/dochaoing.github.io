@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/lab/retrieval-evidence/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
-        <a href="/systems/" >Systems</a>
+        <a href="/systems/">Systems</a>
       
         
         <a href="/retrieval/" aria-current="page">Retrieval</a>
       
         
-        <a href="/inference/" >Inference</a>
+        <a href="/inference/">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,38 +55,45 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
+      <nav class="post-tracks" aria-label="所属专题">
+
+          <a href="/retrieval/">检索与知识工程 ↗</a>
+
+      </nav>
+
     <h1 class="post-title">
-      
-        <a href="/lab/retrieval-evidence/">Hit@2 全部命中，答案却缺一半：一次 RAG 检索反例</a>
-      
+
+        <span class="title-part">Hit@2 全部命中，答案却缺一半：</span><span class="title-part">一次 RAG 检索反例</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-12-22T01:46:00.000Z">
-        2026-12-22
+        2026.12.22
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/%E6%A3%80%E7%B4%A2%E5%AE%9E%E9%AA%8C/">检索实验</a>
-        
-      
-      
-        · <a href="/retrieval/">检索与知识工程 ↗</a>
-      
+
+        <a href="/categories/%E6%A3%80%E7%B4%A2%E5%AE%9E%E9%AA%8C/">检索实验</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+<a class="toc-link" href="#play">动手验证</a>
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E5%86%99%E5%88%A4%E5%88%86%E8%A7%84%E5%88%99%EF%BC%8C%E5%86%8D%E7%9C%8B%E6%8E%92%E5%BA%8F"><span class="toc-text">先写判分规则，再看排序</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%8A%E7%AC%AC%E4%B8%80%E9%A2%98%E7%9A%84%E5%88%86%E6%95%B0%E6%8B%86%E5%BC%80"><span class="toc-text">把第一题的分数拆开</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B1%87%E6%80%BB%E6%8C%87%E6%A0%87%E5%88%9A%E5%A5%BD%E6%8A%8A%E5%8F%98%E5%8C%96%E6%8A%B5%E6%B6%88%E4%BA%86"><span class="toc-text">汇总指标刚好把变化抵消了</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8D%A2%E6%8E%89%E4%B8%80%E4%B8%AA%E5%81%87%E8%AE%BE%EF%BC%8C%E5%86%8D%E8%B7%91%E4%B8%80%E9%81%8D"><span class="toc-text">换掉一个假设，再跑一遍</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      
-        <p>「建单超时以后，怎样才能安全重试？」检索器给了两条高分结果。第一条说沿用原操作号，第二条也说沿用原操作号。可如果工单已经落库，操作号还没写进去，下一次请求拿着原号又能查到什么？</p>
+
+      <p>「建单超时以后，怎样才能安全重试？」检索器给了两条高分结果。第一条说沿用原操作号，第二条也说沿用原操作号。可如果工单已经落库，操作号还没写进去，下一次请求拿着原号又能查到什么？</p>
 <p>我把这个问题缩成十个片段。先保持 <code>Top K = 2</code>，切换「按来源去重」。当两条证据都出现后，换到「提交 ACK」这道题，看看同一条规则删掉了什么。</p>
 
-        
-<section class="bench inline-bench" id="play" aria-label="交互实验" data-selected="retrieval">
+      <section class="bench inline-bench" id="play" aria-label="交互实验" data-selected="retrieval">
   <div class="bench-head">
     <h2>动手验证</h2>
     
@@ -123,11 +130,8 @@
   <noscript>交互计算需要启用 JavaScript。实验笔记中保留了对照表和复现命令。</noscript>
 </section>
 <script defer src="/lab/files/bench.js?v=1"></script>
-<script defer src="/js/play.js?v=1"></script>
-
-        
-
-<h2 id="先写判分规则，再看排序"><a href="#先写判分规则，再看排序" class="headerlink" title="先写判分规则，再看排序"></a>先写判分规则，再看排序</h2><p>我手工给每道题指定两个需要回答的事实。第一题要求同时指出：<strong>调用方重用原操作号</strong>，<strong>工单服务在同一事务里提交操作号和工单</strong>。A1 和 A2 都能证明第一个事实，各算一次会让重复文本抬高分数。</p>
+<script defer src="/js/play.js?v=2"></script>
+      <h2 id="先写判分规则，再看排序"><a href="#先写判分规则，再看排序" class="headerlink" title="先写判分规则，再看排序"></a>先写判分规则，再看排序</h2><p>我手工给每道题指定两个需要回答的事实。第一题要求同时指出：<strong>调用方重用原操作号</strong>，<strong>工单服务在同一事务里提交操作号和工单</strong>。A1 和 A2 都能证明第一个事实，各算一次会让重复文本抬高分数。</p>
 <table>
 <thead>
 <tr>
@@ -254,45 +258,41 @@ JS</code></pre>
 <p>这是一组刻意构造的反例，能推翻「按来源去重总会改善覆盖」的猜想。它没有测试中文自动分词、向量检索、重排模型或生成质量。证据齐全也只意味着模型<strong>有机会</strong>答全，引用是否支持结论要另测。</p>
 <p>延伸阅读：<a target="_blank" rel="noopener" href="https://doi.org/10.1561/1500000019">BM25 与概率相关性框架</a> · <a href="/2026/08/17/2026-%E4%B8%8D%E7%94%A8LangChain%E5%AE%9E%E7%8E%B0RAG/">实现一个可评测的最小 RAG</a> · <a href="/lab/agent-retry/">工单重试的原始场景</a></p>
 
-      
-    
+
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
       
         <a href="/retrieval/">继续阅读该专题 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/RAG/">#RAG</a>
-      
-        <a href="/tags/BM25/">#BM25</a>
-      
-        <a href="/tags/%E6%A3%80%E7%B4%A2%E8%AF%84%E6%B5%8B/">#检索评测</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/RAG/">#RAG</a>
+
+          <a href="/tags/BM25/">#BM25</a>
+
+          <a href="/tags/%E6%A3%80%E7%B4%A2%E8%AF%84%E6%B5%8B/">#检索评测</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/lab/retry-budget/" class="prev">
-            ← 四次尝试，十二次请求：在 Anthropic SDK 的传输层数一遍
+            <small>← 上一篇</small>四次尝试，十二次请求：在 Anthropic SDK 的传输层数一遍
           </a>
         
         
           <a href="/lab/kv-budget/" class="next">
-            8 GiB 的 KV Cache 能撑几路对话？从一个 token 算到一页 →
+            <small>下一篇 →</small>8 GiB 的 KV Cache 能撑几路对话？从一个 token 算到一页
           </a>
         
       </nav>

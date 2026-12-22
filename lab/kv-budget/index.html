@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/lab/kv-budget/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
-        <a href="/systems/" >Systems</a>
+        <a href="/systems/">Systems</a>
       
         
-        <a href="/retrieval/" >Retrieval</a>
+        <a href="/retrieval/">Retrieval</a>
       
         
         <a href="/inference/" aria-current="page">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,38 +55,45 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
+      <nav class="post-tracks" aria-label="所属专题">
+
+          <a href="/inference/">大模型推理 ↗</a>
+
+      </nav>
+
     <h1 class="post-title">
-      
-        <a href="/lab/kv-budget/">8 GiB 的 KV Cache 能撑几路对话？从一个 token 算到一页</a>
-      
+
+        <span class="title-part">8 GiB 的 KV Cache 能撑几路对话？</span><span class="title-part">从一个 token 算到一页</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-12-22T01:45:00.000Z">
-        2026-12-22
+        2026.12.22
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/%E6%8E%A8%E7%90%86%E5%AE%9E%E9%AA%8C/">推理实验</a>
-        
-      
-      
-        · <a href="/inference/">大模型推理 ↗</a>
-      
+
+        <a href="/categories/%E6%8E%A8%E7%90%86%E5%AE%9E%E9%AA%8C/">推理实验</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+<a class="toc-link" href="#play">动手验证</a>
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AE%97%E9%94%99%E5%9B%9B%E5%80%8D%E7%9A%84%E9%82%A3%E4%B8%AA%E7%BB%B4%E5%BA%A6"><span class="toc-text">算错四倍的那个维度</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%9A%E7%94%9F%E6%88%90%E4%B8%80%E4%B8%AA-token%EF%BC%8C%E8%A6%81%E5%86%8D%E5%88%86%E9%85%8D%E5%A4%9A%E5%B0%91%EF%BC%9F"><span class="toc-text">多生成一个 token，要再分配多少？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%93%E5%AD%98%E5%A4%A7%E5%B0%8F%E7%AE%97%E5%AF%B9%E4%BA%86%EF%BC%8C%E8%BE%93%E5%87%BA%E4%B9%9F%E5%8F%AF%E8%83%BD%E9%94%99"><span class="toc-text">缓存大小算对了，输出也可能错</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8A%E7%BA%BF%E5%89%8D%E8%BF%98%E5%B7%AE%E5%93%AA%E4%BA%9B%E6%95%B0%E6%8D%AE"><span class="toc-text">上线前还差哪些数据</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      
-        <p>假设权重、工作区和安全余量都已扣除，剩下 <strong>8 GiB 专门给 KV Cache</strong>。每条请求都要保留 8192 个 token。用 32 个注意力头代入公式，算出来只能接两路。看了一眼配置里的 <code>num_key_value_heads</code>，答案变成八路。</p>
+
+      <p>假设权重、工作区和安全余量都已扣除，剩下 <strong>8 GiB 专门给 KV Cache</strong>。每条请求都要保留 8192 个 token。用 32 个注意力头代入公式，算出来只能接两路。看了一眼配置里的 <code>num_key_value_heads</code>，答案变成八路。</p>
 <p>先在下面把 KV 头数从 8 改成 32。模型层数、每头维度和缓存精度都保持不变。</p>
 
-        
-<section class="bench inline-bench" id="play" aria-label="交互实验" data-selected="inference">
+      <section class="bench inline-bench" id="play" aria-label="交互实验" data-selected="inference">
   <div class="bench-head">
     <h2>动手验证</h2>
     
@@ -123,11 +130,8 @@
   <noscript>交互计算需要启用 JavaScript。实验笔记中保留了对照表和复现命令。</noscript>
 </section>
 <script defer src="/lab/files/bench.js?v=1"></script>
-<script defer src="/js/play.js?v=1"></script>
-
-        
-
-<h2 id="算错四倍的那个维度"><a href="#算错四倍的那个维度" class="headerlink" title="算错四倍的那个维度"></a>算错四倍的那个维度</h2><p>以 <a target="_blank" rel="noopener" href="https://huggingface.co/NousResearch/Meta-Llama-3.1-8B/blob/1f47e50cdbe801ad8a5174156ec3a0655108fb9f/config.json">Llama 3.1 8B 的公开配置副本</a>为例，32 层，隐藏维度 4096，32 个 Query 头，8 个 KV 头。这里每头维度为 <code>4096 / 32 = 128</code>。缓存按 BF16 计算，每个元素 2 字节。</p>
+<script defer src="/js/play.js?v=2"></script>
+      <h2 id="算错四倍的那个维度"><a href="#算错四倍的那个维度" class="headerlink" title="算错四倍的那个维度"></a>算错四倍的那个维度</h2><p>以 <a target="_blank" rel="noopener" href="https://huggingface.co/NousResearch/Meta-Llama-3.1-8B/blob/1f47e50cdbe801ad8a5174156ec3a0655108fb9f/config.json">Llama 3.1 8B 的公开配置副本</a>为例，32 层，隐藏维度 4096，32 个 Query 头，8 个 KV 头。这里每头维度为 <code>4096 / 32 = 128</code>。缓存按 BF16 计算，每个元素 2 字节。</p>
 <p>在一层注意力里，新 token 生成自己的 Query，用它和历史 Key 算权重，再加权读取 Value。下一步会产生新的 Query。需要跨步保存的历史张量是 K 和 V。</p>
 <pre><code class="hljs text">单层 K 或 V 的逻辑形状：[序列长度, KV 头数, 每头维度]
 每 token 跨层缓存 = 2 × 32 × 8 × 128 × 2 字节
@@ -247,45 +251,41 @@
 <p>要把容量上限变成服务并发，下一步应在同一模型和硬件上记录输入、输出长度分布，逐级提高并发，同时观察可用缓存块、抢占次数、首 token 延迟和生成间隔。即使没有耗尽显存，延迟也可能已越过服务目标。本文没有测 GPU 吞吐或延迟。</p>
 <p>延伸阅读：<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2305.13245">GQA 论文</a> · <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2309.06180">PagedAttention 论文</a> · <a href="/2026/08/28/2026-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%80%A7%E8%83%BD%E8%B0%83%E4%BC%98/">在 Mac 上建立推理基线</a></p>
 
-      
-    
+
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
       
         <a href="/inference/">继续阅读该专题 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/KV-Cache/">#KV Cache</a>
-      
-        <a href="/tags/GQA/">#GQA</a>
-      
-        <a href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86/">#大模型推理</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/KV-Cache/">#KV Cache</a>
+
+          <a href="/tags/GQA/">#GQA</a>
+
+          <a href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86/">#大模型推理</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/lab/retrieval-evidence/" class="prev">
-            ← Hit@2 全部命中，答案却缺一半：一次 RAG 检索反例
+            <small>← 上一篇</small>Hit@2 全部命中，答案却缺一半：一次 RAG 检索反例
           </a>
         
         
           <a href="/lab/agent-recovery/" class="next">
-            Agent 重启后，日志里那次工具调用到底执行了吗？ →
+            <small>下一篇 →</small>Agent 重启后，日志里那次工具调用到底执行了吗？
           </a>
         
       </nav>

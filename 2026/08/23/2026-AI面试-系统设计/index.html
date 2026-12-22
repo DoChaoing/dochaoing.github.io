@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/2026/08/23/2026-AI%E9%9D%A2%E8%AF%95-%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
-        <a href="/systems/" >Systems</a>
+        <a href="/systems/">Systems</a>
       
         
-        <a href="/retrieval/" >Retrieval</a>
+        <a href="/retrieval/">Retrieval</a>
       
         
-        <a href="/inference/" >Inference</a>
+        <a href="/inference/">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,35 +55,43 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
+      <nav class="post-tracks" aria-label="所属专题">
+
+          <a href="/systems/">AI 系统架构 ↗</a>
+
+          <a href="/retrieval/">检索与知识工程 ↗</a>
+
+      </nav>
+
     <h1 class="post-title">
-      
-        <a href="/2026/08/23/2026-AI%E9%9D%A2%E8%AF%95-%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/">AI 系统设计面试：如何设计一个可上线的知识库问答服务</a>
-      
+
+        <span class="title-part">AI 系统设计面试：</span><span class="title-part">如何设计一个可上线的知识库问答服务</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-08-23T01:00:00.000Z">
-        2026-08-23
+        2026.08.23
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/AI-%E9%9D%A2%E8%AF%95/">AI 面试</a>
-        
-      
-      
-        · <a href="/systems/">AI 系统架构 ↗</a>
-      
-        · <a href="/retrieval/">检索与知识工程 ↗</a>
-      
+
+        <a href="/categories/AI-%E9%9D%A2%E8%AF%95/">AI 面试</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E6%BE%84%E6%B8%85%E9%9C%80%E6%B1%82"><span class="toc-text">第一步：澄清需求</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E6%8B%86%E5%88%86%E7%A6%BB%E7%BA%BF%E4%B8%8E%E5%9C%A8%E7%BA%BF%E9%93%BE%E8%B7%AF"><span class="toc-text">第二步：拆分离线与在线链路</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E6%9D%83%E9%99%90%E5%BF%85%E9%A1%BB%E8%BF%9B%E5%85%A5%E6%A3%80%E7%B4%A2"><span class="toc-text">第三步：权限必须进入检索</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E5%9B%9B%E6%AD%A5%EF%BC%9A%E8%AE%BE%E8%AE%A1%E9%99%8D%E7%BA%A7%E8%B7%AF%E5%BE%84"><span class="toc-text">第四步：设计降级路径</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%BA%94%E6%AD%A5%EF%BC%9A%E7%BC%93%E5%AD%98%E5%93%AA%E4%BA%9B%E5%86%85%E5%AE%B9"><span class="toc-text">第五步：缓存哪些内容</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E5%85%AD%E6%AD%A5%EF%BC%9A%E5%A6%82%E4%BD%95%E6%89%A9%E5%B1%95"><span class="toc-text">第六步：如何扩展</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%B8%83%E6%AD%A5%EF%BC%9A%E8%B4%A8%E9%87%8F%E5%92%8C%E8%BF%90%E8%A1%8C%E6%8C%87%E6%A0%87"><span class="toc-text">第七步：质量和运行指标</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E5%85%A8%E9%97%AE%E9%A2%98"><span class="toc-text">安全问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%80%E7%BB%88%E6%9E%B6%E6%9E%84%E6%8F%8F%E8%BF%B0"><span class="toc-text">最终架构描述</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      <p>AI 系统设计面试不是画出“用户—大模型—数据库”三个框。一个可上线方案需要同时处理数据更新、权限、质量、延迟、成本和故障。</p>
+<p>AI 系统设计面试不是画出“用户—大模型—数据库”三个框。一个可上线方案需要同时处理数据更新、权限、质量、延迟、成本和故障。</p>
 <h2 id="第一步：澄清需求"><a href="#第一步：澄清需求" class="headerlink" title="第一步：澄清需求"></a>第一步：澄清需求</h2><p>先问：用户是谁、文档规模、更新频率、并发量、延迟目标、是否需要引用、是否允许外部模型、数据权限和不可接受的错误。</p>
 <p>没有这些信息，就无法判断是否需要向量库、队列、缓存或本地部署。</p>
 <h2 id="第二步：拆分离线与在线链路"><a href="#第二步：拆分离线与在线链路" class="headerlink" title="第二步：拆分离线与在线链路"></a>第二步：拆分离线与在线链路</h2><p>离线：文档接入、解析、清洗、切分、Embedding、索引、版本和权限元数据。</p>
@@ -119,44 +127,40 @@
 <li><a target="_blank" rel="noopener" href="https://fastapi.tiangolo.com/deployment/">FastAPI：Deployment</a></li>
 </ul>
 
-    
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
       
         <a href="/lab/">查看实验 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/AI-%E9%9D%A2%E8%AF%95/">#AI 面试</a>
-      
-        <a href="/tags/RAG/">#RAG</a>
-      
-        <a href="/tags/%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/">#系统设计</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/AI-%E9%9D%A2%E8%AF%95/">#AI 面试</a>
+
+          <a href="/tags/RAG/">#RAG</a>
+
+          <a href="/tags/%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/">#系统设计</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/2026/08/28/2026-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%80%A7%E8%83%BD%E8%B0%83%E4%BC%98/" class="prev">
-            ← Mac 本地部署大模型：从 Ollama 安装到性能调优
+            <small>← 上一篇</small>Mac 本地部署大模型：从 Ollama 安装到性能调优
           </a>
         
         
           <a href="/2026/08/22/2026-AI%E9%9D%A2%E8%AF%95-%E6%8E%A8%E7%90%86%E6%80%A7%E8%83%BD/" class="next">
-            大模型推理面试：首 Token 延迟、吞吐量和 KV Cache →
+            <small>下一篇 →</small>大模型推理面试：首 Token 延迟、吞吐量和 KV Cache
           </a>
         
       </nav>

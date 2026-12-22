@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/2026/11/19/2026-MCP%E5%85%A5%E9%97%A8-%E5%8D%8F%E8%AE%AE%E4%B8%8E%E7%AC%AC%E4%B8%80%E4%B8%AAMCP%E5%B7%A5%E5%85%B7/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
-        <a href="/systems/" >Systems</a>
+        <a href="/systems/">Systems</a>
       
         
-        <a href="/retrieval/" >Retrieval</a>
+        <a href="/retrieval/">Retrieval</a>
       
         
-        <a href="/inference/" >Inference</a>
+        <a href="/inference/">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,33 +55,41 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
+      <nav class="post-tracks" aria-label="所属专题">
+
+          <a href="/agent/">智能体工程 ↗</a>
+
+      </nav>
+
     <h1 class="post-title">
-      
-        <a href="/2026/11/19/2026-MCP%E5%85%A5%E9%97%A8-%E5%8D%8F%E8%AE%AE%E4%B8%8E%E7%AC%AC%E4%B8%80%E4%B8%AAMCP%E5%B7%A5%E5%85%B7/">MCP 入门：协议拆解与开发第一个 MCP 工具</a>
-      
+
+        <span class="title-part">MCP 入门：</span><span class="title-part">协议拆解与开发第一个 MCP 工具</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-11-19T01:00:00.000Z">
-        2026-11-19
+        2026.11.19
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
-        
-      
-      
-        · <a href="/agent/">智能体工程 ↗</a>
-      
+
+        <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%8F%E8%AE%AE%E6%8B%86%E8%A7%A3"><span class="toc-text">协议拆解</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%A0%E8%BE%93%EF%BC%9Astdio-%E4%B8%8E-HTTP"><span class="toc-text">传输：stdio 与 HTTP</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8A%A8%E6%89%8B%EF%BC%9A%E4%B8%80%E4%B8%AA%E6%9C%80%E5%B0%8F-MCP-Server"><span class="toc-text">动手：一个最小 MCP Server</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A5%E5%85%A5-Claude-Code"><span class="toc-text">接入 Claude Code</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E4%B8%8D%E8%AF%A5%E7%94%A8-MCP"><span class="toc-text">什么时候不该用 MCP</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E5%85%A8%E8%BE%B9%E7%95%8C"><span class="toc-text">安全边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%98%E6%96%B9%E8%B5%84%E6%96%99"><span class="toc-text">官方资料</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      <p>每个 AI 工具都在发明自己的插件协议，MCP（Model Context Protocol）的意义是把这件事标准化一次：你写的工具 server，Claude Code、各种 IDE 插件和任何支持协议的客户端都能用。理解它需要拆开三层：通信、原语、传输。</p>
+<p>每个 AI 工具都在发明自己的插件协议，MCP（Model Context Protocol）的意义是把这件事标准化一次：你写的工具 server，Claude Code、各种 IDE 插件和任何支持协议的客户端都能用。理解它需要拆开三层：通信、原语、传输。</p>
 <h2 id="协议拆解"><a href="#协议拆解" class="headerlink" title="协议拆解"></a>协议拆解</h2><p>MCP 基于 JSON-RPC 2.0，一次工具调用链路是：</p>
 <pre><code class="hljs text">Host（如 Claude Code）          MCP Server（你的工具服务）
         ├─ initialize 握手 ──────→
@@ -169,44 +177,40 @@ mcp = FastMCP(<span class="hljs-string">&quot;notes&quot;</span>)
 </ul>
 <p>MCP 的本质是把&quot;AI 工具生态&quot;从 N×N 的两两适配压缩成 N+M 的标准接口。对个人开发者，先用 stdio + 十行代码跑通一个真实需求，比读完整个协议文档收获大得多。</p>
 
-    
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
       
         <a href="/lab/">查看实验 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/Claude-Code/">#Claude Code</a>
-      
-        <a href="/tags/Python/">#Python</a>
-      
-        <a href="/tags/MCP/">#MCP</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/Claude-Code/">#Claude Code</a>
+
+          <a href="/tags/Python/">#Python</a>
+
+          <a href="/tags/MCP/">#MCP</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/2026/11/19/2026-LLMAPI%E5%85%A5%E9%97%A8-Messages%E4%B8%8E%E6%B5%81%E5%BC%8F%E5%93%8D%E5%BA%94/" class="prev">
-            ← LLM API 调用入门：messages、流式响应与错误处理
+            <small>← 上一篇</small>LLM API 调用入门：messages、流式响应与错误处理
           </a>
         
         
           <a href="/2026/11/19/2026-%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8EToken%E8%AE%A1%E8%B4%B9-%E7%9C%81%E9%92%B1%E5%8E%9F%E7%90%86/" class="next">
-            上下文是什么？token 怎么计费？ →
+            <small>下一篇 →</small>上下文是什么？token 怎么计费？
           </a>
         
       </nav>

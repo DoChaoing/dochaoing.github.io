@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/2026/08/15/2026-Ollama-Python%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
-        <a href="/systems/" >Systems</a>
+        <a href="/systems/">Systems</a>
       
         
-        <a href="/retrieval/" >Retrieval</a>
+        <a href="/retrieval/">Retrieval</a>
       
         
-        <a href="/inference/" >Inference</a>
+        <a href="/inference/">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,33 +55,41 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
+      <nav class="post-tracks" aria-label="所属专题">
+
+          <a href="/inference/">大模型推理 ↗</a>
+
+      </nav>
+
     <h1 class="post-title">
-      
-        <a href="/2026/08/15/2026-Ollama-Python%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA/">Ollama + Python 实战：让本地模型稳定返回结构化 JSON</a>
-      
+
+        <span class="title-part">Ollama + Python 实战：</span><span class="title-part">让本地模型稳定返回结构化 JSON</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-08-15T01:00:00.000Z">
-        2026-08-15
+        2026.08.15
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
-        
-      
-      
-        · <a href="/inference/">大模型推理 ↗</a>
-      
+
+        <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A1%B9%E7%9B%AE%E7%9B%AE%E6%A0%87"><span class="toc-text">项目目标</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9A%E4%B9%89%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84"><span class="toc-text">定义数据结构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B0%83%E7%94%A8-Ollama"><span class="toc-text">调用 Ollama</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%94%99%E8%AF%AF%E5%A4%84%E7%90%86"><span class="toc-text">错误处理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B"><span class="toc-text">测试用例</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%95%E6%97%B6%E4%BD%BF%E7%94%A8%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA"><span class="toc-text">何时使用结构化输出</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%98%E6%96%B9%E8%B5%84%E6%96%99"><span class="toc-text">官方资料</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      <p>让模型输出一段 JSON 很容易，让程序长期收到符合约定的数据并不容易。正确做法不是在 Prompt 里反复强调“只输出 JSON”，而是用 Schema 约束输出，再用类型系统验证。</p>
+<p>让模型输出一段 JSON 很容易，让程序长期收到符合约定的数据并不容易。正确做法不是在 Prompt 里反复强调“只输出 JSON”，而是用 Schema 约束输出，再用类型系统验证。</p>
 <h2 id="项目目标"><a href="#项目目标" class="headerlink" title="项目目标"></a>项目目标</h2><p>输入一段会议记录，输出：标题、行动项、负责人和截止日期。验收标准：</p>
 <ul>
 <li>返回内容能被 Pydantic 解析；</li>
@@ -137,44 +145,40 @@
 </ul>
 <p>下一步：把这个函数包装成一个带响应校验和测试的 FastAPI 服务。</p>
 
-    
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
       
         <a href="/lab/">查看实验 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/Python/">#Python</a>
-      
-        <a href="/tags/Ollama/">#Ollama</a>
-      
-        <a href="/tags/%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA/">#结构化输出</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/Python/">#Python</a>
+
+          <a href="/tags/Ollama/">#Ollama</a>
+
+          <a href="/tags/%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA/">#结构化输出</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/2026/08/16/2026-FastAPI-AI%E6%9C%8D%E5%8A%A1/" class="prev">
-            ← FastAPI 构建 AI 服务：响应模型、超时、测试一次讲清
+            <small>← 上一篇</small>FastAPI 构建 AI 服务：响应模型、超时、测试一次讲清
           </a>
         
         
           <a href="/2026/08/14/2026-%E5%BC%80%E6%BA%90%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%80%89%E6%8B%A9%E6%8C%87%E5%8D%97/" class="next">
-            开源大模型怎么选：参数、量化、上下文和硬件指南 →
+            <small>下一篇 →</small>开源大模型怎么选：参数、量化、上下文和硬件指南
           </a>
         
       </nav>

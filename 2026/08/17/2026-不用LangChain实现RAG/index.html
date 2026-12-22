@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/2026/08/17/2026-%E4%B8%8D%E7%94%A8LangChain%E5%AE%9E%E7%8E%B0RAG/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
-        <a href="/systems/" >Systems</a>
+        <a href="/systems/">Systems</a>
       
         
-        <a href="/retrieval/" >Retrieval</a>
+        <a href="/retrieval/">Retrieval</a>
       
         
-        <a href="/inference/" >Inference</a>
+        <a href="/inference/">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,33 +55,41 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
+      <nav class="post-tracks" aria-label="所属专题">
+
+          <a href="/retrieval/">检索与知识工程 ↗</a>
+
+      </nav>
+
     <h1 class="post-title">
-      
-        <a href="/2026/08/17/2026-%E4%B8%8D%E7%94%A8LangChain%E5%AE%9E%E7%8E%B0RAG/">不用 LangChain，自己实现一个可评测的最小 RAG</a>
-      
+
+        <span class="title-part">不用 LangChain，自己实现一个可评测的最小 RAG</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-08-17T01:00:00.000Z">
-        2026-08-17
+        2026.08.17
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
-        
-      
-      
-        · <a href="/retrieval/">检索与知识工程 ↗</a>
-      
+
+        <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%80%E5%B0%8F%E7%B3%BB%E7%BB%9F%E8%BE%B9%E7%95%8C"><span class="toc-text">最小系统边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E5%8F%AF%E6%89%A7%E8%A1%8C%E7%9A%84%E5%9F%BA%E7%BA%BF"><span class="toc-text">一个可执行的基线</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E6%A1%A3%E5%88%87%E5%88%86%E8%A6%81%E4%BF%9D%E5%AD%98%E6%9D%A5%E6%BA%90"><span class="toc-text">文档切分要保存来源</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%A8%E9%97%AE%E9%A2%98%E9%9B%86%E8%AF%84%E6%B5%8B%E6%A3%80%E7%B4%A2"><span class="toc-text">用问题集评测检索</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%8D%E5%8A%A0%E5%85%A5%E7%AD%94%E6%A1%88%E7%94%9F%E6%88%90"><span class="toc-text">再加入答案生成</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%8A%A0%E5%85%A5%E6%B7%B7%E5%90%88%E6%A3%80%E7%B4%A2%E5%92%8C%E9%87%8D%E6%8E%92"><span class="toc-text">什么时候加入混合检索和重排</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E5%A4%B1%E8%B4%A5%E9%A1%BA%E5%BA%8F"><span class="toc-text">常见失败顺序</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%98%E6%96%B9%E8%B5%84%E6%96%99"><span class="toc-text">官方资料</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      <p>「什么时候 ACK？」和「什么时候确认消息？」意思很接近。我用同一份文档跑了这两个问题，前者找到答案，后者却拒答了。下面保留这个失败用例，作为替换检索器时的验收题。</p>
+<p>「什么时候 ACK？」和「什么时候确认消息？」意思很接近。我用同一份文档跑了这两个问题，前者找到答案，后者却拒答了。下面保留这个失败用例，作为替换检索器时的验收题。</p>
 <h2 id="最小系统边界"><a href="#最小系统边界" class="headerlink" title="最小系统边界"></a>最小系统边界</h2><p>先用标准库跑通可评测的检索和引用，再接生成模型。离线基线直接摘录原文，便于区分检索错误和模型改写错误。</p>
 <pre><code class="hljs text">文档 → 按空行切段 → 二元字符集合
 问题 → 计算交集 → Top-k 检索 → 摘录 / 拒答 → 可选生成</code></pre>
@@ -179,44 +187,40 @@ chunks = &#123;<span class="hljs-string">f&quot;<span class="hljs-subst">&#123;f
 <li><a target="_blank" rel="noopener" href="https://qdrant.tech/documentation/tutorials-basics/reranking-hybrid-search/">Qdrant：Hybrid Search with Reranking</a></li>
 </ul>
 
-    
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
       
         <a href="/lab/">查看实验 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/RAG/">#RAG</a>
-      
-        <a href="/tags/%E5%90%91%E9%87%8F%E6%A3%80%E7%B4%A2/">#向量检索</a>
-      
-        <a href="/tags/Python/">#Python</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/RAG/">#RAG</a>
+
+          <a href="/tags/%E5%90%91%E9%87%8F%E6%A3%80%E7%B4%A2/">#向量检索</a>
+
+          <a href="/tags/Python/">#Python</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/2026/08/18/2026-ToolCalling-Agent%E5%AE%89%E5%85%A8%E5%BE%AA%E7%8E%AF/" class="prev">
-            ← Tool Calling Agent 实战：从工具调用到安全执行循环
+            <small>← 上一篇</small>Tool Calling Agent 实战：从工具调用到安全执行循环
           </a>
         
         
           <a href="/2026/08/16/2026-FastAPI-AI%E6%9C%8D%E5%8A%A1/" class="next">
-            FastAPI 构建 AI 服务：响应模型、超时、测试一次讲清 →
+            <small>下一篇 →</small>FastAPI 构建 AI 服务：响应模型、超时、测试一次讲清
           </a>
         
       </nav>

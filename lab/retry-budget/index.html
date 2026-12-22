@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/lab/retry-budget/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
         <a href="/systems/" aria-current="page">Systems</a>
       
         
-        <a href="/retrieval/" >Retrieval</a>
+        <a href="/retrieval/">Retrieval</a>
       
         
-        <a href="/inference/" >Inference</a>
+        <a href="/inference/">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,38 +55,45 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
+      <nav class="post-tracks" aria-label="所属专题">
+
+          <a href="/systems/">AI 系统架构 ↗</a>
+
+      </nav>
+
     <h1 class="post-title">
-      
-        <a href="/lab/retry-budget/">四次尝试，十二次请求：在 Anthropic SDK 的传输层数一遍</a>
-      
+
+        <span class="title-part">四次尝试，十二次请求：</span><span class="title-part">在 Anthropic SDK 的传输层数一遍</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-12-22T01:47:00.000Z">
-        2026-12-22
+        2026.12.22
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/%E6%BA%90%E7%A0%81%E5%AE%9E%E9%AA%8C/">源码实验</a>
-        
-      
-      
-        · <a href="/systems/">AI 系统架构 ↗</a>
-      
+
+        <a href="/categories/%E6%BA%90%E7%A0%81%E5%AE%9E%E9%AA%8C/">源码实验</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+<a class="toc-link" href="#play">动手验证</a>
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%93%AA%E4%B8%80%E5%B1%82%E5%85%88%E7%9C%8B%E8%A7%81-429%EF%BC%9F"><span class="toc-text">哪一层先看见 429？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%97%A9%E4%B8%80%E7%82%B9%E6%94%BE%E5%BC%83%EF%BC%8C%E8%BF%98%E6%98%AF%E5%86%8D%E7%AD%89%E4%B8%80%E6%AC%A1%EF%BC%9F"><span class="toc-text">早一点放弃，还是再等一次？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%99%E5%8E%9F%E6%9D%A5%E7%9A%84%E4%BE%8B%E5%AD%90%E5%81%9A%E4%B8%80%E6%AC%A1%E6%9C%80%E5%B0%8F%E4%BF%AE%E6%AD%A3"><span class="toc-text">给原来的例子做一次最小修正</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E5%8E%9F%E5%A7%8B%E8%BD%A8%E8%BF%B9"><span class="toc-text">下载原始轨迹</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      
-        <p>我在本站的 <a href="/2026/11/19/2026-LLMAPI%E5%85%A5%E9%97%A8-Messages%E4%B8%8E%E6%B5%81%E5%BC%8F%E5%93%8D%E5%BA%94/">LLM API 入门文章</a>里写过一个 <code>range(4)</code> 循环。遇到 429 就等待，再调一次 <code>messages.create()</code>。把计数器放在这个函数前面，日志里是 4 次。把它挪到 SDK 交给 HTTP 传输层的位置，计数变成了 <strong>12 次</strong>。</p>
+
+      <p>我在本站的 <a href="/2026/11/19/2026-LLMAPI%E5%85%A5%E9%97%A8-Messages%E4%B8%8E%E6%B5%81%E5%BC%8F%E5%93%8D%E5%BA%94/">LLM API 入门文章</a>里写过一个 <code>range(4)</code> 循环。遇到 429 就等待，再调一次 <code>messages.create()</code>。把计数器放在这个函数前面，日志里是 4 次。把它挪到 SDK 交给 HTTP 传输层的位置，计数变成了 <strong>12 次</strong>。</p>
 <p>两处日志都对。下面每一列是一次应用层调用，格子里是模拟服务返回的状态码。先切到「第 5 次恢复」，再把 SDK 重试调到 0。</p>
 
-        
-<section class="bench inline-bench" id="play" aria-label="交互实验" data-selected="systems">
+      <section class="bench inline-bench" id="play" aria-label="交互实验" data-selected="systems">
   <div class="bench-head">
     <h2>动手验证</h2>
     
@@ -123,11 +130,8 @@
   <noscript>交互计算需要启用 JavaScript。实验笔记中保留了对照表和复现命令。</noscript>
 </section>
 <script defer src="/lab/files/bench.js?v=1"></script>
-<script defer src="/js/play.js?v=1"></script>
-
-        
-
-<h2 id="哪一层先看见-429？"><a href="#哪一层先看见-429？" class="headerlink" title="哪一层先看见 429？"></a>哪一层先看见 429？</h2><p>用 Python 3.12、<code>anthropic==2.24.0</code>、<code>httpx2==2.18.1</code>。保留真实客户端的请求构造、错误映射和重试逻辑，把发往网络的最后一步换成 <code>MockTransport</code>。计数点在回调里。没有真实 HTTP 出网、推理或扣费。</p>
+<script defer src="/js/play.js?v=2"></script>
+      <h2 id="哪一层先看见-429？"><a href="#哪一层先看见-429？" class="headerlink" title="哪一层先看见 429？"></a>哪一层先看见 429？</h2><p>用 Python 3.12、<code>anthropic==2.24.0</code>、<code>httpx2==2.18.1</code>。保留真实客户端的请求构造、错误映射和重试逻辑，把发往网络的最后一步换成 <code>MockTransport</code>。计数点在回调里。没有真实 HTTP 出网、推理或扣费。</p>
 <pre><code class="hljs text">业务第 1 次 → SDK 发送 → 429 → SDK 重试 → 429 → SDK 重试 → 429
                                                        ↓
 业务第 2 次 ← 应用捕获 RateLimitError ← SDK 用尽本轮额度</code></pre>
@@ -195,47 +199,43 @@ python3 -c <span class="hljs-string">&#x27;import json; print([r[&quot;groups&qu
 <p><a href="/lab/files/retries.json">40 组记录</a>覆盖 1–5 次应用尝试、0–3 次 SDK 重试和两种服务行为。实验跳过实际等待，把恢复条件固定在<strong>第几次发送</strong>。真实服务通常按时间窗口恢复，因此这里不能比较退避策略的延迟或真实成功率。传输层的尝试次数也无法直接换算成计费次数。</p>
 <p>最后一个边界：如果失败发生在工具已经写入、客户端尚未拿到结果的时刻，控制次数无法决定能否重放。那需要单独回答<a href="/lab/agent-recovery/">这次写入到底提交了吗</a>。</p>
 
-      
-    
+
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
       
         <a href="/systems/">继续阅读该专题 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/LLM/">#LLM</a>
-      
-        <a href="/tags/Python/">#Python</a>
-      
-        <a href="/tags/%E9%87%8D%E8%AF%95/">#重试</a>
-      
-        <a href="/tags/%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7/">#可观测性</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/LLM/">#LLM</a>
+
+          <a href="/tags/Python/">#Python</a>
+
+          <a href="/tags/%E9%87%8D%E8%AF%95/">#重试</a>
+
+          <a href="/tags/%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7/">#可观测性</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/lab/agent-steps/" class="prev">
-            ← Agent 只走两步，为什么查了六次？读 smolagents 的执行循环
+            <small>← 上一篇</small>Agent 只走两步，为什么查了六次？读 smolagents 的执行循环
           </a>
         
         
           <a href="/lab/retrieval-evidence/" class="next">
-            Hit@2 全部命中，答案却缺一半：一次 RAG 检索反例 →
+            <small>下一篇 →</small>Hit@2 全部命中，答案却缺一半：一次 RAG 检索反例
           </a>
         
       </nav>

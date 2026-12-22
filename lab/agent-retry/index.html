@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/lab/agent-retry/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
-        <a href="/systems/" >Systems</a>
+        <a href="/systems/">Systems</a>
       
         
-        <a href="/retrieval/" >Retrieval</a>
+        <a href="/retrieval/">Retrieval</a>
       
         
-        <a href="/inference/" >Inference</a>
+        <a href="/inference/">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,33 +55,41 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
+      <nav class="post-tracks" aria-label="所属专题">
+
+          <a href="/systems/">AI 系统架构 ↗</a>
+
+      </nav>
+
     <h1 class="post-title">
-      
-        <a href="/lab/agent-retry/">Agent 调工具超时了，工单到底建了几张？</a>
-      
+
+        <span class="title-part">Agent 调工具超时了，工单到底建了几张？</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-12-18T02:00:00.000Z">
-        2026-12-18
+        2026.12.18
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/%E6%95%85%E9%9A%9C%E5%AE%9E%E9%AA%8C/">故障实验</a>
-        
-      
-      
-        · <a href="/systems/">AI 系统架构 ↗</a>
-      
+
+        <a href="/categories/%E6%95%85%E9%9A%9C%E5%AE%9E%E9%AA%8C/">故障实验</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E7%8C%9C%E7%BB%93%E6%9E%9C%EF%BC%8C%E5%86%8D%E8%B7%91%E5%AE%9E%E9%AA%8C"><span class="toc-text">先猜结果，再跑实验</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%AA%E6%B5%8B%E9%87%8D%E8%AF%95%EF%BC%8C%E4%BC%9A%E9%80%89%E9%94%99%E6%96%B9%E6%A1%88%EF%BC%9F"><span class="toc-text">为什么只测重试，会选错方案？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E5%86%B3%E5%AE%9A%E5%8F%91%E7%94%9F%E5%9C%A8%E8%B0%83%E7%94%A8%E5%B7%A5%E5%85%B7%E4%B9%8B%E5%89%8D"><span class="toc-text">关键决定发生在调用工具之前</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%8A%E5%BC%82%E5%B8%B8%E6%8D%A2%E6%88%90%E8%BF%9B%E7%A8%8B%E9%80%80%E5%87%BA"><span class="toc-text">把异常换成进程退出</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%A4%E5%BC%A0%E5%8D%95%E4%B9%9F%E5%8F%AF%E8%83%BD%E6%98%AF%E9%94%99%E7%9A%84"><span class="toc-text">两张单也可能是错的</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A6%82%E6%9E%9C%E5%B7%A5%E5%8D%95%E6%9C%8D%E5%8A%A1%E6%98%AF%E7%AC%AC%E4%B8%89%E6%96%B9%E7%9A%84%E5%91%A2%EF%BC%9F"><span class="toc-text">如果工单服务是第三方的呢？</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      <p><strong>Chao Lab · AI 系统故障实验 01</strong>　｜　Python 3.9+ · SQLite · 无需模型密钥</p>
+<p><strong>Chao Lab · AI 系统故障实验 01</strong>　｜　Python 3.9+ · SQLite · 无需模型密钥</p>
 <p>工单服务写入了第 1 张工单。就在返回编号之前，连接断了。Agent 看到的是 <code>timeout</code>，用户看到的是转圈。此时，给 Agent 多一次重试机会，会多出一张工单吗？</p>
 <p>我给这个问题加了第二个条件：稍后用户确实要求“再建一张一样的”。一个合格的方案要同时做到两件事：第一次超时重试不能重复建单，第二次明确下单不能被吞掉。</p>
 <h2 id="先猜结果，再跑实验"><a href="#先猜结果，再跑实验" class="headerlink" title="先猜结果，再跑实验"></a>先猜结果，再跑实验</h2><p>把 <a href="/lab/files/lab.py">lab.py</a> 保存到本地，在文件所在目录执行：</p>
@@ -215,11 +223,10 @@
 <li><a target="_blank" rel="noopener" href="https://www.sqlite.org/lang_transaction.html">SQLite：Transactions</a>：<code>BEGIN IMMEDIATE</code> 的锁行为和并发限制。</li>
 </ul>
 
-    
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
       <nav class="reading-path" aria-label="可靠 Agent 系列">
         <h2>系列阅读 · 一张工单的故障链路</h2>
         
@@ -239,33 +246,30 @@
         <a href="/#agent-retry">查看实验 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/Agent/">#Agent</a>
-      
-        <a href="/tags/SQLite/">#SQLite</a>
-      
-        <a href="/tags/%E5%B9%82%E7%AD%89/">#幂等</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/Agent/">#Agent</a>
+
+          <a href="/tags/SQLite/">#SQLite</a>
+
+          <a href="/tags/%E5%B9%82%E7%AD%89/">#幂等</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/notes/spring-agent-outbox/" class="prev">
-            ← Spring 事务提交了，Agent 的任务为什么还会丢？
+            <small>← 上一篇</small>Spring 事务提交了，Agent 的任务为什么还会丢？
           </a>
         
         
           <a href="/2026/11/19/2026-Agent%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86-%E4%BB%8E%E6%96%87%E4%BB%B6%E5%88%B0mem0%E4%B8%8EZep/" class="next">
-            Agent 长期记忆：从文件到 mem0 与 Zep →
+            <small>下一篇 →</small>Agent 长期记忆：从文件到 mem0 与 Zep
           </a>
         
       </nav>

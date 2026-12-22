@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/2026/08/28/2026-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%80%A7%E8%83%BD%E8%B0%83%E4%BC%98/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
-        <a href="/systems/" >Systems</a>
+        <a href="/systems/">Systems</a>
       
         
-        <a href="/retrieval/" >Retrieval</a>
+        <a href="/retrieval/">Retrieval</a>
       
         
-        <a href="/inference/" >Inference</a>
+        <a href="/inference/">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,33 +55,41 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
+      <nav class="post-tracks" aria-label="所属专题">
+
+          <a href="/inference/">大模型推理 ↗</a>
+
+      </nav>
+
     <h1 class="post-title">
-      
-        <a href="/2026/08/28/2026-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%80%A7%E8%83%BD%E8%B0%83%E4%BC%98/">Mac 本地部署大模型：从 Ollama 安装到性能调优</a>
-      
+
+        <span class="title-part">Mac 本地部署大模型：</span><span class="title-part">从 Ollama 安装到性能调优</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-08-28T06:30:00.000Z">
-        2026-08-28
+        2026.08.28
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
-        
-      
-      
-        · <a href="/inference/">大模型推理 ↗</a>
-      
+
+        <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E7%A1%AE%E8%AE%A4-Mac-%E8%83%BD%E8%B7%91%E5%A4%9A%E5%A4%A7%E7%9A%84%E6%A8%A1%E5%9E%8B"><span class="toc-text">一、确认 Mac 能跑多大的模型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E5%AE%89%E8%A3%85-Ollama"><span class="toc-text">二、安装 Ollama</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E5%AE%8C%E6%95%B4%E5%AE%9E%E9%AA%8C%EF%BC%9A%E5%AE%89%E8%A3%85-Qwen3-5-4B"><span class="toc-text">三、完整实验：安装 Qwen3.5 4B</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E6%8A%8A%E6%9C%AC%E5%9C%B0%E6%A8%A1%E5%9E%8B%E5%8F%98%E6%88%90%E4%B8%80%E4%B8%AA%E6%91%98%E8%A6%81%E5%B7%A5%E5%85%B7"><span class="toc-text">四、把本地模型变成一个摘要工具</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E5%AE%9E%E9%99%85%E8%B7%91%E4%B8%80%E6%AC%A1%E6%80%A7%E8%83%BD%E5%9F%BA%E7%BA%BF"><span class="toc-text">五、实际跑一次性能基线</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E5%BB%BA%E7%AB%8B%E4%B8%80%E4%BB%BD%E5%85%AC%E5%B9%B3%E7%9A%84%E6%B5%8B%E8%AF%95%E5%9F%BA%E7%BA%BF"><span class="toc-text">六、建立一份公平的测试基线</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81Mac-%E4%B8%8A%E6%9C%80%E6%9C%89%E6%95%88%E7%9A%84%E4%BA%94%E4%B8%AA%E8%B0%83%E4%BC%98%E6%96%B9%E5%90%91"><span class="toc-text">七、Mac 上最有效的五个调优方向</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AB%E3%80%81%E4%B8%80%E5%BC%A0%E5%8F%AF%E5%A4%8D%E7%8E%B0%E7%9A%84%E8%B0%83%E4%BC%98%E5%AE%9E%E9%AA%8C%E8%A1%A8"><span class="toc-text">八、一张可复现的调优实验表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B9%9D%E3%80%81%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E4%BD%BF%E7%94%A8-MLX-LM"><span class="toc-text">九、什么时候使用 MLX LM</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E3%80%81%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-text">十、常见问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-text">总结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%98%E6%96%B9%E8%B5%84%E6%96%99"><span class="toc-text">官方资料</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      <p>Mac 的 CPU 和 GPU 共享统一内存，因此很适合在个人电脑上学习大模型部署：不需要安装 CUDA，也能使用 Apple GPU 加速推理。但“模型可以启动”和“模型运行得好”是两回事。</p>
+<p>Mac 的 CPU 和 GPU 共享统一内存，因此很适合在个人电脑上学习大模型部署：不需要安装 CUDA，也能使用 Apple GPU 加速推理。但“模型可以启动”和“模型运行得好”是两回事。</p>
 <p>本文使用 <strong>Ollama 作为部署主线</strong>。它安装简单、提供本地 API，并在 Apple 芯片上内置 Metal 支持。最后再介绍什么时候值得换用 Apple 的 MLX LM。</p>
 <blockquote>
 <p>本文讨论的是本地推理优化，不是训练基础大模型。下载前应检查模型许可证和磁盘空间。</p>
@@ -472,48 +480,44 @@ mlx_lm.generate \
 <li><a target="_blank" rel="noopener" href="https://developer.apple.com/metal/">Apple：Metal</a></li>
 </ul>
 
-    
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
       
         <a href="/lab/">查看实验 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/Ollama/">#Ollama</a>
-      
-        <a href="/tags/Mac/">#Mac</a>
-      
-        <a href="/tags/MLX/">#MLX</a>
-      
-        <a href="/tags/%E6%80%A7%E8%83%BD%E8%B0%83%E4%BC%98/">#性能调优</a>
-      
-        <a href="/tags/%E9%87%8F%E5%8C%96/">#量化</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/Ollama/">#Ollama</a>
+
+          <a href="/tags/Mac/">#Mac</a>
+
+          <a href="/tags/MLX/">#MLX</a>
+
+          <a href="/tags/%E6%80%A7%E8%83%BD%E8%B0%83%E4%BC%98/">#性能调优</a>
+
+          <a href="/tags/%E9%87%8F%E5%8C%96/">#量化</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/2026/08/29/2026-Mac-AI%E5%9B%BE%E7%89%87%E4%B8%8E%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90/" class="prev">
-            ← Mac AI 图片与视频生成：用 ComfyUI 跑通第一个完整工作流
+            <small>← 上一篇</small>Mac AI 图片与视频生成：用 ComfyUI 跑通第一个完整工作流
           </a>
         
         
           <a href="/2026/08/23/2026-AI%E9%9D%A2%E8%AF%95-%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/" class="next">
-            AI 系统设计面试：如何设计一个可上线的知识库问答服务 →
+            <small>下一篇 →</small>AI 系统设计面试：如何设计一个可上线的知识库问答服务
           </a>
         
       </nav>

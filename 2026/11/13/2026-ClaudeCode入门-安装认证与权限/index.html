@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/2026/11/13/2026-ClaudeCode%E5%85%A5%E9%97%A8-%E5%AE%89%E8%A3%85%E8%AE%A4%E8%AF%81%E4%B8%8E%E6%9D%83%E9%99%90/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
-        <a href="/systems/" >Systems</a>
+        <a href="/systems/">Systems</a>
       
         
-        <a href="/retrieval/" >Retrieval</a>
+        <a href="/retrieval/">Retrieval</a>
       
         
-        <a href="/inference/" >Inference</a>
+        <a href="/inference/">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,33 +55,41 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
+      <nav class="post-tracks" aria-label="所属专题">
+
+          <a href="/agent/">智能体工程 ↗</a>
+
+      </nav>
+
     <h1 class="post-title">
-      
-        <a href="/2026/11/13/2026-ClaudeCode%E5%85%A5%E9%97%A8-%E5%AE%89%E8%A3%85%E8%AE%A4%E8%AF%81%E4%B8%8E%E6%9D%83%E9%99%90/">Claude Code 入门：安装、认证与权限边界</a>
-      
+
+        <span class="title-part">Claude Code 入门：</span><span class="title-part">安装、认证与权限边界</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-11-13T01:00:00.000Z">
-        2026-11-13
+        2026.11.13
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
-        
-      
-      
-        · <a href="/agent/">智能体工程 ↗</a>
-      
+
+        <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%A4%E7%A7%8D%E8%AE%A4%E8%AF%81%E6%96%B9%E5%BC%8F"><span class="toc-text">两种认证方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E6%AC%A1%E5%AF%B9%E8%AF%9D%E7%9A%84%E6%AD%A3%E7%A1%AE%E5%A7%BF%E5%8A%BF"><span class="toc-text">第一次对话的正确姿势</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9D%83%E9%99%90%E6%A8%A1%E5%BC%8F"><span class="toc-text">权限模式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E5%9D%91"><span class="toc-text">常见坑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%98%E6%96%B9%E8%B5%84%E6%96%99"><span class="toc-text">官方资料</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      <p>Claude Code 和聊天机器人的区别在于：它不只回答问题，还能直接在你的项目目录里读文件、改代码、跑命令。所有技巧都建立在一个前提上——先把安装、认证和权限边界设置好。</p>
+<p>Claude Code 和聊天机器人的区别在于：它不只回答问题，还能直接在你的项目目录里读文件、改代码、跑命令。所有技巧都建立在一个前提上——先把安装、认证和权限边界设置好。</p>
 <h2 id="安装"><a href="#安装" class="headerlink" title="安装"></a>安装</h2><pre><code class="hljs bash"><span class="hljs-comment"># 官方安装脚本（推荐，自动跟随版本更新）</span>
 curl -fsSL https://claude.ai/install.sh | bash
 
@@ -146,44 +154,40 @@ npm install -g @anthropic-ai/claude-code</code></pre>
 </ul>
 <p>把权限边界当成第一件事配置，之后的所有自动化才谈得上安全。</p>
 
-    
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
       
         <a href="/lab/">查看实验 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/Agent/">#Agent</a>
-      
-        <a href="/tags/Claude-Code/">#Claude Code</a>
-      
-        <a href="/tags/CLI/">#CLI</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/Agent/">#Agent</a>
+
+          <a href="/tags/Claude-Code/">#Claude Code</a>
+
+          <a href="/tags/CLI/">#CLI</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/2026/11/14/2026-ClaudeCode%E5%B8%B8%E7%94%A8%E6%8A%80%E5%B7%A7-CLAUDE%E6%96%87%E4%BB%B6%E4%B8%8EPlanMode/" class="prev">
-            ← Claude Code 常用技巧：CLAUDE.md、Plan Mode 与高频命令
+            <small>← 上一篇</small>Claude Code 常用技巧：CLAUDE.md、Plan Mode 与高频命令
           </a>
         
         
           <a href="/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/" class="next">
-            比特币从哪里来：起源、发行机制与理性投资指南 →
+            <small>下一篇 →</small>比特币从哪里来：起源、发行机制与理性投资指南
           </a>
         
       </nav>

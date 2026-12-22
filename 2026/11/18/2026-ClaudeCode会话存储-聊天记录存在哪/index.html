@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/2026/11/18/2026-ClaudeCode%E4%BC%9A%E8%AF%9D%E5%AD%98%E5%82%A8-%E8%81%8A%E5%A4%A9%E8%AE%B0%E5%BD%95%E5%AD%98%E5%9C%A8%E5%93%AA/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
-        <a href="/systems/" >Systems</a>
+        <a href="/systems/">Systems</a>
       
         
-        <a href="/retrieval/" >Retrieval</a>
+        <a href="/retrieval/">Retrieval</a>
       
         
-        <a href="/inference/" >Inference</a>
+        <a href="/inference/">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,33 +55,41 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
+      <nav class="post-tracks" aria-label="所属专题">
+
+          <a href="/agent/">智能体工程 ↗</a>
+
+      </nav>
+
     <h1 class="post-title">
-      
-        <a href="/2026/11/18/2026-ClaudeCode%E4%BC%9A%E8%AF%9D%E5%AD%98%E5%82%A8-%E8%81%8A%E5%A4%A9%E8%AE%B0%E5%BD%95%E5%AD%98%E5%9C%A8%E5%93%AA/">Claude Code 会话存储：你的聊天记录存在哪</a>
-      
+
+        <span class="title-part">Claude Code 会话存储：</span><span class="title-part">你的聊天记录存在哪</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-11-18T01:00:00.000Z">
-        2026-11-18
+        2026.11.18
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
-        
-      
-      
-        · <a href="/agent/">智能体工程 ↗</a>
-      
+
+        <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AD%98%E5%9C%A8%E5%93%AA"><span class="toc-text">存在哪</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%81%A2%E5%A4%8D%E4%BC%9A%E8%AF%9D"><span class="toc-text">恢复会话</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%8A%E4%BC%9A%E8%AF%9D%E8%AE%B0%E5%BD%95%E5%BD%93%E6%95%B0%E6%8D%AE%E5%BA%93%E7%94%A8"><span class="toc-text">把会话记录当数据库用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9E%E9%80%80%EF%BC%9Arewind"><span class="toc-text">回退：rewind</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%9A%E8%AF%9D%E5%AF%BF%E5%91%BD%E4%B8%8E-compact"><span class="toc-text">会话寿命与 &#x2F;compact</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%9A%90%E7%A7%81%E6%8F%90%E9%86%92"><span class="toc-text">隐私提醒</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%98%E6%96%B9%E8%B5%84%E6%96%99"><span class="toc-text">官方资料</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      <p>Claude Code 的聊天记录不在云端，就在你本机的一个目录里，明文 JSON Lines 格式。知道它存在哪、怎么恢复、怎么回退，长项目的工作流会完全不一样。</p>
+<p>Claude Code 的聊天记录不在云端，就在你本机的一个目录里，明文 JSON Lines 格式。知道它存在哪、怎么恢复、怎么回退，长项目的工作流会完全不一样。</p>
 <h2 id="存在哪"><a href="#存在哪" class="headerlink" title="存在哪"></a>存在哪</h2><pre><code class="hljs text">~/.claude/projects/&lt;把项目路径里的 / 替换成 -&gt;/*.jsonl</code></pre>
 
 <p>比如在 <code>/Users/you/projects/chaoblog</code> 里的会话，会存到：</p>
@@ -125,44 +133,40 @@ grep -l <span class="hljs-string">&quot;部署脚本&quot;</span> ~/.claude/proj
 </ul>
 <p>会话记录是资产：能恢复、能检索、能回退。唯一的敌人是明文泄露——管住你粘贴进对话的东西。</p>
 
-    
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
       
         <a href="/lab/">查看实验 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/Claude-Code/">#Claude Code</a>
-      
-        <a href="/tags/Session/">#Session</a>
-      
-        <a href="/tags/%E9%9A%90%E7%A7%81/">#隐私</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/Claude-Code/">#Claude Code</a>
+
+          <a href="/tags/Session/">#Session</a>
+
+          <a href="/tags/%E9%9A%90%E7%A7%81/">#隐私</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/2026/11/19/2026-%E7%BB%99Agent%E8%AE%BE%E5%AE%9A%E7%9B%AE%E6%A0%87-%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%BE%AA%E7%8E%AF/" class="prev">
-            ← 给 Agent 设定目标：验收标准与自动循环
+            <small>← 上一篇</small>给 Agent 设定目标：验收标准与自动循环
           </a>
         
         
           <a href="/2026/11/17/2026-SubAgent-%E4%B8%8A%E4%B8%8B%E6%96%87%E7%AE%A1%E7%90%86%E7%9A%84%E8%89%BA%E6%9C%AF/" class="next">
-            Sub Agent：上下文管理的艺术 →
+            <small>下一篇 →</small>Sub Agent：上下文管理的艺术
           </a>
         
       </nav>

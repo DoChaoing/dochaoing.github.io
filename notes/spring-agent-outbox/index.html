@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/notes/spring-agent-outbox/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
-        <a href="/systems/" >Systems</a>
+        <a href="/systems/">Systems</a>
       
         
-        <a href="/retrieval/" >Retrieval</a>
+        <a href="/retrieval/">Retrieval</a>
       
         
-        <a href="/inference/" >Inference</a>
+        <a href="/inference/">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,33 +55,41 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
+      <nav class="post-tracks" aria-label="所属专题">
+
+          <a href="/systems/">AI 系统架构 ↗</a>
+
+      </nav>
+
     <h1 class="post-title">
-      
-        <a href="/notes/spring-agent-outbox/">Spring 事务提交了，Agent 的任务为什么还会丢？</a>
-      
+
+        <span class="title-part">Spring 事务提交了，Agent 的任务为什么还会丢？</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-12-18T07:00:00.000Z">
-        2026-12-18
+        2026.12.18
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/%E6%9E%B6%E6%9E%84%E7%AC%94%E8%AE%B0/">架构笔记</a>
-        
-      
-      
-        · <a href="/systems/">AI 系统架构 ↗</a>
-      
+
+        <a href="/categories/%E6%9E%B6%E6%9E%84%E7%AC%94%E8%AE%B0/">架构笔记</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%8A-send-%E6%94%BE%E8%BF%9B%E4%BA%8B%E5%8A%A1%EF%BC%8C%E6%B6%88%E6%81%AF%E4%BC%9A%E8%B7%9F%E7%9D%80%E5%9B%9E%E6%BB%9A%E5%90%97%EF%BC%9F"><span class="toc-text">把 send 放进事务，消息会跟着回滚吗？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%8A%E5%8F%91%E9%80%81%E6%8C%AA%E5%88%B0-AFTER-COMMIT-%E5%91%A2%EF%BC%9F"><span class="toc-text">把发送挪到 AFTER_COMMIT 呢？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E6%AC%A1%E6%8F%90%E4%BA%A4%EF%BC%8C%E4%BF%9D%E5%AD%98%E4%B8%A4%E4%BB%B6%E4%BA%8B"><span class="toc-text">一次提交，保存两件事</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E4%B8%80%E7%9B%B4%E6%8C%81%E6%9C%89%E6%95%B0%E6%8D%AE%E5%BA%93%E9%94%81%E7%AD%89-Broker%EF%BC%9F"><span class="toc-text">为什么不一直持有数据库锁等 Broker？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%BE%E8%AE%A1%E8%AF%84%E5%AE%A1%E6%97%B6%EF%BC%8C%E6%88%91%E4%BC%9A%E5%9C%A8%E8%BF%99%E5%9B%9B%E5%A4%84%E5%88%87%E6%96%AD%E8%BF%9B%E7%A8%8B"><span class="toc-text">设计评审时，我会在这四处切断进程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%80%E4%B9%88%E6%83%85%E5%86%B5%E4%B8%8B%E6%88%91%E4%BC%9A%E7%9C%81%E6%8E%89%E8%BF%99%E5%BC%A0%E8%A1%A8%EF%BC%9F"><span class="toc-text">什么情况下我会省掉这张表？</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      <p>用户确认让 Agent 创建一张工单。接口返回了任务编号，页面显示“已受理”。十分钟后，工单没有出现，队列里也没有积压。第一步你会查哪里？</p>
+<p>用户确认让 Agent 创建一张工单。接口返回了任务编号，页面显示“已受理”。十分钟后，工单没有出现，队列里也没有积压。第一步你会查哪里？</p>
 <p>我会先查<strong>任务记录和发件记录能不能对上</strong>。消费者的监控只能告诉你它收到了什么，一条从来没发出去的消息不会出现在积压曲线里。</p>
 <p>这篇是架构推演。下面的 Java 是简化示例，SQL 面向 PostgreSQL。假设 Spring 管理单个关系数据库的本地事务，消息通过独立的 Pulsar 客户端发送，没有跨资源事务。</p>
 <h2 id="把-send-放进事务，消息会跟着回滚吗？"><a href="#把-send-放进事务，消息会跟着回滚吗？" class="headerlink" title="把 send 放进事务，消息会跟着回滚吗？"></a>把 send 放进事务，消息会跟着回滚吗？</h2><pre><code class="hljs java"><span class="hljs-meta">@Transactional</span>
@@ -186,11 +194,10 @@ RETURNING o.<span class="hljs-operator">*</span>;</code></pre>
 <li><a target="_blank" rel="noopener" href="https://microservices.io/patterns/data/transactional-outbox.html">Transactional Outbox 模式</a></li>
 </ul>
 
-    
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
       <nav class="reading-path" aria-label="可靠 Agent 系列">
         <h2>系列阅读 · 一张工单的故障链路</h2>
         
@@ -210,35 +217,32 @@ RETURNING o.<span class="hljs-operator">*</span>;</code></pre>
         <a href="/lab/">查看实验 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/Agent/">#Agent</a>
-      
-        <a href="/tags/Pulsar/">#Pulsar</a>
-      
-        <a href="/tags/Spring/">#Spring</a>
-      
-        <a href="/tags/Outbox/">#Outbox</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/Agent/">#Agent</a>
+
+          <a href="/tags/Pulsar/">#Pulsar</a>
+
+          <a href="/tags/Spring/">#Spring</a>
+
+          <a href="/tags/Outbox/">#Outbox</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/lab/pulsar-ack/" class="prev">
-            ← 工单已提交，Pulsar 消费者在 ACK 前退出：为什么只按消息 ID 去重还会多一张？
+            <small>← 上一篇</small>工单已提交，Pulsar 消费者在 ACK 前退出：为什么只按消息 ID 去重还会多一张？
           </a>
         
         
           <a href="/lab/agent-retry/" class="next">
-            Agent 调工具超时了，工单到底建了几张？ →
+            <small>下一篇 →</small>Agent 调工具超时了，工单到底建了几张？
           </a>
         
       </nav>

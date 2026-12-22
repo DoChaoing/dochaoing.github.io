@@ -4,7 +4,7 @@
   const bench = ChaoBench;
   const scenarios = {
     agent: {
-      fields: [['步数上限',2,1,4],['每步查询',3,1,4],['模型脚本',1,['持续查询','第 3 步交卷']]],
+      fields: [['步数上限',2,1,4,' 步'],['每步查询',3,1,4,' 次'],['模型脚本',1,['持续查询','第 3 步交卷']]],
       play(limit, width, finish) {
         const {events, lookups, state} = bench.agent(limit,width,finish);
         const done = state === 'success';
@@ -25,7 +25,7 @@
       }
     },
     systems: {
-      fields: [['业务尝试',4,1,5],['SDK 重试',2,0,3],['服务状态',0,['持续 429','第 5 次恢复']]],
+      fields: [['业务尝试',4,1,5,' 轮'],['SDK 重试',2,0,3,' 次'],['服务状态',0,['持续 429','第 5 次恢复']]],
       play(attempts,retries,recover) {
         const groups = bench.systems(attempts,retries,recover);
         const cap = attempts * (1+retries);
@@ -59,7 +59,7 @@
       }
     },
     inference: {
-      fields: [['长度 / K',8,1,32],['并发路数',10,1,16],['KV 头数',1,['32 · MHA','8 · GQA','1 · MQA']]],
+      fields: [['上下文长度',8,1,32,'K'],['并发数',10,1,16,' 路'],['KV 头数',1,['32 · MHA','8 · GQA','1 · MQA']]],
       play(length,batch,model) {
         const {bytesPerToken,gib,capacity} = bench.inference(length*1024,batch,[32,8,1][model]);
         const amount = Number(gib.toFixed(4));
@@ -127,9 +127,11 @@
     const values = () => controls.map(c=>Number(c.value));
     const share = panel.querySelector('.share');
     function render() {
-      controls.forEach(field => {
+      controls.forEach((field, i) => {
         if (field.type !== 'range') return;
-        field.previousElementSibling.textContent = field.value;
+        const value = field.value + (fields[i][4] || '');
+        field.previousElementSibling.textContent = value;
+        field.setAttribute('aria-valuetext', value);
         const ratio = (field.value-field.min)/(field.max-field.min);
         field.style.setProperty('--fill', `${ratio*100}%`);
       });

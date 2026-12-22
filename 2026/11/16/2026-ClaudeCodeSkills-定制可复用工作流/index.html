@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/2026/11/16/2026-ClaudeCodeSkills-%E5%AE%9A%E5%88%B6%E5%8F%AF%E5%A4%8D%E7%94%A8%E5%B7%A5%E4%BD%9C%E6%B5%81/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
-        <a href="/systems/" >Systems</a>
+        <a href="/systems/">Systems</a>
       
         
-        <a href="/retrieval/" >Retrieval</a>
+        <a href="/retrieval/">Retrieval</a>
       
         
-        <a href="/inference/" >Inference</a>
+        <a href="/inference/">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,33 +55,41 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
+      <nav class="post-tracks" aria-label="所属专题">
+
+          <a href="/agent/">智能体工程 ↗</a>
+
+      </nav>
+
     <h1 class="post-title">
-      
-        <a href="/2026/11/16/2026-ClaudeCodeSkills-%E5%AE%9A%E5%88%B6%E5%8F%AF%E5%A4%8D%E7%94%A8%E5%B7%A5%E4%BD%9C%E6%B5%81/">Claude Code Skills：把重复操作固化成可复用的工作流</a>
-      
+
+        <span class="title-part">Claude Code Skills：</span><span class="title-part">把重复操作固化成可复用的工作流</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-11-16T01:00:00.000Z">
-        2026-11-16
+        2026.11.16
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
-        
-      
-      
-        · <a href="/agent/">智能体工程 ↗</a>
-      
+
+        <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#SKILL-md-%E7%9A%84%E7%BB%93%E6%9E%84"><span class="toc-text">SKILL.md 的结构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B8%90%E8%BF%9B%E5%BC%8F%E5%8A%A0%E8%BD%BD%EF%BC%9ASkill-%E7%9A%84%E4%B8%8A%E4%B8%8B%E6%96%87%E7%BB%8F%E6%B5%8E%E5%AD%A6"><span class="toc-text">渐进式加载：Skill 的上下文经济学</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A7%A6%E5%8F%91%E6%96%B9%E5%BC%8F"><span class="toc-text">触发方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%92%8C%E5%85%B6%E4%BB%96%E6%9C%BA%E5%88%B6%E7%9A%84%E5%88%86%E5%B7%A5"><span class="toc-text">和其他机制的分工</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%98%E6%96%B9%E8%B5%84%E6%96%99"><span class="toc-text">官方资料</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      <p>当你发现自己第三次把同样的操作步骤粘贴进对话——压缩图片、发布博客、生成周报——就该做 Skill 了。Skill 是一个带 <code>SKILL.md</code> 的目录，把一段多步骤流程固化下来，之后一句话触发，每次都按同样的标准执行。</p>
+<p>当你发现自己第三次把同样的操作步骤粘贴进对话——压缩图片、发布博客、生成周报——就该做 Skill 了。Skill 是一个带 <code>SKILL.md</code> 的目录，把一段多步骤流程固化下来，之后一句话触发，每次都按同样的标准执行。</p>
 <h2 id="SKILL-md-的结构"><a href="#SKILL-md-的结构" class="headerlink" title="SKILL.md 的结构"></a>SKILL.md 的结构</h2><pre><code class="hljs plaintext">.claude/skills/deploy-blog/
 ├── SKILL.md          # 必需：说明 + 流程
 └── scripts/
@@ -157,44 +165,40 @@ name: deploy-blog
 </ul>
 <p>Skill 的本质是把&quot;你脑子里每次都要重述的流程&quot;变成项目资产——写一次，所有人（包括未来的你）每次都以同一标准执行。</p>
 
-    
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
       
         <a href="/lab/">查看实验 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/Claude-Code/">#Claude Code</a>
-      
-        <a href="/tags/%E8%87%AA%E5%8A%A8%E5%8C%96/">#自动化</a>
-      
-        <a href="/tags/Skills/">#Skills</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/Claude-Code/">#Claude Code</a>
+
+          <a href="/tags/%E8%87%AA%E5%8A%A8%E5%8C%96/">#自动化</a>
+
+          <a href="/tags/Skills/">#Skills</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/2026/11/17/2026-SubAgent-%E4%B8%8A%E4%B8%8B%E6%96%87%E7%AE%A1%E7%90%86%E7%9A%84%E8%89%BA%E6%9C%AF/" class="prev">
-            ← Sub Agent：上下文管理的艺术
+            <small>← 上一篇</small>Sub Agent：上下文管理的艺术
           </a>
         
         
           <a href="/2026/11/15/2026-ClaudeCodeHooks-%E7%BB%99Agent%E7%AB%8B%E8%A7%84%E7%9F%A9/" class="next">
-            Claude Code Hooks：给 Agent 立下系统层面的规矩 →
+            <small>下一篇 →</small>Claude Code Hooks：给 Agent 立下系统层面的规矩
           </a>
         
       </nav>

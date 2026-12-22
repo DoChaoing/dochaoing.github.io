@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/2026/08/11/2026-Python%E6%96%B0%E6%89%8B%E5%8F%AF%E4%B8%8A%E6%89%8B%E7%9A%84%E5%BC%80%E6%BA%90AI%E9%A1%B9%E7%9B%AE/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
-        <a href="/systems/" >Systems</a>
+        <a href="/systems/">Systems</a>
       
         
-        <a href="/retrieval/" >Retrieval</a>
+        <a href="/retrieval/">Retrieval</a>
       
         
-        <a href="/inference/" >Inference</a>
+        <a href="/inference/">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,31 +55,35 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
     <h1 class="post-title">
-      
-        <a href="/2026/08/11/2026-Python%E6%96%B0%E6%89%8B%E5%8F%AF%E4%B8%8A%E6%89%8B%E7%9A%84%E5%BC%80%E6%BA%90AI%E9%A1%B9%E7%9B%AE/">Python 新手学 AI：7 个两天内能做完的开源项目</a>
-      
+
+        <span class="title-part">Python 新手学 AI：</span><span class="title-part">7 个两天内能做完的开源项目</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-08-11T02:00:00.000Z">
-        2026-08-11
+        2026.08.11
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
-        
-      
-      
+
+        <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E5%87%86%E5%A4%87%E4%BB%80%E4%B9%88"><span class="toc-text">先准备什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%89%E9%A1%B9%E7%9B%AE%E7%9A%84%E6%A0%87%E5%87%86"><span class="toc-text">选项目的标准</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E5%BB%BA%E7%AB%8B%E4%B8%80%E5%BC%A0%E5%BF%83%E6%99%BA%E5%9C%B0%E5%9B%BE%EF%BC%9AAI-%E5%BA%94%E7%94%A8%E4%B8%8D%E6%98%AF%E4%B8%80%E4%B8%AA%E8%81%8A%E5%A4%A9%E6%A1%86"><span class="toc-text">先建立一张心智地图：AI 应用不是一个聊天框</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-Transformers%EF%BC%9A%E5%85%88%E8%AE%A9%E4%B8%80%E4%B8%AA%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B%E5%AE%8C%E6%88%90%E5%8D%95%E4%B8%80%E4%BB%BB%E5%8A%A1"><span class="toc-text">1. Transformers：先让一个预训练模型完成单一任务</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-Ollama-Python%EF%BC%9A%E7%94%A8%E6%9C%AC%E5%9C%B0%E6%A8%A1%E5%9E%8B%E5%81%9A%E4%B8%80%E4%B8%AA%E5%91%BD%E4%BB%A4%E8%A1%8C%E5%B0%8F%E5%B7%A5%E5%85%B7"><span class="toc-text">2. Ollama Python：用本地模型做一个命令行小工具</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-Gradio%EF%BC%9A%E6%8A%8A%E5%87%BD%E6%95%B0%E5%8F%98%E6%88%90%E5%8F%AF%E8%AF%95%E7%94%A8%E7%9A%84-demo"><span class="toc-text">3. Gradio：把函数变成可试用的 demo</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-FastAPI%EF%BC%9A%E6%8A%8A-demo-%E6%94%B6%E6%95%9B%E6%88%90%E5%8F%AF%E6%B5%8B%E8%AF%95%E7%9A%84%E6%9C%8D%E5%8A%A1"><span class="toc-text">4. FastAPI：把 demo 收敛成可测试的服务</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-Qdrant-Client%EF%BC%9A%E5%81%9A%E4%B8%80%E4%B8%AA%E5%B8%A6%E6%9D%A5%E6%BA%90%E7%9A%84%E8%BF%B7%E4%BD%A0%E6%A3%80%E7%B4%A2%E5%99%A8"><span class="toc-text">5. Qdrant Client：做一个带来源的迷你检索器</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-smolagents%EF%BC%9A%E5%8F%AA%E5%81%9A%E4%B8%80%E4%B8%AA%E5%8F%97%E9%99%90%E7%9A%84%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8-Agent"><span class="toc-text">6. smolagents：只做一个受限的工具调用 Agent</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-Tiny-Universe%EF%BC%9A%E6%83%B3%E7%9F%A5%E9%81%93%E5%8E%9F%E7%90%86%E6%97%B6%EF%BC%8C%E5%86%8D%E5%81%9A%E7%99%BD%E7%9B%92%E7%BB%83%E4%B9%A0"><span class="toc-text">7. Tiny-Universe：想知道原理时，再做白盒练习</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E5%9B%9B%E5%91%A8%E8%8A%82%E5%A5%8F"><span class="toc-text">一个四周节奏</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      <p>新手学 AI 最容易做错的一件事，是一上来就克隆一个“全栈 Agent 平台”。装好二十个依赖、填完三个 API Key，页面能聊天，却不知道模型、检索、工具和服务各自做了什么。</p>
+<p>新手学 AI 最容易做错的一件事，是一上来就克隆一个“全栈 Agent 平台”。装好二十个依赖、填完三个 API Key，页面能聊天，却不知道模型、检索、工具和服务各自做了什么。</p>
 <p>更好的开始方式是：一次只引入一个新变量，并留下一个能验证的结果。下面七个项目不是“必装工具”，而是一条由浅到深的 Python 练习阶梯。</p>
 <p><img src="/images/ai-learning/python-ai-project-ladder.svg" alt="Python 开源 AI 项目学习阶梯"></p>
 <p>这张图有一个刻意的设计：它不是“工具排行榜”。前四步在回答“模型能力如何被人和程序使用”，后面三步才分别处理资料、工具和原理。每完成一个项目，先把它的输入、输出和失败情况说清楚，再进入下一步。</p>
@@ -224,48 +228,44 @@ classifier = pipeline(<span class="hljs-string">&quot;sentiment-analysis&quot;</
 <p>完成四周后再选方向：想做产品，就加强评测、权限和部署；想理解模型，就继续 tokenizer、attention 和训练循环；想微调开源模型，再看 <a target="_blank" rel="noopener" href="https://github.com/datawhalechina/self-llm">Self-LLM</a> 与 <a target="_blank" rel="noopener" href="https://github.com/hiyouga/LLaMA-Factory">LLaMA-Factory</a>。</p>
 <p>真正的作品集不需要七个仓库。一个有 README、样本、错误处理、测试和已知限制的小项目，比一串“已学过 LangChain、RAG、Agent”的截图更有说服力。</p>
 
-    
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
       
         <a href="/lab/">查看实验 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/Agent/">#Agent</a>
-      
-        <a href="/tags/AI-%E5%85%A5%E9%97%A8/">#AI 入门</a>
-      
-        <a href="/tags/RAG/">#RAG</a>
-      
-        <a href="/tags/Python/">#Python</a>
-      
-        <a href="/tags/%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE/">#开源项目</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/Agent/">#Agent</a>
+
+          <a href="/tags/AI-%E5%85%A5%E9%97%A8/">#AI 入门</a>
+
+          <a href="/tags/RAG/">#RAG</a>
+
+          <a href="/tags/Python/">#Python</a>
+
+          <a href="/tags/%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE/">#开源项目</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/2026/08/12/2026-AI%E5%85%A5%E9%97%A8-Token%E5%88%B0%E6%96%87%E6%9C%AC%E7%94%9F%E6%88%90/" class="prev">
-            ← AI 入门第一课：Token、Embedding 和文本生成到底是什么
+            <small>← 上一篇</small>AI 入门第一课：Token、Embedding 和文本生成到底是什么
           </a>
         
         
           <a href="/2026/08/10/2026-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%BC%98%E8%B4%A8%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%96%99%E5%BA%93/" class="next">
-            大模型学习资料推荐：从入门、RAG 到推理部署 →
+            <small>下一篇 →</small>大模型学习资料推荐：从入门、RAG 到推理部署
           </a>
         
       </nav>

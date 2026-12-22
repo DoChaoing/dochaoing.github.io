@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/2026/08/13/2026-Transformer%E5%85%A5%E9%97%A8-%E4%B8%80%E6%AC%A1%E7%94%9F%E6%88%90%E6%B5%81%E7%A8%8B/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
-        <a href="/systems/" >Systems</a>
+        <a href="/systems/">Systems</a>
       
         
-        <a href="/retrieval/" >Retrieval</a>
+        <a href="/retrieval/">Retrieval</a>
       
         
-        <a href="/inference/" >Inference</a>
+        <a href="/inference/">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,33 +55,41 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
+      <nav class="post-tracks" aria-label="所属专题">
+
+          <a href="/inference/">大模型推理 ↗</a>
+
+      </nav>
+
     <h1 class="post-title">
-      
-        <a href="/2026/08/13/2026-Transformer%E5%85%A5%E9%97%A8-%E4%B8%80%E6%AC%A1%E7%94%9F%E6%88%90%E6%B5%81%E7%A8%8B/">Transformer 入门：一次文本生成经历了什么</a>
-      
+
+        <span class="title-part">Transformer 入门：</span><span class="title-part">一次文本生成经历了什么</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-08-13T01:00:00.000Z">
-        2026-08-13
+        2026.08.13
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/AI-%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/">AI 学习路线</a>
-        
-      
-      
-        · <a href="/inference/">大模型推理 ↗</a>
-      
+
+        <a href="/categories/AI-%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/">AI 学习路线</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E8%BE%93%E5%85%A5%E8%A2%AB%E6%95%B4%E7%90%86%E6%88%90%E6%A8%A1%E5%9E%8B%E8%83%BD%E6%8E%A5%E5%8F%97%E7%9A%84%E5%BA%8F%E5%88%97"><span class="toc-text">1. 输入被整理成模型能接受的序列</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-Token-Embedding-%E5%8A%A0%E4%B8%8A%E4%BD%8D%E7%BD%AE%E4%BF%A1%E6%81%AF"><span class="toc-text">2. Token Embedding 加上位置信息</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-Masked-Self-Attention-%E5%8F%AA%E6%9F%A5%E7%9C%8B%E5%B7%B2%E7%BB%8F%E5%87%BA%E7%8E%B0%E7%9A%84%E5%86%85%E5%AE%B9"><span class="toc-text">3. Masked Self-Attention 只查看已经出现的内容</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%89%8D%E9%A6%88%E7%BD%91%E7%BB%9C%E5%A4%84%E7%90%86%E6%AF%8F%E4%B8%AA%E4%BD%8D%E7%BD%AE"><span class="toc-text">4. 前馈网络处理每个位置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E8%BE%93%E5%87%BA%E5%B1%82%E9%A2%84%E6%B5%8B%E4%B8%8B%E4%B8%80%E4%B8%AA-Token"><span class="toc-text">5. 输出层预测下一个 Token</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-KV-Cache-%E4%B8%BA%E4%BB%80%E4%B9%88%E8%83%BD%E5%8A%A0%E9%80%9F%E7%94%9F%E6%88%90"><span class="toc-text">6. KV Cache 为什么能加速生成</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Prefill-%E5%92%8C-Decode-%E8%A6%81%E5%88%86%E5%BC%80%E7%9C%8B"><span class="toc-text">Prefill 和 Decode 要分开看</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BB%BA%E8%AE%AE%E5%81%9A%E7%9A%84%E4%B8%89%E4%B8%AA%E5%AE%9E%E9%AA%8C"><span class="toc-text">建议做的三个实验</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%9D%A2%E8%AF%95%E6%97%B6%E6%80%8E%E4%B9%88%E8%A7%A3%E9%87%8A"><span class="toc-text">面试时怎么解释</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8E%9F%E5%A7%8B%E8%B5%84%E6%96%99"><span class="toc-text">原始资料</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      <p>理解 Transformer 不需要一开始推完所有公式。先沿着一次请求走完数据流，再回头学习矩阵计算，会更容易知道每个模块解决什么问题。</p>
+<p>理解 Transformer 不需要一开始推完所有公式。先沿着一次请求走完数据流，再回头学习矩阵计算，会更容易知道每个模块解决什么问题。</p>
 <h2 id="1-输入被整理成模型能接受的序列"><a href="#1-输入被整理成模型能接受的序列" class="headerlink" title="1. 输入被整理成模型能接受的序列"></a>1. 输入被整理成模型能接受的序列</h2><p>聊天应用通常会先用 chat template 把 system、user、assistant 消息转换为模型训练时熟悉的格式，然后由 tokenizer 生成 token ID。</p>
 <p>不同模型的特殊标记和消息模板可能不同。直接拼字符串虽然有时能运行，却可能破坏角色边界或停止条件。使用模型仓库提供的 tokenizer 和 chat template 更可靠。</p>
 <h2 id="2-Token-Embedding-加上位置信息"><a href="#2-Token-Embedding-加上位置信息" class="headerlink" title="2. Token Embedding 加上位置信息"></a>2. Token Embedding 加上位置信息</h2><p>每个 token ID 会被映射成向量。模型还必须知道顺序，否则“猫追狗”和“狗追猫”只包含相同 token。原始 Transformer 使用位置编码，现代模型也常使用旋转位置编码等方案。</p>
@@ -121,44 +129,40 @@
 <li><a target="_blank" rel="noopener" href="https://huggingface.co/docs/transformers/">Hugging Face Transformers 文档</a></li>
 </ul>
 
-    
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
       
         <a href="/lab/">查看实验 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/LLM/">#LLM</a>
-      
-        <a href="/tags/Transformer/">#Transformer</a>
-      
-        <a href="/tags/Attention/">#Attention</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/LLM/">#LLM</a>
+
+          <a href="/tags/Transformer/">#Transformer</a>
+
+          <a href="/tags/Attention/">#Attention</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/2026/08/14/2026-%E5%BC%80%E6%BA%90%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%80%89%E6%8B%A9%E6%8C%87%E5%8D%97/" class="prev">
-            ← 开源大模型怎么选：参数、量化、上下文和硬件指南
+            <small>← 上一篇</small>开源大模型怎么选：参数、量化、上下文和硬件指南
           </a>
         
         
           <a href="/2026/08/12/2026-AI%E5%85%A5%E9%97%A8-Token%E5%88%B0%E6%96%87%E6%9C%AC%E7%94%9F%E6%88%90/" class="next">
-            AI 入门第一课：Token、Embedding 和文本生成到底是什么 →
+            <small>下一篇 →</small>AI 入门第一课：Token、Embedding 和文本生成到底是什么
           </a>
         
       </nav>

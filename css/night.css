@@ -98,16 +98,16 @@ body {
 }
 .section-title h2::before,.bench-head h2::before { color:var(--pink); width:17px; height:23px; transform:skewX(-19deg); background-size:11px 100% }
 .bench-head { gap:14px; min-height:65px }
-.bench-head .bench-label,.section-title small { color:#958bb7; font:12px var(--mono); letter-spacing:.09em }
+.bench-head .bench-label,.section-title small { color:#aba4c9; font:12px var(--mono); letter-spacing:.09em }
 .switches { margin-left:clamp(15px,3.3vw,50px); gap:clamp(16px,2.35vw,36px); font-size:16px }
 .switches button { display:flex; align-items:center; gap:8px; height:65px; color:#b2afcb }
 .switches svg { width:19px; height:19px }
 .switches button[aria-pressed=true]::after { box-shadow:0 -2px 13px #07f6ff90 }
 .progress { color:#bcb5d7; font-size:13px }
 .case { padding-top:34px; gap:5%; grid-template-columns:1fr 1.12fr }
-.case .eyebrow,.copy .eyebrow { color:#ff66aa; font-size:12px }
+.case .eyebrow,.copy .eyebrow { color:#ff80b8; font-size:13px; letter-spacing:.07em }
 .copy .eyebrow b { color:#a797bd }
-.copy h3 { font-weight:750; line-height:1.35; margin:14px 0 16px }
+.copy h3 { font-weight:700; line-height:1.4; margin:12px 0 16px }
 .console,.replay {
   position:relative; background:linear-gradient(120deg,#18132f,#100e23 82%);
   box-shadow:0 12px 44px #05030e50;
@@ -122,14 +122,13 @@ body {
 }
 .console-bar small { color:#b6c3dc }
 .console-bar small::before { box-shadow:0 0 9px #5df6fb80 }
-.inputs label,.result-text { font-size:13px }
 .node:not(.end) i { background:#fd489f; box-shadow:none }
 .node div::before { background:#655491 }
 .goal { color:#dedaf0 }
 .case:not(.won) .goal span { color:#cbc2df }
-.entry:hover,.route-item:hover,.catalog a:hover { background:linear-gradient(94deg,#34144977,transparent) }
+.entry:hover,.route-item:hover { background:linear-gradient(94deg,#34144977,transparent) }
 .entry small,.route-item small { color:#f78fbe }
-.entry time,.entry span { color:#a5a2c5 }
+.entry time,.entry>span { color:#b4b0ce }
 .invite { padding:32px; background:linear-gradient(92deg,#15102c 25%,#100c24e6 60%,#130923b8),url("../lab-assets/skyline.webp") center/cover }
 .invite a { color:#fff; border-bottom:2px solid var(--pink) }
 .invite a:hover { color:var(--accent) }
@@ -153,13 +152,10 @@ body {
   content:""; height:5px; width:65px; position:absolute; left:1px; top:0; transform:skewX(-30deg);
   background:linear-gradient(90deg,var(--pink) 64%,transparent 64% 70%,var(--accent) 70% 80%,transparent 80% 86%,var(--accent) 86%);
 }
-.post-header { border-bottom:1px solid var(--line); padding-bottom:24px }
-.post-title a:hover { text-decoration:none }
+.post-header { border-bottom:1px solid var(--line); padding-bottom:20px }
 .post-content>h2,.page-body>h2 { border-left:4px solid var(--pink); padding-left:.65em; line-height:1.45 }
-.post-meta { line-height:2; color:#aba2c7 }
-.post-tags a,.category-post-item .post-number { color:#ff77b2 }
-.catalog input,.feed input,.feed button { background:var(--panel); border-color:#43385f }
-.copy-code { color:var(--accent) }
+.post-tags a { color:#ff91bf }
+.feed input,.feed button { background:var(--panel); border-color:#43385f }
 
 @media (prefers-reduced-motion:no-preference) {
   .portrait::before { animation:signal 4.2s ease-out infinite }
@@ -205,7 +201,7 @@ body {
 @media (max-width:960px) {
   .wrap { width:92% }
   .mast .wrap { gap:8px }
-  .mast nav { font-size:13px; gap:14px }
+  .mast nav { font-size:14px; gap:14px }
   .brand span { font-size:19px }
   .brand img { width:34px }
   .poster { --height:clamp(352px,44vw,425px) }
@@ -221,7 +217,8 @@ body {
 }
 @media (max-width:800px) {
   .mast .wrap { padding:12px 0 6px; gap:8px }
-  .mast nav { gap:6px; font-size:clamp(11px,3.2vw,14px) }
+  .mast nav { gap:8px; font-size:15px }
+  .mast nav a { padding:7px 0; white-space:nowrap }
   .mast nav a[aria-current]::after { bottom:-6px; height:2px; left:0; right:0 }
   .intro { width:48% }
   .home .intro p { font-size:clamp(12.5px,1.8vw,14px) }
@@ -236,6 +233,8 @@ body {
 }
 @media (max-width:650px) {
   .wrap { width:89% }
+  .mast nav { font-size:clamp(13px,3.55vw,15px) }
+  .mast nav .home-link { display:none }
   .brand img { width:32px }
   .subscribe { padding:5px 14px; font-size:13px }
   .poster { --height:clamp(460px,118vw,580px) }
@@ -249,9 +248,9 @@ body {
   .kicker { font-size:10px; letter-spacing:1.8px; gap:10px; text-shadow:0 1px 6px #090714 }
   .kicker i { width:19px; height:11px; background-size:8px 100% }
   .intro h1 { width:min(91%,385px); margin:9px 0 8px -3px }
-  .home .intro p { font-size:clamp(12px,3.45vw,15px); line-height:1.74 }
+  .home .intro p { font-size:clamp(13px,3.63vw,16px); line-height:1.75 }
   .intro .links { margin-top:17px; gap:13px }
-  .intro .links a { min-height:39px; font-size:13px; min-width:119px }
+  .intro .links a { min-height:42px; font-size:14px; min-width:120px }
   .intro .primary svg { width:12px }
   .bench-head { min-height:42px; gap:6px }
   .bench-head .bench-label { display:block; font-size:10px; margin-left:4px; letter-spacing:.05em }
@@ -260,18 +259,17 @@ body {
   .switches .solved::before { top:7px; right:-4px }
   .section-title h2::before,.bench-head h2::before { height:18px; width:14px; background-size:9px 100% }
   .case { padding-top:24px; gap:20px }
-  .inputs label,.result-text { font-size:12px }
   .invite { padding:22px }
   .track-head { margin:18px 0 25px; padding:30px 18px 20px }
   .track-head h1 { font-size:clamp(26px,6.9vw,40px); margin:20px 0 24px }
   .track-head::after { width:59%; background-position:23% 35%; mask-image:linear-gradient(118deg,transparent 23%,#000a 80%); opacity:.77 }
   .track-head::before { content:""; position:absolute; inset:0; z-index:0; background:linear-gradient(0deg,#130e2b 2%,#130e2bcc 41%,transparent 67%) }
   .track-head>* { position:relative }
-  .track-head p { text-shadow:1px 1px 4px var(--bg); color:#eceafa; font-size:13px }
+  .track-head p { text-shadow:1px 1px 4px var(--bg); color:#eceafa; font-size:14px }
   .track-head .eyebrow { max-width:65%; line-height:1.6 }
 }
 @media (max-width:370px) {
-  .mast nav { gap:4px; font-size:10.5px }
+  .mast nav { gap:5px; font-size:12px }
   .portrait { width:121%; right:-12% }
   .bench-head .bench-label { display:none }
   .intro .links a { min-width:110px }

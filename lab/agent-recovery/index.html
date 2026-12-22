@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/lab/agent-recovery/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
-        <a href="/systems/" >Systems</a>
+        <a href="/systems/">Systems</a>
       
         
-        <a href="/retrieval/" >Retrieval</a>
+        <a href="/retrieval/">Retrieval</a>
       
         
-        <a href="/inference/" >Inference</a>
+        <a href="/inference/">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,33 +55,41 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
+      <nav class="post-tracks" aria-label="所属专题">
+
+          <a href="/systems/">AI 系统架构 ↗</a>
+
+      </nav>
+
     <h1 class="post-title">
-      
-        <a href="/lab/agent-recovery/">Agent 重启后，日志里那次工具调用到底执行了吗？</a>
-      
+
+        <span class="title-part">Agent 重启后，日志里那次工具调用到底执行了吗？</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-12-21T06:00:00.000Z">
-        2026-12-21
+        2026.12.21
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/%E6%95%85%E9%9A%9C%E5%AE%9E%E9%AA%8C/">故障实验</a>
-        
-      
-      
-        · <a href="/systems/">AI 系统架构 ↗</a>
-      
+
+        <a href="/categories/%E6%95%85%E9%9A%9C%E5%AE%9E%E9%AA%8C/">故障实验</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BF%85%E9%A1%BB%E5%88%86%E5%BC%80%E4%B8%A4%E4%BB%BD%E5%AD%98%E5%82%A8"><span class="toc-text">为什么必须分开两份存储</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8C%E4%B8%80%E4%B8%AA%E6%81%A2%E5%A4%8D%E5%86%B3%E5%AE%9A%EF%BC%8C%E4%B8%A4%E4%B8%AA%E7%9B%B8%E5%8F%8D%E7%BB%93%E6%9E%9C"><span class="toc-text">同一个恢复决定，两个相反结果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E6%AC%A1%E6%8F%90%E4%BA%A4%EF%BC%8C%E8%A6%81%E7%95%99%E4%B8%8B%E4%B8%A4%E6%A0%B7%E4%B8%9C%E8%A5%BF"><span class="toc-text">一次提交，要留下两样东西</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AB%E4%B8%AA%E8%BF%9B%E7%A8%8B%E5%8F%AA%E5%BB%BA%E4%BA%86%E4%B8%80%E5%BC%A0%E5%8D%95%EF%BC%8C%E8%B0%81%E6%8B%A6%E4%BD%8F%E4%BA%86%E9%87%8D%E5%A4%8D%E8%B0%83%E7%94%A8%EF%BC%9F"><span class="toc-text">八个进程只建了一张单，谁拦住了重复调用？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%87%AA%E5%B7%B1%E5%88%87%E6%96%AD%E4%B8%80%E6%AC%A1%E8%BF%9B%E7%A8%8B"><span class="toc-text">自己切断一次进程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%93%AA%E4%BA%9B%E5%9C%B0%E6%96%B9%E9%9C%80%E8%A6%81%E5%81%9C%E4%B8%8B%E6%9D%A5"><span class="toc-text">哪些地方需要停下来</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      <p>我把建单工具的调用前后各切断了一次。两次重启，Agent 读到的都是 <code>dispatching</code>，操作 ID 都是 <code>op-1</code>，本地都没有工单号。打开工具的数据库，一边是空的，另一边已经有了工单 1。</p>
+<p>我把建单工具的调用前后各切断了一次。两次重启，Agent 读到的都是 <code>dispatching</code>，操作 ID 都是 <code>op-1</code>，本地都没有工单号。打开工具的数据库，一边是空的，另一边已经有了工单 1。</p>
 <p>如果你在写自动恢复程序，下一步会做什么？</p>
 <p><a href="/#agent-recovery">切换退出点</a> · <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/agent-recovery">运行项目</a> · <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/agent-recovery/blob/main/results.json">核对 12 组原始记录</a></p>
 <h2 id="为什么必须分开两份存储"><a href="#为什么必须分开两份存储" class="headerlink" title="为什么必须分开两份存储"></a>为什么必须分开两份存储</h2><p><a href="/lab/agent-retry/">第一期</a>用一个事务解决了工单服务内的重复写入。这次我把执行器的日志放进 <code>agent.sqlite</code>，把工单放进 <code>tool.sqlite</code>。它们各自提交，执行器重启时只读自己的日志。实验程序作为观察者可以额外数工单，用来核查恢复决策。</p>
@@ -184,11 +192,10 @@ python3 recovery.py resume --op order-17</code></pre>
 <h2 id="哪些地方需要停下来"><a href="#哪些地方需要停下来" class="headerlink" title="哪些地方需要停下来"></a>哪些地方需要停下来</h2><p>第三方接口如果既不能按业务编号查单，又不接受幂等键，退出 72 和 73 就无法从本地日志区分。对支付、发券等操作，我会先把结果标记为待核对，交给对账流程。这里的 <code>manual</code> 只实现暂停，人工核对仍需业务系统处理。</p>
 <p>这次实验使用固定工具调用 JSON 模拟模型输出，真实执行 Python 子进程退出和 SQLite 事务。同目录用文件锁串行化执行器，另有八进程竞争测试。它依赖操作键持续保留，未验证多机协调、断电恢复或生产吞吐量。</p>
 
-    
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
       <nav class="reading-path" aria-label="可靠 Agent 系列">
         <h2>系列阅读 · 一张工单的故障链路</h2>
         
@@ -208,35 +215,32 @@ python3 recovery.py resume --op order-17</code></pre>
         <a href="/#agent-recovery">查看实验 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/Agent/">#Agent</a>
-      
-        <a href="/tags/SQLite/">#SQLite</a>
-      
-        <a href="/tags/%E5%B9%82%E7%AD%89/">#幂等</a>
-      
-        <a href="/tags/%E6%95%85%E9%9A%9C%E6%81%A2%E5%A4%8D/">#故障恢复</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/Agent/">#Agent</a>
+
+          <a href="/tags/SQLite/">#SQLite</a>
+
+          <a href="/tags/%E5%B9%82%E7%AD%89/">#幂等</a>
+
+          <a href="/tags/%E6%95%85%E9%9A%9C%E6%81%A2%E5%A4%8D/">#故障恢复</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/lab/kv-budget/" class="prev">
-            ← 8 GiB 的 KV Cache 能撑几路对话？从一个 token 算到一页
+            <small>← 上一篇</small>8 GiB 的 KV Cache 能撑几路对话？从一个 token 算到一页
           </a>
         
         
           <a href="/lab/pulsar-ack/" class="next">
-            工单已提交，Pulsar 消费者在 ACK 前退出：为什么只按消息 ID 去重还会多一张？ →
+            <small>下一篇 →</small>工单已提交，Pulsar 消费者在 ACK 前退出：为什么只按消息 ID 去重还会多一张？
           </a>
         
       </nav>

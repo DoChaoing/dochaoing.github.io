@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/2026/08/29/2026-Mac-AI%E5%9B%BE%E7%89%87%E4%B8%8E%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
-        <a href="/systems/" >Systems</a>
+        <a href="/systems/">Systems</a>
       
         
-        <a href="/retrieval/" >Retrieval</a>
+        <a href="/retrieval/">Retrieval</a>
       
         
-        <a href="/inference/" >Inference</a>
+        <a href="/inference/">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,31 +55,35 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
     <h1 class="post-title">
-      
-        <a href="/2026/08/29/2026-Mac-AI%E5%9B%BE%E7%89%87%E4%B8%8E%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90/">Mac AI 图片与视频生成：用 ComfyUI 跑通第一个完整工作流</a>
-      
+
+        <span class="title-part">Mac AI 图片与视频生成：</span><span class="title-part">用 ComfyUI 跑通第一个完整工作流</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-08-29T01:00:00.000Z">
-        2026-08-29
+        2026.08.29
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
-        
-      
-      
+
+        <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E5%88%A4%E6%96%AD%E6%9C%AC%E5%9C%B0%E7%94%9F%E6%88%90%E6%98%AF%E5%90%A6%E9%80%82%E5%90%88%E4%BD%A0%E7%9A%84-Mac"><span class="toc-text">一、先判断本地生成是否适合你的 Mac</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E5%AE%89%E8%A3%85-ComfyUI-Desktop"><span class="toc-text">二、安装 ComfyUI Desktop</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E7%AC%AC%E4%B8%80%E9%83%A8%E5%88%86%EF%BC%9A%E7%94%9F%E6%88%90%E4%B8%80%E5%BC%A0%E5%9B%BE%E7%89%87"><span class="toc-text">三、第一部分：生成一张图片</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E4%B8%8D%E8%A6%81%E7%9B%B2%E8%B0%83%EF%BC%9A%E5%AE%8C%E6%88%90%E4%B8%89%E8%BD%AE%E5%9B%BE%E7%89%87%E5%AE%9E%E9%AA%8C"><span class="toc-text">四、不要盲调：完成三轮图片实验</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%EF%BC%9A%E6%8A%8A%E5%9B%BE%E7%89%87%E7%94%9F%E6%88%90%E7%9F%AD%E8%A7%86%E9%A2%91"><span class="toc-text">五、第二部分：把图片生成短视频</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E8%A7%86%E9%A2%91%E5%A4%B1%E8%B4%A5%E6%97%B6%E6%80%8E%E4%B9%88%E8%B0%83"><span class="toc-text">六、视频失败时怎么调</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81%E5%9B%BE%E7%89%87%E4%B8%8E%E8%A7%86%E9%A2%91%E6%8F%90%E7%A4%BA%E8%AF%8D%E6%A8%A1%E6%9D%BF"><span class="toc-text">七、图片与视频提示词模板</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AB%E3%80%81%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E8%AF%A5%E7%94%A8%E6%9C%AC%E5%9C%B0%EF%BC%8C%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E7%94%A8%E4%BA%91%E7%AB%AF"><span class="toc-text">八、什么时候该用本地，什么时候用云端</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B9%9D%E3%80%81%E5%8F%91%E5%B8%83%E5%89%8D%E7%9A%84%E7%89%88%E6%9D%83%E4%B8%8E%E5%AE%89%E5%85%A8%E6%A3%80%E6%9F%A5"><span class="toc-text">九、发布前的版权与安全检查</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E3%80%81%E4%B8%8B%E4%B8%80%E6%AD%A5%E6%80%8E%E4%B9%88%E7%BB%83"><span class="toc-text">十、下一步怎么练</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-text">总结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%98%E6%96%B9%E8%B5%84%E6%96%99"><span class="toc-text">官方资料</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      <p>文本大模型输出的是 Token，图片模型输出像素，视频模型则要生成一串在时间上连续的画面。三者的操作界面不同，但工程方法一致：<strong>先跑通最小案例，再固定输入做参数对比，最后才追求分辨率和复杂效果。</strong></p>
+<p>文本大模型输出的是 Token，图片模型输出像素，视频模型则要生成一串在时间上连续的画面。三者的操作界面不同，但工程方法一致：<strong>先跑通最小案例，再固定输入做参数对比，最后才追求分辨率和复杂效果。</strong></p>
 <p>本文在 Apple 芯片 Mac 上完成一个具体项目：</p>
 <pre><code class="hljs text">文字提示词
   → 生成一张“赛博朋克终端桌面”图片
@@ -353,48 +357,44 @@ no scene change, no new objects, continuous motion</code></pre>
 <li><a target="_blank" rel="noopener" href="https://github.com/Lightricks/LTX-Video">Lightricks：LTX-Video</a></li>
 </ul>
 
-    
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
       
         <a href="/lab/">查看实验 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/Mac/">#Mac</a>
-      
-        <a href="/tags/ComfyUI/">#ComfyUI</a>
-      
-        <a href="/tags/AI-%E7%BB%98%E7%94%BB/">#AI 绘画</a>
-      
-        <a href="/tags/%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90/">#视频生成</a>
-      
-        <a href="/tags/%E6%8F%90%E7%A4%BA%E8%AF%8D/">#提示词</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/Mac/">#Mac</a>
+
+          <a href="/tags/ComfyUI/">#ComfyUI</a>
+
+          <a href="/tags/AI-%E7%BB%98%E7%94%BB/">#AI 绘画</a>
+
+          <a href="/tags/%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90/">#视频生成</a>
+
+          <a href="/tags/%E6%8F%90%E7%A4%BA%E8%AF%8D/">#提示词</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/" class="prev">
-            ← 比特币从哪里来：起源、发行机制与理性投资指南
+            <small>← 上一篇</small>比特币从哪里来：起源、发行机制与理性投资指南
           </a>
         
         
           <a href="/2026/08/28/2026-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%80%A7%E8%83%BD%E8%B0%83%E4%BC%98/" class="next">
-            Mac 本地部署大模型：从 Ollama 安装到性能调优 →
+            <small>下一篇 →</small>Mac 本地部署大模型：从 Ollama 安装到性能调优
           </a>
         
       </nav>

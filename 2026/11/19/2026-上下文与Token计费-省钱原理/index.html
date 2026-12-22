@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/2026/11/19/2026-%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8EToken%E8%AE%A1%E8%B4%B9-%E7%9C%81%E9%92%B1%E5%8E%9F%E7%90%86/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
-        <a href="/systems/" >Systems</a>
+        <a href="/systems/">Systems</a>
       
         
-        <a href="/retrieval/" >Retrieval</a>
+        <a href="/retrieval/">Retrieval</a>
       
         
-        <a href="/inference/" >Inference</a>
+        <a href="/inference/">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,33 +55,41 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
+      <nav class="post-tracks" aria-label="所属专题">
+
+          <a href="/inference/">大模型推理 ↗</a>
+
+      </nav>
+
     <h1 class="post-title">
-      
-        <a href="/2026/11/19/2026-%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8EToken%E8%AE%A1%E8%B4%B9-%E7%9C%81%E9%92%B1%E5%8E%9F%E7%90%86/">上下文是什么？token 怎么计费？</a>
-      
+
+        <span class="title-part">上下文是什么？</span><span class="title-part">token 怎么计费？</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-11-19T01:00:00.000Z">
-        2026-11-19
+        2026.11.19
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/AI-%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/">AI 学习路线</a>
-        
-      
-      
-        · <a href="/inference/">大模型推理 ↗</a>
-      
+
+        <a href="/categories/AI-%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/">AI 学习路线</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8A%E4%B8%8B%E6%96%87-%E6%AF%8F%E8%BD%AE%E9%83%BD%E5%85%A8%E9%87%8F%E9%87%8D%E5%8F%91%E7%9A%84%E5%AF%B9%E8%AF%9D%E5%8E%86%E5%8F%B2"><span class="toc-text">上下文 &#x3D; 每轮都全量重发的对话历史</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A1%E8%B4%B9%E7%BB%93%E6%9E%84%EF%BC%9A%E4%B8%89%E7%A7%8D-token-%E5%8D%95%E4%BB%B7%E4%B8%8D%E5%90%8C"><span class="toc-text">计费结构：三种 token 单价不同</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E7%9C%9F%E5%AE%9E%E7%9A%84%E6%88%90%E6%9C%AC%E7%9B%B4%E8%A7%89"><span class="toc-text">一个真实的成本直觉</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9C%81%E9%92%B1%E7%9A%84%E5%B7%A5%E7%A8%8B%E6%89%8B%E6%AE%B5"><span class="toc-text">省钱的工程手段</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%84%9F%E5%8F%97%E4%B8%80%E4%B8%8B-200K-token"><span class="toc-text">感受一下 200K token</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%98%E6%96%B9%E8%B5%84%E6%96%99"><span class="toc-text">官方资料</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      <p>之前的两篇文章（Token 到文本生成、Transformer 一次生成流程）讲的是模型怎么生成下一个 token。这篇讲另一个决定性的东西：模型每次请求能&quot;看见&quot;什么，以及这一切怎么算钱。</p>
+<p>之前的两篇文章（Token 到文本生成、Transformer 一次生成流程）讲的是模型怎么生成下一个 token。这篇讲另一个决定性的东西：模型每次请求能&quot;看见&quot;什么，以及这一切怎么算钱。</p>
 <h2 id="上下文-每轮都全量重发的对话历史"><a href="#上下文-每轮都全量重发的对话历史" class="headerlink" title="上下文 &#x3D; 每轮都全量重发的对话历史"></a>上下文 &#x3D; 每轮都全量重发的对话历史</h2><p>模型没有记忆。你在聊天框里打第三句话时，API 实际收到的是完整历史：</p>
 <pre><code class="hljs text">[system 系统提示] [用户第1句] [助手回复] [用户第2句] [助手回复] [用户第3句]  ← 本次全部发送</code></pre>
 
@@ -154,44 +162,40 @@
 </ul>
 <p>理解了&quot;每轮全量重发&quot;和&quot;输入输出差价&quot;，你看到的一切 Agent 上下文技巧——压缩、缓存、子代理——都只是这两条事实的推论。</p>
 
-    
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
       
         <a href="/lab/">查看实验 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/LLM/">#LLM</a>
-      
-        <a href="/tags/%E4%B8%8A%E4%B8%8B%E6%96%87/">#上下文</a>
-      
-        <a href="/tags/%E6%88%90%E6%9C%AC/">#成本</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/LLM/">#LLM</a>
+
+          <a href="/tags/%E4%B8%8A%E4%B8%8B%E6%96%87/">#上下文</a>
+
+          <a href="/tags/%E6%88%90%E6%9C%AC/">#成本</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/2026/11/19/2026-MCP%E5%85%A5%E9%97%A8-%E5%8D%8F%E8%AE%AE%E4%B8%8E%E7%AC%AC%E4%B8%80%E4%B8%AAMCP%E5%B7%A5%E5%85%B7/" class="prev">
-            ← MCP 入门：协议拆解与开发第一个 MCP 工具
+            <small>← 上一篇</small>MCP 入门：协议拆解与开发第一个 MCP 工具
           </a>
         
         
           <a href="/2026/11/19/2026-%E7%BB%99Agent%E8%AE%BE%E5%AE%9A%E7%9B%AE%E6%A0%87-%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%BE%AA%E7%8E%AF/" class="next">
-            给 Agent 设定目标：验收标准与自动循环 →
+            <small>下一篇 →</small>给 Agent 设定目标：验收标准与自动循环
           </a>
         
       </nav>

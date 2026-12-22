@@ -14,35 +14,35 @@
   <link rel="canonical" href="https://dochaoing.github.io/2026/08/14/2026-%E5%BC%80%E6%BA%90%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%80%89%E6%8B%A9%E6%8C%87%E5%8D%97/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=5">
-  <link rel="stylesheet" href="/css/night.css?v=1">
-  <script defer src="/js/lab.js?v=4"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=6">
+  <link rel="stylesheet" href="/css/night.css?v=2">
+  <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
   <header class="mast">
   <div class="wrap">
-    <a class="brand" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
+    <a class="brand" aria-label="Chao Lab 首页" href="/"><img width="44" height="36" src="/mark.svg?v=2" alt=""><span>Chao Lab</span></a>
     <nav aria-label="主导航">
-      <a href="/" >首页</a>
+      <a class="home-link" href="/" >首页</a>
       
         
-        <a href="/agent/" >Agent</a>
+        <a href="/agent/">Agent</a>
       
         
-        <a href="/systems/" >Systems</a>
+        <a href="/systems/">Systems</a>
       
         
-        <a href="/retrieval/" >Retrieval</a>
+        <a href="/retrieval/">Retrieval</a>
       
         
-        <a href="/inference/" >Inference</a>
+        <a href="/inference/">Inference</a>
       
         
-        <a href="/lab/" >Lab</a>
+        <a href="/lab/">Lab</a>
       
         
-        <a href="/about.html" >关于</a>
+        <a href="/about.html">关于</a>
       
     </nav>
     <div class="actions">
@@ -55,33 +55,41 @@
   
   <main class="site-main">
     <div class="container">
-      
-<article class="post hover-lift">
-  <header class="post-header">
+      <article class="post">
+  <header class="post-header" id="post-top">
+
+      <nav class="post-tracks" aria-label="所属专题">
+
+          <a href="/inference/">大模型推理 ↗</a>
+
+      </nav>
+
     <h1 class="post-title">
-      
-        <a href="/2026/08/14/2026-%E5%BC%80%E6%BA%90%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%80%89%E6%8B%A9%E6%8C%87%E5%8D%97/">开源大模型怎么选：参数、量化、上下文和硬件指南</a>
-      
+
+        <span class="title-part">开源大模型怎么选：</span><span class="title-part">参数、量化、上下文和硬件指南</span>
+
     </h1>
     <div class="post-meta">
       <time datetime="2026-08-14T01:00:00.000Z">
-        2026-08-14
+        2026.08.14
       </time>
-      
-        <span class="separator">•</span>
-        
-          <a href="/categories/AI-%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/">AI 学习路线</a>
-        
-      
-      
-        · <a href="/inference/">大模型推理 ↗</a>
-      
+
+        <a href="/categories/AI-%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/">AI 学习路线</a>
+
     </div>
   </header>
-  
+
+    <details class="outline">
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E5%86%99%E4%BB%BB%E5%8A%A1%EF%BC%8C%E4%B8%8D%E8%A6%81%E5%85%88%E7%9C%8B%E6%8E%92%E8%A1%8C%E6%A6%9C"><span class="toc-text">先写任务，不要先看排行榜</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E8%A7%84%E6%A8%A1%E5%91%8A%E8%AF%89%E4%BD%A0%E4%BB%80%E4%B9%88"><span class="toc-text">参数规模告诉你什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%87%8F%E5%8C%96%E4%B8%8D%E6%98%AF%E5%85%8D%E8%B4%B9%E7%9A%84%E5%8E%8B%E7%BC%A9"><span class="toc-text">量化不是免费的压缩</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8A%E4%B8%8B%E6%96%87%E9%95%BF%E5%BA%A6%E8%A6%81%E7%9C%8B%E6%9C%89%E6%95%88%E6%80%A7%E5%92%8C%E6%88%90%E6%9C%AC"><span class="toc-text">上下文长度要看有效性和成本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E8%AE%B8%E5%8F%AF%E5%BF%85%E9%A1%BB%E6%A3%80%E6%9F%A5"><span class="toc-text">模型许可必须检查</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BB%BA%E7%AB%8B%E8%87%AA%E5%B7%B1%E7%9A%84%E6%9C%80%E5%B0%8F%E8%AF%84%E6%B5%8B%E9%9B%86"><span class="toc-text">建立自己的最小评测集</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E5%AE%9E%E7%94%A8%E5%86%B3%E7%AD%96%E9%A1%BA%E5%BA%8F"><span class="toc-text">一个实用决策顺序</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%98%E6%96%B9%E8%B5%84%E6%96%99"><span class="toc-text">官方资料</span></a></li></ol>
+        <a class="to-top" href="#post-top">返回顶部 ↑</a>
+      </nav>
+    </details>
+
   <div class="post-content">
-    
-      <p>“哪个模型最好”通常不是一个完整问题。模型是否适合，取决于任务、语言、延迟、硬件、许可和你愿意承担的评测成本。</p>
+<p>“哪个模型最好”通常不是一个完整问题。模型是否适合，取决于任务、语言、延迟、硬件、许可和你愿意承担的评测成本。</p>
 <h2 id="先写任务，不要先看排行榜"><a href="#先写任务，不要先看排行榜" class="headerlink" title="先写任务，不要先看排行榜"></a>先写任务，不要先看排行榜</h2><p>先明确输入与输出：</p>
 <ul>
 <li>中文知识问答还是代码补全？</li>
@@ -134,44 +142,40 @@
 <li><a target="_blank" rel="noopener" href="https://huggingface.co/docs/transformers/main/perf_infer_gpu_one">Hugging Face：GPU inference</a></li>
 </ul>
 
-    
   </div>
-  
-  
-    
+
+  <div class="post-end">
+
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
       
         <a href="/lab/">查看实验 →</a>
       
     </div>
-  
-  
-  <footer class="post-footer">
-    <div class="post-tags">
-      
-        <a href="/tags/%E6%8E%A8%E7%90%86%E9%83%A8%E7%BD%B2/">#推理部署</a>
-      
-        <a href="/tags/%E9%87%8F%E5%8C%96/">#量化</a>
-      
-        <a href="/tags/%E5%BC%80%E6%BA%90%E6%A8%A1%E5%9E%8B/">#开源模型</a>
-      
-    </div>
-  </footer>
-  
+
+      <footer class="post-tags">
+
+          <a href="/tags/%E6%8E%A8%E7%90%86%E9%83%A8%E7%BD%B2/">#推理部署</a>
+
+          <a href="/tags/%E9%87%8F%E5%8C%96/">#量化</a>
+
+          <a href="/tags/%E5%BC%80%E6%BA%90%E6%A8%A1%E5%9E%8B/">#开源模型</a>
+
+      </footer>
+
+  </div>
 </article>
 
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+
+      <nav class="post-nav" aria-label="相邻文章">
         
           <a href="/2026/08/15/2026-Ollama-Python%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA/" class="prev">
-            ← Ollama + Python 实战：让本地模型稳定返回结构化 JSON
+            <small>← 上一篇</small>Ollama + Python 实战：让本地模型稳定返回结构化 JSON
           </a>
         
         
           <a href="/2026/08/13/2026-Transformer%E5%85%A5%E9%97%A8-%E4%B8%80%E6%AC%A1%E7%94%9F%E6%88%90%E6%B5%81%E7%A8%8B/" class="next">
-            Transformer 入门：一次文本生成经历了什么 →
+            <small>下一篇 →</small>Transformer 入门：一次文本生成经历了什么
           </a>
         
       </nav>
