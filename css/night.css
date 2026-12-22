@@ -7,17 +7,18 @@ body {
 .mast .wrap { min-height:72px }
 .brand { gap:8px; color:white }
 .brand img { width:39px; height:auto }
-.brand span { font:700 22px/1 Space,sans-serif; white-space:nowrap; text-transform:uppercase; transform:skew(-10deg); letter-spacing:-1px }
-.mast nav { font-size:15px; gap:clamp(18px,2.4vw,38px); color:#d8d8ea }
+.brand span { font:900 19px/1 var(--grid); white-space:nowrap; text-transform:uppercase; transform:skew(-11deg); letter-spacing:-.035em }
+.mast nav { font-size:13px; letter-spacing:.055em; gap:clamp(17px,2.1vw,34px); color:#deddef }
+.mast nav a:first-child,.mast nav a:last-child { font-size:18px; letter-spacing:.08em; line-height:1.25 }
 .mast nav a { position:relative; transition:color .16s }
 .mast nav a[aria-current]::after {
-  content:""; position:absolute; bottom:-23px; height:3px; left:-4px; right:-4px;
+  content:""; position:absolute; bottom:-23px; height:3px; left:1px; right:1px;
   background:var(--accent); box-shadow:0 0 15px #11eeffb0; transform:skewX(-30deg);
 }
 .actions { color:var(--ink) }
 .subscribe,.browse { position:relative; isolation:isolate; background:var(--pink); clip-path:var(--corner); border:0; border-radius:0 }
 .subscribe::before,.browse::before { content:""; position:absolute; inset:1px; z-index:-1; clip-path:var(--corner); background:#100b20 }
-.subscribe { padding:5px 17px; color:#ff76ab }
+.subscribe { padding:6px 16px; color:#ff76ab; font:700 18px/1.35 var(--title); letter-spacing:.08em }
 .subscribe svg { color:inherit }
 .subscribe:hover { background:var(--accent) }
 
@@ -69,7 +70,7 @@ body {
 .cut { position:absolute; left:0; bottom:0; height:5px; width:100%; background:linear-gradient(107deg,var(--pink) 0 8%,transparent 8% 8.5%,var(--pink) 8.5% 9%,transparent 9% 9.4%,var(--pink) 9.4% 9.9%,transparent 9.9% 76%,var(--accent) 76% 76.65%,transparent 76.65% 77%,var(--accent) 77% 77.65%,transparent 77.65% 78%,var(--accent) 78% 98%,var(--pink) 98%) }
 .poster .wrap { display:flex; align-items:center; height:100% }
 .intro { width:min(44%,536px); padding-bottom:5px }
-.kicker { color:var(--accent); font:600 13px/1.5 var(--mono); letter-spacing:2.3px; display:flex; gap:14px; align-items:center }
+.kicker { color:var(--accent); font:750 13px/1.5 var(--grid); letter-spacing:.18em; display:flex; gap:14px; align-items:center }
 .kicker i,.section-title h2::before,.bench-head h2::before {
   content:""; flex:none; width:26px; height:14px; transform:skewX(-25deg); margin-left:3px;
   background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 10px);
@@ -80,9 +81,9 @@ body {
   content:""; position:absolute; inset:0;
   background:url("../lab-assets/wordmark.svg") center/contain no-repeat; opacity:0;
 }
-.home .intro p { color:#e1dfef; font-size:clamp(16px,1.29vw,19px); line-height:1.86; letter-spacing:.02em; text-shadow:0 2px 8px #09071b }
+.home .intro p { color:#f1edff; font:620 clamp(21px,1.66vw,25px)/1.55 var(--title); letter-spacing:.048em; text-shadow:0 2px 8px #09071b }
 .intro .links { margin-top:30px; gap:17px }
-.links .primary,.browse { clip-path:var(--corner); justify-content:center; min-height:46px; min-width:143px; font-size:15px; font-weight:650; letter-spacing:.04em; transition:background-color .15s, color .15s }
+.links .primary,.browse { clip-path:var(--corner); justify-content:center; min-height:48px; min-width:148px; font:700 20px/1.45 var(--title); letter-spacing:.08em; transition:background-color .15s, color .15s }
 .primary svg { width:15px; height:15px }
 .intro .primary:hover { background:#ff62ab; color:#161024; text-shadow:none }
 .intro .browse { background:#9892bb; gap:16px }
@@ -91,23 +92,46 @@ body {
 .intro .links a:focus-visible,.subscribe:focus-visible { background:white; color:#150d2c }
 .browse:focus-visible::before,.subscribe:focus-visible::before { background:white }
 
+/* The same 8° angle runs through Han display type and Latin headlines. */
+.container :is(h1,h2,h3),.copy h3,.track-head h1,.entry strong,.route-item strong,.invite strong,
+.section-title h2,.bench-head h2,.home .intro p,.result-text strong {
+  font-family:var(--title);
+  letter-spacing:.035em;
+}
+.container h1,.copy h3,.track-head h1 {
+  font-weight:780; text-shadow:-1.3px 1.3px #16eafb70,1.5px -1px #ff167a80;
+}
+.post-content>h2,.page-body>h2,.section-title h2,.bench-head h2 {
+  text-shadow:1.5px 1.5px #ff158948;
+}
+.copy .links,.post-end .links,.invite a { font:650 18px/1.6 var(--title); letter-spacing:.055em }
+.console-bar small,.progress,.step,.entry time,.result-text { font-variant-numeric:tabular-nums }
+.code-bar { font:650 12px/1.6 var(--grid); letter-spacing:.1em }
+.replay-header { font:700 19px/1.5 var(--title); letter-spacing:.045em }
+.replay-header small { letter-spacing:0 }
+.goal button { font:650 17px/1.4 var(--title); letter-spacing:.04em }
+.memory strong { font:800 25px/1.2 var(--grid) }
+.post-content,.page-body { letter-spacing:.012em }
+pre,code,.console,.bench { letter-spacing:normal }
+
 /* The lab uses pink for actions, cyan for readings. */
 .poster+.wrap { padding-top:32px }
 .section-title h2,.bench-head h2,.container .bench-head h2:not(.post-title) {
-  display:flex; align-items:center; gap:14px; color:#fff; letter-spacing:.025em; font-size:25px; font-weight:750;
+  display:flex; align-items:center; gap:13px; color:#fff; letter-spacing:.06em; font-size:31px; font-weight:750;
 }
 .section-title h2::before,.bench-head h2::before { color:var(--pink); width:17px; height:23px; transform:skewX(-19deg); background-size:11px 100% }
 .bench-head { gap:14px; min-height:65px }
-.bench-head .bench-label,.section-title small { color:#aba4c9; font:12px var(--mono); letter-spacing:.09em }
-.switches { margin-left:clamp(15px,3.3vw,50px); gap:clamp(16px,2.35vw,36px); font-size:16px }
+.bench-head .bench-label,.section-title small { color:#a29fc7; font:650 11px var(--grid); letter-spacing:.13em }
+.switches { margin-left:clamp(15px,3.3vw,50px); gap:clamp(16px,2.35vw,36px); font-size:14px }
 .switches button { display:flex; align-items:center; gap:8px; height:65px; color:#b2afcb }
 .switches svg { width:19px; height:19px }
 .switches button[aria-pressed=true]::after { box-shadow:0 -2px 13px #07f6ff90 }
 .progress { color:#bcb5d7; font-size:13px }
 .case { padding-top:34px; gap:5%; grid-template-columns:1fr 1.12fr }
-.case .eyebrow,.copy .eyebrow { color:#ff80b8; font-size:13px; letter-spacing:.07em }
+.case .eyebrow,.copy .eyebrow { color:#ff80b8; font:650 13px/1.5 var(--grid); letter-spacing:.09em }
+.case .eyebrow span { font:650 16px/1.45 var(--title); letter-spacing:.075em }
 .copy .eyebrow b { color:#a797bd }
-.copy h3 { font-weight:700; line-height:1.4; margin:12px 0 16px }
+.copy h3 { line-height:1.27; margin:12px 0 16px }
 .console,.replay {
   position:relative; background:linear-gradient(120deg,#18132f,#100e23 82%);
   box-shadow:0 12px 44px #05030e50;
@@ -147,6 +171,7 @@ body {
 }
 .track-head p { color:#dcd6ed; text-wrap:pretty }
 .track-head h1 span { color:var(--pink) }
+.track-head .eyebrow { font:660 14px/1.5 var(--grid); letter-spacing:.08em }
 .post-header,.page-title,.archive-title,.category-header { position:relative; padding-top:24px }
 .post-header::before,.page-title::before,.archive-title::before,.category-header::before {
   content:""; height:5px; width:65px; position:absolute; left:1px; top:0; transform:skewX(-30deg);
@@ -188,40 +213,41 @@ body {
 }
 @media (max-width:1100px) {
   .wrap { width:90% }
-  .mast nav { font-size:14px; gap:18px }
-  .switches { font-size:15px; gap:19px; margin-left:18px }
+  .mast nav { font-size:12px; gap:18px }
+  .switches { font-size:13px; gap:19px; margin-left:18px }
   .switches button { gap:6px }
   .switches svg { width:16px }
   .bench-label { display:none }
   .intro { width:46% }
-  .home .intro p { font-size:15px }
+  .home .intro p { font-size:20px }
   .portrait { left:46% }
   .track-head { padding-right:47% }
 }
 @media (max-width:960px) {
   .wrap { width:92% }
   .mast .wrap { gap:8px }
-  .mast nav { font-size:14px; gap:14px }
-  .brand span { font-size:19px }
+  .mast nav { font-size:11px; gap:13px; letter-spacing:.02em }
+  .mast nav a:first-child,.mast nav a:last-child { font-size:16px }
+  .brand span { font-size:16px }
   .brand img { width:34px }
   .poster { --height:clamp(352px,44vw,425px) }
   .kicker { font-size:11px; letter-spacing:1.5px }
   .intro h1 { margin:16px 0 15px -3px }
-  .home .intro p { font-size:14px; letter-spacing:0 }
-  .links .primary,.browse { min-width:122px; font-size:14px; min-height:41px }
+  .home .intro p { font-size:18px; letter-spacing:.02em }
+  .links .primary,.browse { min-width:126px; font-size:18px; min-height:42px }
   .intro .links { margin-top:22px }
   .portrait { left:43%; height:106%; top:-2% }
   .track-head::after { width:50%; background-size:cover; background-position:30% 45% }
-  .section-title h2,.bench-head h2,.container .bench-head h2:not(.post-title) { font-size:21px; gap:11px }
+  .section-title h2,.bench-head h2,.container .bench-head h2:not(.post-title) { font-size:27px; gap:11px }
   .switches { gap:15px; margin-left:12px }
 }
 @media (max-width:800px) {
   .mast .wrap { padding:12px 0 6px; gap:8px }
-  .mast nav { gap:8px; font-size:15px }
-  .mast nav a { padding:7px 0; white-space:nowrap }
+  .mast nav { gap:8px; font-size:13px }
+  .mast nav a { padding:7px 0; white-space:nowrap; line-height:22px }
   .mast nav a[aria-current]::after { bottom:-6px; height:2px; left:0; right:0 }
   .intro { width:48% }
-  .home .intro p { font-size:clamp(12.5px,1.8vw,14px) }
+  .home .intro p { font-size:clamp(15px,2.25vw,18px) }
   .portrait { left:42%; height:102% }
   .case { grid-template-columns:minmax(0,1fr); gap:24px }
   .poster+.wrap { padding-top:22px }
@@ -233,10 +259,10 @@ body {
 }
 @media (max-width:650px) {
   .wrap { width:89% }
-  .mast nav { font-size:clamp(13px,3.55vw,15px) }
+  .mast nav { font:700 clamp(12px,3.65vw,16px)/1.5 var(--text); text-transform:none }
   .mast nav .home-link { display:none }
   .brand img { width:32px }
-  .subscribe { padding:5px 14px; font-size:13px }
+  .subscribe { padding:5px 14px; font-size:17px }
   .poster { --height:clamp(460px,118vw,580px) }
   .sky img { object-position:70% center }
   .sky::after { background:linear-gradient(90deg,#110b2d55,transparent 75%) }
@@ -248,28 +274,32 @@ body {
   .kicker { font-size:10px; letter-spacing:1.8px; gap:10px; text-shadow:0 1px 6px #090714 }
   .kicker i { width:19px; height:11px; background-size:8px 100% }
   .intro h1 { width:min(91%,385px); margin:9px 0 8px -3px }
-  .home .intro p { font-size:clamp(13px,3.63vw,16px); line-height:1.75 }
+  .home .intro p { font-size:clamp(15.5px,4.52vw,21px); line-height:1.55 }
   .intro .links { margin-top:17px; gap:13px }
-  .intro .links a { min-height:42px; font-size:14px; min-width:120px }
+  .intro .links a { min-height:42px; font-size:17px; min-width:120px }
   .intro .primary svg { width:12px }
   .bench-head { min-height:42px; gap:6px }
-  .bench-head .bench-label { display:block; font-size:10px; margin-left:4px; letter-spacing:.05em }
-  .switches { width:100%; margin:0; gap:4px; font-size:clamp(12px,3.6vw,15px) }
+  .bench-head .bench-label { display:block; font-size:9px; margin-left:4px; letter-spacing:.08em }
+  .switches { width:100%; margin:0; gap:4px; font-size:clamp(10px,3.05vw,14px) }
   .switches button { height:43px }
   .switches .solved::before { top:7px; right:-4px }
   .section-title h2::before,.bench-head h2::before { height:18px; width:14px; background-size:9px 100% }
   .case { padding-top:24px; gap:20px }
   .invite { padding:22px }
   .track-head { margin:18px 0 25px; padding:30px 18px 20px }
-  .track-head h1 { font-size:clamp(26px,6.9vw,40px); margin:20px 0 24px }
+  .track-head h1 { font-size:clamp(32px,8.35vw,44px); margin:20px 0 24px }
   .track-head::after { width:59%; background-position:23% 35%; mask-image:linear-gradient(118deg,transparent 23%,#000a 80%); opacity:.77 }
   .track-head::before { content:""; position:absolute; inset:0; z-index:0; background:linear-gradient(0deg,#130e2b 2%,#130e2bcc 41%,transparent 67%) }
   .track-head>* { position:relative }
   .track-head p { text-shadow:1px 1px 4px var(--bg); color:#eceafa; font-size:14px }
   .track-head .eyebrow { max-width:65%; line-height:1.6 }
+  .section-title a,.copy .links,.case .copy .links,.post-end .links { font-size:16px }
+  .section-title small { font-size:9px }
+  .case .eyebrow,.copy .eyebrow { font-size:12px }
 }
 @media (max-width:370px) {
-  .mast nav { gap:5px; font-size:12px }
+  .mast nav { gap:5px }
+  .section-title small { display:none }
   .portrait { width:121%; right:-12% }
   .bench-head .bench-label { display:none }
   .intro .links a { min-width:110px }

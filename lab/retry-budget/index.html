@@ -14,8 +14,17 @@
   <link rel="canonical" href="https://dochaoing.github.io/lab/retry-budget/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg?v=2">
-  <link rel="stylesheet" href="/css/lab.css?v=6">
-  <link rel="stylesheet" href="/css/night.css?v=2">
+
+  <link rel="preload" href="/fonts/grid.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="preload" href="/fonts/slant.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="preload" href="/fonts/type.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="preload" href="/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/css/lab.css?v=7">
+  <link rel="stylesheet" href="/css/night.css?v=3">
   <script defer src="/js/lab.js?v=5"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
@@ -103,7 +112,7 @@
   
   <div id="case-systems" class="case" data-case="systems">
     <div class="copy">
-      <div class="eyebrow">LAB 005 <b>/</b> AI 系统架构</div>
+      <div class="eyebrow">LAB 005 <b>/</b> <span>AI 系统架构</span></div>
       
       <p>每次业务调用都有自己的 SDK 重试。让服务在第 5 次恢复，再看一次成功背后发了多少请求。</p>
       <div class="goal" hidden>
