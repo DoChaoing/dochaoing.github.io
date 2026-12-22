@@ -67,7 +67,7 @@
 expected = [<span class="hljs-string">f&quot;<span class="hljs-subst">&#123;s&#125;</span>-<span class="hljs-subst">&#123;i&#125;</span>&quot;</span> <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, rounds + <span class="hljs-number">1</span>) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(width)]
 <span class="hljs-keyword">assert</span> keys == expected</code></pre>
 
-<p>这里在 <code>run()</code> 返回、工作线程结束后才读取队列。第二个计数器放在模拟模型的 <code>generate()</code> 入口。它记录的是框架调用模型适配器的次数；接入带重试的 HTTP 客户端后，还需要<a href="https://dochaoing.github.iolab/retry-budget/">第三个计数器</a>。</p>
+<p>这里在 <code>run()</code> 返回、工作线程结束后才读取队列。第二个计数器放在模拟模型的 <code>generate()</code> 入口。它记录的是框架调用模型适配器的次数；接入带重试的 HTTP 客户端后，还需要<a href="https://dochaoing.github.io/lab/retry-budget/">第三个计数器</a>。</p>
 <h2 id="如果业务只允许四次查询"><a href="https://dochaoing.github.io/lab/agent-steps/#如果业务只允许四次查询" class="headerlink" title="如果业务只允许四次查询"></a>如果业务只允许四次查询</h2><p>下一轮可能一次提出三项查询。此时已用三次，只剩一次。执行第一项再拒绝其余两项，会得到一个缺行的数据集。我会先确定业务能否接受部分结果。对需要整批比对的任务，在<strong>提交线程池之前</strong>检查整批并预留额度；拒绝就把缺口返回给规划器。</p>
 <pre><code class="hljs python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">reserve_batch</span>(<span class="hljs-params">calls, budget, lock</span>):
     <span class="hljs-comment"># 假设工具名、参数、权限已通过检查；budget 属于同一次任务。</span>
@@ -78,12 +78,12 @@ expected = [<span class="hljs-string">f&quot;<span class="hljs-subst">&#123;s&#1
         budget[<span class="hljs-string">&quot;remaining&quot;</span>] -= cost
         <span class="hljs-keyword">return</span> <span class="hljs-literal">True</span></code></pre>
 
-<p>这是单进程的预算设计草图。跨进程要让所有执行器争用同一份原子额度；恢复时还要知道某一批是否已扣过。即便只执行了一次写工具，响应丢失后也有另一层问题：参考<a href="https://dochaoing.github.iolab/agent-recovery/">工具已提交，Agent 却没记住结果</a>。</p>
-<h2 id="复现与反驳"><a href="https://dochaoing.github.io/lab/agent-steps/#复现与反驳" class="headerlink" title="复现与反驳"></a>复现与反驳</h2><p>下载 <a href="https://dochaoing.github.iolab/files/steps.py">steps.py</a>，安装 <a href="https://docs.astral.sh/uv/">uv</a> 后执行。脚本声明了依赖，首次运行需要下载包，无需 API 密钥。</p>
+<p>这是单进程的预算设计草图。跨进程要让所有执行器争用同一份原子额度；恢复时还要知道某一批是否已扣过。即便只执行了一次写工具，响应丢失后也有另一层问题：参考<a href="https://dochaoing.github.io/lab/agent-recovery/">工具已提交，Agent 却没记住结果</a>。</p>
+<h2 id="复现与反驳"><a href="https://dochaoing.github.io/lab/agent-steps/#复现与反驳" class="headerlink" title="复现与反驳"></a>复现与反驳</h2><p>下载 <a href="https://dochaoing.github.io/lab/files/steps.py">steps.py</a>，安装 <a href="https://docs.astral.sh/uv/">uv</a> 后执行。脚本声明了依赖，首次运行需要下载包，无需 API 密钥。</p>
 <pre><code class="hljs sh">uv run --python 3.12 steps.py &gt; observed.json
 python3 -c <span class="hljs-string">&#x27;import json; print([r for r in json.load(open(&quot;observed.json&quot;)) if r[&quot;width&quot;] == 3 and r[&quot;finish&quot;]])&#x27;</span></code></pre>
 
-<p><a href="https://dochaoing.github.iolab/files/steps.json">32 组原始记录</a>覆盖 4 种步数、4 种查询宽度和两种结束脚本。网页按同一规则计算，测试逐项核对记录。我又把 <code>max_tool_threads=1</code> 传给构造器重新运行，32 组的查询键集合、生成事件和结束状态均与默认配置相同。这项对照没有测耗时。</p>
+<p><a href="https://dochaoing.github.io/lab/files/steps.json">32 组原始记录</a>覆盖 4 种步数、4 种查询宽度和两种结束脚本。网页按同一规则计算，测试逐项核对记录。我又把 <code>max_tool_threads=1</code> 传给构造器重新运行，32 组的查询键集合、生成事件和结束状态均与默认配置相同。这项对照没有测耗时。</p>
 <p>本次关闭规划、流式输出和外部重试。若开启 <code>planning_interval</code>，<a href="https://github.com/huggingface/smolagents/blob/8c31c0f02d0872039df52edfb39f54badbc5a2d7/src/smolagents/agents.py#L549-L567">规划分支</a>还会单独生成计划。因此「步数加一」只能解释这组耗尽步数的轨迹，不能拿来给任意 Agent 估算账单。</p>
 ]]></content>
     <id>https://dochaoing.github.io/lab/agent-steps/</id>
@@ -102,7 +102,7 @@ python3 -c <span class="hljs-string">&#x27;import json; print([r for r in json.l
     <category term="Python" scheme="https://dochaoing.github.io/tags/Python/"/>
     <category term="重试" scheme="https://dochaoing.github.io/tags/%E9%87%8D%E8%AF%95/"/>
     <category term="可观测性" scheme="https://dochaoing.github.io/tags/%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7/"/>
-    <content type="html"><![CDATA[<p>我在本站的 <a href="https://dochaoing.github.io2026/11/19/2026-LLMAPI%E5%85%A5%E9%97%A8-Messages%E4%B8%8E%E6%B5%81%E5%BC%8F%E5%93%8D%E5%BA%94/">LLM API 入门文章</a>里写过一个 <code>range(4)</code> 循环。遇到 429 就等待，再调一次 <code>messages.create()</code>。把计数器放在这个函数前面，日志里是 4 次。把它挪到 SDK 交给 HTTP 传输层的位置，计数变成了 <strong>12 次</strong>。</p>
+    <content type="html"><![CDATA[<p>我在本站的 <a href="https://dochaoing.github.io/2026/11/19/2026-LLMAPI%E5%85%A5%E9%97%A8-Messages%E4%B8%8E%E6%B5%81%E5%BC%8F%E5%93%8D%E5%BA%94/">LLM API 入门文章</a>里写过一个 <code>range(4)</code> 循环。遇到 429 就等待，再调一次 <code>messages.create()</code>。把计数器放在这个函数前面，日志里是 4 次。把它挪到 SDK 交给 HTTP 传输层的位置，计数变成了 <strong>12 次</strong>。</p>
 <p>两处日志都对。下面每一列是一次应用层调用，格子里是模拟服务返回的状态码。先切到「第 5 次恢复」，再把 SDK 重试调到 0。</p>
 <p><a href="https://dochaoing.github.io/lab/retry-budget/#play">打开交互实验，调整参数 →</a></p>
 
@@ -148,7 +148,7 @@ python3 -c <span class="hljs-string">&#x27;import json; print([r for r in json.l
 </tr>
 </tbody></table>
 <p>第二行能解释一个常见误判：关掉内层重试以后，故障注入测试反而失败。原来的测试实际上允许了更多次发送。比较重试策略时，先让双方得到相同的<strong>总发送预算</strong>。</p>
-<p>再做一个对照：试试 <a href="https://dochaoing.github.iolab/retry-budget/?lab=systems&v=2.2.1#play">2 × 3</a> 和 <a href="https://dochaoing.github.iolab/retry-budget/?lab=systems&v=3.1.1#play">3 × 2</a>。两者上限都是 6，第 5 次都成功。前者应用只经历一次 <code>RateLimitError</code>，后者经历两次。若熔断器只围在 <code>messages.create()</code> 外面，它看到的故障样本也不同。</p>
+<p>再做一个对照：试试 <a href="https://dochaoing.github.io/lab/retry-budget/?lab=systems&v=2.2.1#play">2 × 3</a> 和 <a href="https://dochaoing.github.io/lab/retry-budget/?lab=systems&v=3.1.1#play">3 × 2</a>。两者上限都是 6，第 5 次都成功。前者应用只经历一次 <code>RateLimitError</code>，后者经历两次。若熔断器只围在 <code>messages.create()</code> 外面，它看到的故障样本也不同。</p>
 <h2 id="给原来的例子做一次最小修正"><a href="https://dochaoing.github.io/lab/retry-budget/#给原来的例子做一次最小修正" class="headerlink" title="给原来的例子做一次最小修正"></a>给原来的例子做一次最小修正</h2><p>若需求是「一轮推理最多交给传输层四次」，最简单的实现是让 SDK 单独管理这四次机会：</p>
 <pre><code class="hljs python"><span class="hljs-keyword">import</span> anthropic
 
@@ -164,15 +164,15 @@ client = anthropic.Anthropic(max_retries=<span class="hljs-number">3</span>, tim
 <li><strong>调用方</strong>：任务号、业务尝试序号、剩余期限、最终异常。用于解释用户等了多久。</li>
 <li><strong>传输层</strong>：同一任务号、发送序号、状态码、服务端请求 ID（如果有）。用于区分 SDK 内部消化的限流和应用看见的失败。请求正文和密钥不进入这份日志。</li>
 </ul>
-<h2 id="下载原始轨迹"><a href="https://dochaoing.github.io/lab/retry-budget/#下载原始轨迹" class="headerlink" title="下载原始轨迹"></a>下载原始轨迹</h2><p>下载 <a href="https://dochaoing.github.iolab/files/retries.py">retries.py</a>，用 <a href="https://docs.astral.sh/uv/">uv</a> 运行。脚本把每次 <code>messages.create()</code> 对应的传输记录放进一个子数组。默认两次重试那一组有意省略了参数，以便检测 SDK 默认值。</p>
+<h2 id="下载原始轨迹"><a href="https://dochaoing.github.io/lab/retry-budget/#下载原始轨迹" class="headerlink" title="下载原始轨迹"></a>下载原始轨迹</h2><p>下载 <a href="https://dochaoing.github.io/lab/files/retries.py">retries.py</a>，用 <a href="https://docs.astral.sh/uv/">uv</a> 运行。脚本把每次 <code>messages.create()</code> 对应的传输记录放进一个子数组。默认两次重试那一组有意省略了参数，以便检测 SDK 默认值。</p>
 <pre><code class="hljs sh">uv run --python 3.12 retries.py &gt; observed.json
 python3 -c <span class="hljs-string">&#x27;import json; print([r[&quot;groups&quot;] for r in json.load(open(&quot;observed.json&quot;)) if r[&quot;attempts&quot;] == 4 and r[&quot;retries&quot;] == 2])&#x27;</span></code></pre>
 
 <pre><code class="hljs text">持续限流  [[429,429,429], [429,429,429], [429,429,429], [429,429,429]]
 中途恢复  [[429,429,429], [429,200]]</code></pre>
 
-<p><a href="https://dochaoing.github.iolab/files/retries.json">40 组记录</a>覆盖 1–5 次应用尝试、0–3 次 SDK 重试和两种服务行为。实验跳过实际等待，把恢复条件固定在<strong>第几次发送</strong>。真实服务通常按时间窗口恢复，因此这里不能比较退避策略的延迟或真实成功率。传输层的尝试次数也无法直接换算成计费次数。</p>
-<p>最后一个边界：如果失败发生在工具已经写入、客户端尚未拿到结果的时刻，控制次数无法决定能否重放。那需要单独回答<a href="https://dochaoing.github.iolab/agent-recovery/">这次写入到底提交了吗</a>。</p>
+<p><a href="https://dochaoing.github.io/lab/files/retries.json">40 组记录</a>覆盖 1–5 次应用尝试、0–3 次 SDK 重试和两种服务行为。实验跳过实际等待，把恢复条件固定在<strong>第几次发送</strong>。真实服务通常按时间窗口恢复，因此这里不能比较退避策略的延迟或真实成功率。传输层的尝试次数也无法直接换算成计费次数。</p>
+<p>最后一个边界：如果失败发生在工具已经写入、客户端尚未拿到结果的时刻，控制次数无法决定能否重放。那需要单独回答<a href="https://dochaoing.github.io/lab/agent-recovery/">这次写入到底提交了吗</a>。</p>
 ]]></content>
     <id>https://dochaoing.github.io/lab/retry-budget/</id>
     <link href="https://dochaoing.github.io/lab/retry-budget/"/>
@@ -304,7 +304,7 @@ score  = Σ idf(t) × tf(t) × (k1 + 1)
 </tbody></table>
 <p>两种策略的平均 Hit@2 都是 100%，证据齐全的题目也都是 3&#x2F;4。只保存汇总数字，连一次退化都看不出来。</p>
 <p>第二题的两个片段来自同一篇队列说明。一个规定正常顺序，一个解释违反顺序的后果。来源相同，内容互补。再看补位的 B1：它也包含「提交」，但无法解释提前 ACK 的风险。把 K 加到 3 也救不回被来源规则过滤的 C2。</p>
-<h2 id="换掉一个假设，再跑一遍"><a href="https://dochaoing.github.io/lab/retrieval-evidence/#换掉一个假设，再跑一遍" class="headerlink" title="换掉一个假设，再跑一遍"></a>换掉一个假设，再跑一遍</h2><p>下载 <a href="https://dochaoing.github.iolab/files/bench.js">bench.js</a>，其中包含所有片段、查询、标注和评分函数。用 Node.js 在同一目录运行：</p>
+<h2 id="换掉一个假设，再跑一遍"><a href="https://dochaoing.github.io/lab/retrieval-evidence/#换掉一个假设，再跑一遍" class="headerlink" title="换掉一个假设，再跑一遍"></a>换掉一个假设，再跑一遍</h2><p>下载 <a href="https://dochaoing.github.io/lab/files/bench.js">bench.js</a>，其中包含所有片段、查询、标注和评分函数。用 Node.js 在同一目录运行：</p>
 <pre><code class="hljs sh">node &lt;&lt;<span class="hljs-string">&#x27;JS&#x27;</span>
 const b = require(<span class="hljs-string">&#x27;./bench.js&#x27;</span>);
 <span class="hljs-keyword">for</span> (const [i, q] of b.queries.entries()) &#123;
@@ -318,7 +318,7 @@ JS</code></pre>
 <p>再做一次消融：把 A2 的来源从 <code>api</code> 改成 <code>mirror</code>，保持文本不变。原始排序不变，来源去重却会让两份重复内容同时进入前二。第一题会退回 50%，第二题仍是 50%，平均覆盖率降到 **75%**。一个文档镜像就足以改变这条规则的效果。</p>
 <p>如果要在知识库上试这个策略，我会先保存每道题的候选、被过滤的 ID 和缺失事实，按「同文多证据」「跨文多证据」「镜像重复」分别看增减，再比较去重粒度。标注只参与判分，不能把答案里的事实编号偷偷交给排序器。</p>
 <p>这是一组刻意构造的反例，能推翻「按来源去重总会改善覆盖」的猜想。它没有测试中文自动分词、向量检索、重排模型或生成质量。证据齐全也只意味着模型<strong>有机会</strong>答全，引用是否支持结论要另测。</p>
-<p>延伸阅读：<a href="https://doi.org/10.1561/1500000019">BM25 与概率相关性框架</a> · <a href="https://dochaoing.github.io2026/08/17/2026-%E4%B8%8D%E7%94%A8LangChain%E5%AE%9E%E7%8E%B0RAG/">实现一个可评测的最小 RAG</a> · <a href="https://dochaoing.github.iolab/agent-retry/">工单重试的原始场景</a></p>
+<p>延伸阅读：<a href="https://doi.org/10.1561/1500000019">BM25 与概率相关性框架</a> · <a href="https://dochaoing.github.io/2026/08/17/2026-%E4%B8%8D%E7%94%A8LangChain%E5%AE%9E%E7%8E%B0RAG/">实现一个可评测的最小 RAG</a> · <a href="https://dochaoing.github.io/lab/agent-retry/">工单重试的原始场景</a></p>
 ]]></content>
     <id>https://dochaoing.github.io/lab/retrieval-evidence/</id>
     <link href="https://dochaoing.github.io/lab/retrieval-evidence/"/>
@@ -384,7 +384,7 @@ JS</code></pre>
 <pre><code class="hljs js"><span class="hljs-keyword">const</span> b = <span class="hljs-built_in">require</span>(<span class="hljs-string">&#x27;./bench.js&#x27;</span>);
 <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> t <span class="hljs-keyword">of</span> [<span class="hljs-number">8191</span>, <span class="hljs-number">8192</span>, <span class="hljs-number">8193</span>]) <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(t, b.<span class="hljs-title function_">inference</span>(t, <span class="hljs-number">8</span>, <span class="hljs-number">8</span>));</code></pre>
 
-<p>下载 <a href="https://dochaoing.github.iolab/files/bench.js">bench.js</a>，把上面三行放进同目录下的 <code>pages.js</code>，用 <code>node pages.js</code> 运行。<code>allocated</code> 表示每路已分配的 token 槽位，<code>gib</code> 是整个批次需求。</p>
+<p>下载 <a href="https://dochaoing.github.io/lab/files/bench.js">bench.js</a>，把上面三行放进同目录下的 <code>pages.js</code>，用 <code>node pages.js</code> 运行。<code>allocated</code> 表示每路已分配的 token 槽位，<code>gib</code> 是整个批次需求。</p>
 <table>
 <thead>
 <tr>
@@ -425,7 +425,7 @@ JS</code></pre>
 
 <pre><code class="hljs python">allowed = np.arange(<span class="hljs-built_in">len</span>(k))[<span class="hljs-literal">None</span>, :] &lt;= offset + np.arange(<span class="hljs-built_in">len</span>(q))[:, <span class="hljs-literal">None</span>]</code></pre>
 
-<p>下载 <a href="https://dochaoing.github.iolab/files/kv_check.py">kv_check.py</a>，用 <a href="https://docs.astral.sh/uv/">uv</a> 执行：</p>
+<p>下载 <a href="https://dochaoing.github.io/lab/files/kv_check.py">kv_check.py</a>，用 <a href="https://docs.astral.sh/uv/">uv</a> 执行：</p>
 <pre><code class="hljs sh">uv run --python 3.12 kv_check.py</code></pre>
 
 <p>本地运行用 NumPy 2.2.6、随机种子 42、8 个 Query 头、2 个 KV 头和 16 维向量。前缀从 1 到 8，八组正确掩码都通过 <code>atol=1e-12, rtol=0</code> 的断言。故意把偏移清零后，部分结果如下：</p>
@@ -457,7 +457,7 @@ JS</code></pre>
 <p>这里用 float64 隔离数值舍入的影响，单层 K、V 共 <code>2 × 9 × 2 × 16 × 8 = 4608</code> 字节。脚本直接提供投影后的张量，省略了权重、位置编码和实际缓存分配器，计算时临时展开共享头，展开副本不计入持久缓存。</p>
 <h2 id="上线前还差哪些数据"><a href="https://dochaoing.github.io/lab/kv-budget/#上线前还差哪些数据" class="headerlink" title="上线前还差哪些数据"></a>上线前还差哪些数据</h2><p>以上容量模型假设所有层保留完整历史、没有共享前缀、没有张量并行复制和额外元数据。滑动窗口、量化缓存、混合架构都要改公式。8 GiB 也只是专用预算，整卡显存还要扣除权重和运行时开销。</p>
 <p>要把容量上限变成服务并发，下一步应在同一模型和硬件上记录输入、输出长度分布，逐级提高并发，同时观察可用缓存块、抢占次数、首 token 延迟和生成间隔。即使没有耗尽显存，延迟也可能已越过服务目标。本文没有测 GPU 吞吐或延迟。</p>
-<p>延伸阅读：<a href="https://arxiv.org/abs/2305.13245">GQA 论文</a> · <a href="https://arxiv.org/abs/2309.06180">PagedAttention 论文</a> · <a href="https://dochaoing.github.io2026/08/28/2026-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%80%A7%E8%83%BD%E8%B0%83%E4%BC%98/">在 Mac 上建立推理基线</a></p>
+<p>延伸阅读：<a href="https://arxiv.org/abs/2305.13245">GQA 论文</a> · <a href="https://arxiv.org/abs/2309.06180">PagedAttention 论文</a> · <a href="https://dochaoing.github.io/2026/08/28/2026-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%80%A7%E8%83%BD%E8%B0%83%E4%BC%98/">在 Mac 上建立推理基线</a></p>
 ]]></content>
     <id>https://dochaoing.github.io/lab/kv-budget/</id>
     <link href="https://dochaoing.github.io/lab/kv-budget/"/>
@@ -477,8 +477,8 @@ JS</code></pre>
     <category term="故障恢复" scheme="https://dochaoing.github.io/tags/%E6%95%85%E9%9A%9C%E6%81%A2%E5%A4%8D/"/>
     <content type="html"><![CDATA[<p>我把建单工具的调用前后各切断了一次。两次重启，Agent 读到的都是 <code>dispatching</code>，操作 ID 都是 <code>op-1</code>，本地都没有工单号。打开工具的数据库，一边是空的，另一边已经有了工单 1。</p>
 <p>如果你在写自动恢复程序，下一步会做什么？</p>
-<p><a href="https://dochaoing.github.io#agent-recovery">切换退出点</a> · <a href="https://github.com/DoChaoing/agent-recovery">运行项目</a> · <a href="https://github.com/DoChaoing/agent-recovery/blob/main/results.json">核对 12 组原始记录</a></p>
-<h2 id="为什么必须分开两份存储"><a href="https://dochaoing.github.io/lab/agent-recovery/#为什么必须分开两份存储" class="headerlink" title="为什么必须分开两份存储"></a>为什么必须分开两份存储</h2><p><a href="https://dochaoing.github.iolab/agent-retry/">第一期</a>用一个事务解决了工单服务内的重复写入。这次我把执行器的日志放进 <code>agent.sqlite</code>，把工单放进 <code>tool.sqlite</code>。它们各自提交，执行器重启时只读自己的日志。实验程序作为观察者可以额外数工单，用来核查恢复决策。</p>
+<p><a href="https://dochaoing.github.io/#agent-recovery">切换退出点</a> · <a href="https://github.com/DoChaoing/agent-recovery">运行项目</a> · <a href="https://github.com/DoChaoing/agent-recovery/blob/main/results.json">核对 12 组原始记录</a></p>
+<h2 id="为什么必须分开两份存储"><a href="https://dochaoing.github.io/lab/agent-recovery/#为什么必须分开两份存储" class="headerlink" title="为什么必须分开两份存储"></a>为什么必须分开两份存储</h2><p><a href="https://dochaoing.github.io/lab/agent-retry/">第一期</a>用一个事务解决了工单服务内的重复写入。这次我把执行器的日志放进 <code>agent.sqlite</code>，把工单放进 <code>tool.sqlite</code>。它们各自提交，执行器重启时只读自己的日志。实验程序作为观察者可以额外数工单，用来核查恢复决策。</p>
 <table>
 <thead>
 <tr>
@@ -809,8 +809,8 @@ RETURNING o.<span class="hljs-operator">*</span>;</code></pre>
 <h2 id="什么情况下我会省掉这张表？"><a href="https://dochaoing.github.io/notes/spring-agent-outbox/#什么情况下我会省掉这张表？" class="headerlink" title="什么情况下我会省掉这张表？"></a>什么情况下我会省掉这张表？</h2><p>如果只有一个执行器，任务行已经包含完整命令，数据库轮询也满足延迟与并发要求，可以直接让执行器领取 <code>task</code>。当多个独立订阅者需要同一事件，或者状态变动必须留下不可变快照时，再单独引入发件表。</p>
 <p>最终要验收的是：<strong>任意一个已受理的任务，都能找到执行结果，或者找到一条仍可恢复、可解释的记录。</strong></p>
 <h3 id="继续验证"><a href="https://dochaoing.github.io/notes/spring-agent-outbox/#继续验证" class="headerlink" title="继续验证"></a>继续验证</h3><ul>
-<li><a href="https://dochaoing.github.iolab/agent-retry/">LAB 001：执行服务如何区分重试与新的用户意图？</a></li>
-<li><a href="https://dochaoing.github.iolab/pulsar-ack/">LAB 002：用 Pulsar 实测消费重投和应用补发的区别</a></li>
+<li><a href="https://dochaoing.github.io/lab/agent-retry/">LAB 001：执行服务如何区分重试与新的用户意图？</a></li>
+<li><a href="https://dochaoing.github.io/lab/pulsar-ack/">LAB 002：用 Pulsar 实测消费重投和应用补发的区别</a></li>
 <li><a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html">Spring Framework：事务绑定事件</a></li>
 <li><a href="https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE">PostgreSQL：SELECT 与 SKIP LOCKED</a></li>
 <li><a href="https://microservices.io/patterns/data/transactional-outbox.html">Transactional Outbox 模式</a></li>
@@ -834,7 +834,7 @@ RETURNING o.<span class="hljs-operator">*</span>;</code></pre>
     <content type="html"><![CDATA[<p><strong>Chao Lab · AI 系统故障实验 01</strong>　｜　Python 3.9+ · SQLite · 无需模型密钥</p>
 <p>工单服务写入了第 1 张工单。就在返回编号之前，连接断了。Agent 看到的是 <code>timeout</code>，用户看到的是转圈。此时，给 Agent 多一次重试机会，会多出一张工单吗？</p>
 <p>我给这个问题加了第二个条件：稍后用户确实要求“再建一张一样的”。一个合格的方案要同时做到两件事：第一次超时重试不能重复建单，第二次明确下单不能被吞掉。</p>
-<h2 id="先猜结果，再跑实验"><a href="https://dochaoing.github.io/lab/agent-retry/#先猜结果，再跑实验" class="headerlink" title="先猜结果，再跑实验"></a>先猜结果，再跑实验</h2><p>把 <a href="https://dochaoing.github.iolab/files/lab.py">lab.py</a> 保存到本地，在文件所在目录执行：</p>
+<h2 id="先猜结果，再跑实验"><a href="https://dochaoing.github.io/lab/agent-retry/#先猜结果，再跑实验" class="headerlink" title="先猜结果，再跑实验"></a>先猜结果，再跑实验</h2><p>把 <a href="https://dochaoing.github.io/lab/files/lab.py">lab.py</a> 保存到本地，在文件所在目录执行：</p>
 <pre><code class="hljs bash">python3 lab.py</code></pre>
 
 <p>实验回放三次调用。这里的 <code>op-1</code> 是应用在执行这次写操作前分配的编号；<code>call-1</code> 是模型这一次请求调用工具的编号。我们模拟恢复时重新请求模型、生成新调用编号的情况。</p>
@@ -916,7 +916,7 @@ RETURNING o.<span class="hljs-operator">*</span>;</code></pre>
 <li>超时后将状态视为“结果未知”，按原操作 ID 查结果或安全重放。只有用户确认另一笔操作，才分配新 ID。</li>
 </ol>
 <p>实验只实现第 3 步；其他步骤通过固定输入模拟。SQLite 使用 <code>BEGIN IMMEDIATE</code> 串行化写入，并用 <code>UNIQUE(tenant,k)</code> 约束键。这里只处理建单；若多个工具共用幂等表，还要区分操作类型。脚本额外检查了提交前回滚、同键不同参数、跨租户同键，以及调用 ID 不变的重放。</p>
-<h2 id="把异常换成进程退出"><a href="https://dochaoing.github.io/lab/agent-retry/#把异常换成进程退出" class="headerlink" title="把异常换成进程退出"></a>把异常换成进程退出</h2><p>上面的 <code>TimeoutError</code> 会经过 Python 的异常处理。如果子进程直接退出，没机会执行清理代码，数据库会看到什么？把 <a href="https://dochaoing.github.iolab/files/test_recovery.py">test_recovery.py</a> 和 <code>lab.py</code> 放在同一目录，运行：</p>
+<h2 id="把异常换成进程退出"><a href="https://dochaoing.github.io/lab/agent-retry/#把异常换成进程退出" class="headerlink" title="把异常换成进程退出"></a>把异常换成进程退出</h2><p>上面的 <code>TimeoutError</code> 会经过 Python 的异常处理。如果子进程直接退出，没机会执行清理代码，数据库会看到什么？把 <a href="https://dochaoing.github.io/lab/files/test_recovery.py">test_recovery.py</a> 和 <code>lab.py</code> 放在同一目录，运行：</p>
 <pre><code class="hljs bash">python3 test_recovery.py -v</code></pre>
 
 <p>测试用 <code>spawn</code> 启动独立进程，用 <code>os._exit</code> 跳过 Python 清理。父进程先核对退出码，再重新打开数据库，检查行数并用新的调用 ID 重试。</p>
@@ -1134,7 +1134,7 @@ response = client.messages.create(
         model=model, max_tokens=<span class="hljs-number">1024</span>, messages=messages
     )</code></pre>
 
-<p><strong>更正</strong>：旧版在 SDK 外又循环了四次。我用持续 429 的模拟服务复查，四次应用尝试实际触发了十二次传输。新版让 SDK 单独管理重试，<code>max_attempts=4</code> 包含首次发送。可在<a href="https://dochaoing.github.iolab/retry-budget/#play">实验台里重现两种配置</a>。任务总时限仍需单独控制。</p>
+<p><strong>更正</strong>：旧版在 SDK 外又循环了四次。我用持续 429 的模拟服务复查，四次应用尝试实际触发了十二次传输。新版让 SDK 单独管理重试，<code>max_attempts=4</code> 包含首次发送。可在<a href="https://dochaoing.github.io/lab/retry-budget/#play">实验台里重现两种配置</a>。任务总时限仍需单独控制。</p>
 <h2 id="成本预估"><a href="https://dochaoing.github.io/2026/11/19/2026-LLMAPI%E5%85%A5%E9%97%A8-Messages%E4%B8%8E%E6%B5%81%E5%BC%8F%E5%93%8D%E5%BA%94/#成本预估" class="headerlink" title="成本预估"></a>成本预估</h2><p>调用前心里要有数：</p>
 <pre><code class="hljs text">成本 ≈ (输入 token 数 × 输入单价) + (预期输出 token 数 × 输出单价)</code></pre>
 
@@ -1145,7 +1145,7 @@ response = client.messages.create(
 <li><a href="https://platform.claude.com/docs/en/build-with-claude/streaming">流式响应</a></li>
 <li><a href="https://platform.claude.com/docs/en/api/errors">错误处理参考</a></li>
 </ul>
-<p>下一步：<a href="https://dochaoing.github.iolab/agent-steps/">跟踪一次 Agent 运行中的模型生成和工具调用</a>。</p>
+<p>下一步：<a href="https://dochaoing.github.io/lab/agent-steps/">跟踪一次 Agent 运行中的模型生成和工具调用</a>。</p>
 ]]></content>
     <id>https://dochaoing.github.io/2026/11/19/2026-LLMAPI%E5%85%A5%E9%97%A8-Messages%E4%B8%8E%E6%B5%81%E5%BC%8F%E5%93%8D%E5%BA%94/</id>
     <link href="https://dochaoing.github.io/2026/11/19/2026-LLMAPI%E5%85%A5%E9%97%A8-Messages%E4%B8%8E%E6%B5%81%E5%BC%8F%E5%93%8D%E5%BA%94/"/>
