@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   
-  <title>AI 专题路线 · Chao Lab</title>
-  <meta name="description" content="围绕 AI 工程入门、RAG、Agent 和推理部署组织的长期内容系列。">
-  <meta property="og:title" content="AI 专题路线 · Chao Lab">
-  <meta property="og:description" content="围绕 AI 工程入门、RAG、Agent 和推理部署组织的长期内容系列。">
+  <title>四条 AI 系统工程阅读路线 · Chao Lab</title>
+  <meta name="description" content="从模型生成到工具、服务、知识检索和推理资源。每个方向都有一组可以在浏览器里操作的对照实验。">
+  <meta property="og:title" content="四条 AI 系统工程阅读路线 · Chao Lab">
+  <meta property="og:description" content="从模型生成到工具、服务、知识检索和推理资源。每个方向都有一组可以在浏览器里操作的对照实验。">
   <meta name="theme-color" content="#0c0d0f">
   <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="canonical" href="https://dochaoing.github.io/series/index.html">
+  <link rel="canonical" href="https://dochaoing.github.io/series/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg">
-  <link rel="stylesheet" href="/css/lab.css">
-  <script defer src="/js/lab.js"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=4">
+  <script defer src="/js/lab.js?v=4"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body>
@@ -24,17 +24,27 @@
     <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
     <nav aria-label="主导航">
       
-        <a href="/#experiment">实验室</a>
+        
+        <a href="/agent/" >Agent</a>
       
-        <a href="/archives/">文章</a>
+        
+        <a href="/systems/" >Systems</a>
       
-        <a href="/projects/">项目</a>
+        
+        <a href="/retrieval/" >Retrieval</a>
       
-        <a href="/about.html">关于</a>
+        
+        <a href="/inference/" >Inference</a>
+      
+        
+        <a href="/lab/" >Lab</a>
+      
+        
+        <a href="/about.html" >关于</a>
       
     </nav>
     <div class="actions">
-      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/dochaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/DoChaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
       <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
     </div>
   </div>
@@ -44,64 +54,14 @@
   <main class="site-main">
     <div class="container">
       <article class="page-content">
-        <h1 class="page-title">AI 专题路线</h1>
+        <h1 class="page-title">四条 AI 系统工程阅读路线</h1>
         <div class="page-body">
-          <p>专题页用于把零散文章组织成可以持续推进的工程路线。标记为“建设中”的内容只代表后续计划，不代表已经完成。</p>
-<h2 id="01-·-AI-工程入门｜已有内容"><a href="#01-·-AI-工程入门｜已有内容" class="headerlink" title="01 · AI 工程入门｜已有内容"></a>01 · AI 工程入门｜已有内容</h2><p>目标：从调用模型开始，逐步做出有输入边界、错误处理和验收标准的 AI 应用。</p>
-<ul>
-<li><p><a href="/2026/08/10/2026-%E4%BB%8E0%E5%88%B01%E5%AD%A6%E4%B9%A0%E5%A4%A7%E6%A8%A1%E5%9E%8B-%E5%BC%80%E6%BA%90%E8%B7%AF%E7%BA%BF%E5%9B%BE/">零基础学大模型：8 周开源项目路线</a></p>
-</li>
-<li><p><a href="/2026/08/11/2026-Python%E6%96%B0%E6%89%8B%E5%8F%AF%E4%B8%8A%E6%89%8B%E7%9A%84%E5%BC%80%E6%BA%90AI%E9%A1%B9%E7%9B%AE/">Python 新手学 AI：7 个两天内能做完的开源项目</a></p>
-</li>
-<li><p><a href="/2026/08/10/2026-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%BC%98%E8%B4%A8%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%96%99%E5%BA%93/">大模型学习资料推荐：从入门、RAG 到推理部署</a></p>
-</li>
-<li><p><a href="/2026/08/12/2026-AI%E5%85%A5%E9%97%A8-Token%E5%88%B0%E6%96%87%E6%9C%AC%E7%94%9F%E6%88%90/">AI 入门第一课：Token、Embedding 和文本生成</a></p>
-</li>
-<li><p><a href="/2026/08/13/2026-Transformer%E5%85%A5%E9%97%A8-%E4%B8%80%E6%AC%A1%E7%94%9F%E6%88%90%E6%B5%81%E7%A8%8B/">Transformer 入门：一次文本生成经历了什么</a></p>
-</li>
-<li><p><a href="/2026/08/14/2026-%E5%BC%80%E6%BA%90%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%80%89%E6%8B%A9%E6%8C%87%E5%8D%97/">开源大模型怎么选：参数、量化、上下文和硬件</a></p>
-</li>
-<li><p><a href="/2026/08/15/2026-Ollama-Python%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA/">Ollama + Python：稳定返回结构化 JSON</a></p>
-</li>
-<li><p><a href="/2026/08/16/2026-FastAPI-AI%E6%9C%8D%E5%8A%A1/">FastAPI 构建 AI 服务</a></p>
-</li>
-</ul>
-<h2 id="02-·-可靠-RAG-系统｜已有入门文章"><a href="#02-·-可靠-RAG-系统｜已有入门文章" class="headerlink" title="02 · 可靠 RAG 系统｜已有入门文章"></a>02 · 可靠 RAG 系统｜已有入门文章</h2><p>目标：构建一个能够引用来源、接受评测并说明失败原因的知识库系统。</p>
-<ul>
-<li><a href="/2026/08/17/2026-%E4%B8%8D%E7%94%A8LangChain%E5%AE%9E%E7%8E%B0RAG/">不用 LangChain，自己实现一个可评测的最小 RAG</a></li>
-<li><a href="/2026/08/20/2026-AI%E9%9D%A2%E8%AF%95-RAG/">RAG 面试：切分、检索、重排和评测</a></li>
-</ul>
-<p>计划顺序：</p>
-<pre><code class="hljs text">最小检索实现
-  -&gt; 文档切分与 Embedding
-  -&gt; 混合检索与重排序
-  -&gt; 引用溯源
-  -&gt; 自动评测
-  -&gt; API、部署与压测</code></pre>
-
-<h2 id="03-·-可控-Agent｜已有入门文章"><a href="#03-·-可控-Agent｜已有入门文章" class="headerlink" title="03 · 可控 Agent｜已有入门文章"></a>03 · 可控 Agent｜已有入门文章</h2><p>目标：理解工具调用循环，并处理权限、超时、重试、状态恢复和可观测性。</p>
-<p>重点不是“让 Agent 自己做一切”，而是明确它能做什么、什么时候停止，以及失败后如何恢复。</p>
-<ul>
-<li><a href="/2026/08/18/2026-ToolCalling-Agent%E5%AE%89%E5%85%A8%E5%BE%AA%E7%8E%AF/">Tool Calling Agent：从工具调用到安全执行循环</a></li>
-<li><a href="/2026/08/21/2026-AI%E9%9D%A2%E8%AF%95-Agent/">Agent 面试：Tool Calling、工作流和安全边界</a></li>
-</ul>
-<h2 id="04-·-推理与部署｜已有基础文章"><a href="#04-·-推理与部署｜已有基础文章" class="headerlink" title="04 · 推理与部署｜已有基础文章"></a>04 · 推理与部署｜已有基础文章</h2><p>目标：使用可重复的测试比较本地与服务端推理方案。</p>
-<p>后续将围绕首字延迟、吞吐量、并发、显存、量化和批处理组织实验，并公开测试环境与原始结果。</p>
-<ul>
-<li><a href="/2026/08/14/2026-%E5%BC%80%E6%BA%90%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%80%89%E6%8B%A9%E6%8C%87%E5%8D%97/">开源大模型怎么选：参数、量化、上下文和硬件</a></li>
-<li><a href="/2026/08/22/2026-AI%E9%9D%A2%E8%AF%95-%E6%8E%A8%E7%90%86%E6%80%A7%E8%83%BD/">大模型推理面试：首 Token 延迟、吞吐量和 KV Cache</a></li>
-<li><a href="/2026/08/28/2026-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%80%A7%E8%83%BD%E8%B0%83%E4%BC%98/">Mac 本地部署大模型：从 Ollama 安装到性能调优</a></li>
-</ul>
-<h2 id="05-·-多模态生成｜已有入门文章"><a href="#05-·-多模态生成｜已有入门文章" class="headerlink" title="05 · 多模态生成｜已有入门文章"></a>05 · 多模态生成｜已有入门文章</h2><p>目标：在 Mac 上理解图片与视频生成工作流，并用可复现参数完成一次从文字、图片到短视频的实验。</p>
-<ul>
-<li><a href="/2026/08/29/2026-Mac-AI%E5%9B%BE%E7%89%87%E4%B8%8E%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90/">Mac AI 图片与视频生成：用 ComfyUI 跑通第一个完整工作流</a></li>
-</ul>
-<h2 id="内容状态"><a href="#内容状态" class="headerlink" title="内容状态"></a>内容状态</h2><ul>
-<li><strong>已有内容</strong>：文章已发布，可以直接阅读；</li>
-<li><strong>建设中</strong>：方向已确定，文章与实验尚未全部完成；</li>
-<li><strong>已验证</strong>：完成复现、测试和限制说明后才会使用此标记。</li>
-</ul>
-<p>不知道从哪条路线开始？请先阅读 <a href="/start/">从这里开始</a>。</p>
+          <p>一次知识库问答可能要做四个决定：查几次工具，遇到限流谁来重试，取回哪些证据，给上下文留多少空间。下面四条路线分别追踪一个决定。每条都可以从<a href="/lab/">实验台</a>开始。</p>
+<h2 id="01-·-Agent-智能体工程"><a href="#01-·-Agent-智能体工程" class="headerlink" title="01 · Agent &#x2F; 智能体工程"></a>01 · <a href="/agent/">Agent &#x2F; 智能体工程</a></h2><p>先<a href="/lab/agent-steps/">跟进 smolagents 的执行循环</a>，把模型生成、工具调用和任务成功分别计数。然后<a href="/2026/08/18/2026-ToolCalling-Agent%E5%AE%89%E5%85%A8%E5%BE%AA%E7%8E%AF/">写一个受限的工具执行器</a>，验证一批工具里只有最后一项越权时，前面几项会不会被执行。</p>
+<h2 id="02-·-Systems-AI-系统架构"><a href="#02-·-Systems-AI-系统架构" class="headerlink" title="02 · Systems &#x2F; AI 系统架构"></a>02 · <a href="/systems/">Systems &#x2F; AI 系统架构</a></h2><p><a href="/lab/retry-budget/">传输层的重试预算</a>解释一次推理尝试能触发多少次发送。若调用产生业务写入，沿工单链路继续读：<a href="/lab/agent-retry/">用户意图</a> → <a href="/notes/spring-agent-outbox/">事务与 Outbox</a> → <a href="/lab/pulsar-ack/">Pulsar 确认</a> → <a href="/lab/agent-recovery/">崩溃恢复</a>。</p>
+<h2 id="03-·-Retrieval-检索与知识工程"><a href="#03-·-Retrieval-检索与知识工程" class="headerlink" title="03 · Retrieval &#x2F; 检索与知识工程"></a>03 · <a href="/retrieval/">Retrieval &#x2F; 检索与知识工程</a></h2><p>用<a href="/2026/08/17/2026-%E4%B8%8D%E7%94%A8LangChain%E5%AE%9E%E7%8E%B0RAG/">可运行的检索基线</a>复现一次同义问法漏召回。再看<a href="/lab/retrieval-evidence/">同来源去重</a>为什么会同时改善和损害两道题，试着用逐题差异解释平均值。</p>
+<h2 id="04-·-Inference-大模型推理"><a href="#04-·-Inference-大模型推理" class="headerlink" title="04 · Inference &#x2F; 大模型推理"></a>04 · <a href="/inference/">Inference &#x2F; 大模型推理</a></h2><p>读<a href="/2026/08/13/2026-Transformer%E5%85%A5%E9%97%A8-%E4%B8%80%E6%AC%A1%E7%94%9F%E6%88%90%E6%B5%81%E7%A8%8B/">一次生成的过程</a>，再用<a href="/lab/kv-budget/">缓存计算器</a>比较 MHA、GQA 和 MQA。最后回到<a href="/2026/08/28/2026-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%80%A7%E8%83%BD%E8%B0%83%E4%BC%98/">本地推理</a>，把理论容量、实际输入长度与响应时间分开记录。</p>
+<p><a href="/archives/">查看全部文章</a> · <a href="/projects/">下载复现材料</a> · <a href="/subscribe/">订阅更新</a></p>
 
         </div>
       </article>
@@ -111,9 +71,12 @@
   <footer class="foot">
   <div class="wrap">
     <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/archives/">全部文章</a>
+    <a href="/series/">专题路线</a>
+    <a href="/projects/">开源项目</a>
     <a href="/ai-learning/">AI 学习</a>
     <a href="/interview/">AI 面试</a>
-    <a target="_blank" rel="noopener" href="https://github.com/dochaoing">GitHub ↗</a>
+    <a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub ↗</a>
     <a href="/atom.xml">RSS ↗</a>
   </div>
 </footer>

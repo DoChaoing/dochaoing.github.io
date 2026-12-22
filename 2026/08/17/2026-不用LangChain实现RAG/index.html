@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   
   <title>不用 LangChain，自己实现一个可评测的最小 RAG · Chao Lab</title>
-  <meta name="description" content="从文档切分、Embedding、检索、引用到 Recall@k 评测，实现一个能解释失败原因的最小 RAG 系统。">
+  <meta name="description" content="用 Python 标准库实现段落检索、带来源的摘录和拒答。再替换检索器或模型，追踪失败发生在哪一步。">
   <meta property="og:title" content="不用 LangChain，自己实现一个可评测的最小 RAG · Chao Lab">
-  <meta property="og:description" content="从文档切分、Embedding、检索、引用到 Recall@k 评测，实现一个能解释失败原因的最小 RAG 系统。">
+  <meta property="og:description" content="用 Python 标准库实现段落检索、带来源的摘录和拒答。再替换检索器或模型，追踪失败发生在哪一步。">
   <meta name="theme-color" content="#0c0d0f">
   <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://dochaoing.github.io/2026/08/17/2026-%E4%B8%8D%E7%94%A8LangChain%E5%AE%9E%E7%8E%B0RAG/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg">
-  <link rel="stylesheet" href="/css/lab.css">
-  <script defer src="/js/lab.js"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=4">
+  <script defer src="/js/lab.js?v=4"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
@@ -24,17 +24,27 @@
     <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
     <nav aria-label="主导航">
       
-        <a href="/#experiment">实验室</a>
+        
+        <a href="/agent/" >Agent</a>
       
-        <a href="/archives/">文章</a>
+        
+        <a href="/systems/" >Systems</a>
       
-        <a href="/projects/">项目</a>
+        
+        <a href="/retrieval/" >Retrieval</a>
       
-        <a href="/about.html">关于</a>
+        
+        <a href="/inference/" >Inference</a>
+      
+        
+        <a href="/lab/" >Lab</a>
+      
+        
+        <a href="/about.html" >关于</a>
       
     </nav>
     <div class="actions">
-      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/dochaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/DoChaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
       <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
     </div>
   </div>
@@ -43,7 +53,8 @@
   
   <main class="site-main">
     <div class="container">
-      <article class="post hover-lift">
+      
+<article class="post hover-lift">
   <header class="post-header">
     <h1 class="post-title">
       
@@ -60,17 +71,59 @@
           <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
         
       
+      
+        · <a href="/retrieval/">检索与知识工程 ↗</a>
+      
     </div>
   </header>
   
   <div class="post-content">
     
-      <p>学习 RAG 时，最重要的不是先接聊天模型，而是先证明检索能找到正确资料。框架可以减少代码，但也容易把切分、索引和召回错误藏在链式调用后面。</p>
-<h2 id="最小系统边界"><a href="#最小系统边界" class="headerlink" title="最小系统边界"></a>最小系统边界</h2><p>第一版只处理一组 Markdown 文档，并实现：</p>
-<pre><code class="hljs text">文档 -&gt; 切分 -&gt; Embedding -&gt; 向量索引
-问题 -&gt; Embedding -&gt; Top-k 检索 -&gt; 返回片段和来源</code></pre>
+      <p>「什么时候 ACK？」和「什么时候确认消息？」意思很接近。我用同一份文档跑了这两个问题，前者找到答案，后者却拒答了。下面保留这个失败用例，作为替换检索器时的验收题。</p>
+<h2 id="最小系统边界"><a href="#最小系统边界" class="headerlink" title="最小系统边界"></a>最小系统边界</h2><p>先用标准库跑通可评测的检索和引用，再接生成模型。离线基线直接摘录原文，便于区分检索错误和模型改写错误。</p>
+<pre><code class="hljs text">文档 → 按空行切段 → 二元字符集合
+问题 → 计算交集 → Top-k 检索 → 摘录 / 拒答 → 可选生成</code></pre>
 
-<p>先不生成答案。检索结果稳定后，再把片段交给模型。</p>
+<h2 id="一个可执行的基线"><a href="#一个可执行的基线" class="headerlink" title="一个可执行的基线"></a>一个可执行的基线</h2><p>将下面的代码保存为 <code>mini_rag.py</code>，执行 <code>python3 mini_rag.py</code>。它使用 Python 3.9+。去掉空白，把英文转为小写，再提取相邻两个字符。查询至少命中两个不同的二元组才接受；这个阈值仅用于展示拒答。</p>
+<pre><code class="hljs python"><span class="hljs-keyword">import</span> re
+
+docs = &#123;
+    <span class="hljs-string">&quot;queue.md&quot;</span>: <span class="hljs-string">&quot;工单提交成功之后再 ACK。\n\n提前 ACK 会有丢单风险。&quot;</span>,
+    <span class="hljs-string">&quot;model.md&quot;</span>: <span class="hljs-string">&quot;缓存显存随序列长度增长。&quot;</span>,
+&#125;
+chunks = &#123;<span class="hljs-string">f&quot;<span class="hljs-subst">&#123;file&#125;</span>:<span class="hljs-subst">&#123;n&#125;</span>&quot;</span>: text <span class="hljs-keyword">for</span> file, doc <span class="hljs-keyword">in</span> docs.items()
+          <span class="hljs-keyword">for</span> n, text <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(doc.split(<span class="hljs-string">&quot;\n\n&quot;</span>), <span class="hljs-number">1</span>)&#125;
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">grams</span>(<span class="hljs-params">text</span>):
+    s = re.sub(<span class="hljs-string">r&quot;\s+&quot;</span>, <span class="hljs-string">&quot;&quot;</span>, text.lower())
+    <span class="hljs-keyword">return</span> &#123;s[i:i+<span class="hljs-number">2</span>] <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(s)-<span class="hljs-number">1</span>)&#125;
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">search</span>(<span class="hljs-params">question, k=<span class="hljs-number">2</span></span>):
+    query = grams(question)
+    ranked = <span class="hljs-built_in">sorted</span>(((-<span class="hljs-built_in">len</span>(query &amp; grams(t)), key) <span class="hljs-keyword">for</span> key, t <span class="hljs-keyword">in</span> chunks.items()))
+    <span class="hljs-keyword">return</span> [key <span class="hljs-keyword">for</span> score, key <span class="hljs-keyword">in</span> ranked <span class="hljs-keyword">if</span> -score &gt;= <span class="hljs-number">2</span>][:k]
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">answer</span>(<span class="hljs-params">question, k=<span class="hljs-number">2</span></span>):
+    ids = search(question, k)
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> ids:
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;证据不足&quot;</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;\n&quot;</span>.join(<span class="hljs-string">f&quot;[<span class="hljs-subst">&#123;i&#125;</span>] <span class="hljs-subst">&#123;chunks[i]&#125;</span>&quot;</span> <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> ids)
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    cases = [
+        (<span class="hljs-string">&quot;什么时候 ACK？&quot;</span>, &#123;<span class="hljs-string">&quot;queue.md:1&quot;</span>&#125;),
+        (<span class="hljs-string">&quot;什么时候确认消息？&quot;</span>, &#123;<span class="hljs-string">&quot;queue.md:1&quot;</span>&#125;),
+        (<span class="hljs-string">&quot;缓存显存与序列长度？&quot;</span>, &#123;<span class="hljs-string">&quot;model.md:1&quot;</span>&#125;),
+    ]
+    <span class="hljs-keyword">for</span> q, gold <span class="hljs-keyword">in</span> cases:
+        ids = <span class="hljs-built_in">set</span>(search(q))
+        <span class="hljs-built_in">print</span>(q, answer(q), <span class="hljs-string">&quot;Recall@2 =&quot;</span>, <span class="hljs-built_in">len</span>(ids &amp; gold) / <span class="hljs-built_in">len</span>(gold))
+    <span class="hljs-keyword">assert</span> search(<span class="hljs-string">&quot;什么时候 ACK？&quot;</span>, <span class="hljs-number">1</span>) == [<span class="hljs-string">&quot;queue.md:1&quot;</span>]
+    <span class="hljs-keyword">assert</span> answer(<span class="hljs-string">&quot;什么时候确认消息？&quot;</span>) == <span class="hljs-string">&quot;证据不足&quot;</span>
+    <span class="hljs-keyword">assert</span> answer(<span class="hljs-string">&quot;退款时限？&quot;</span>) == <span class="hljs-string">&quot;证据不足&quot;</span></code></pre>
+
+<p>这三道题的 Recall@2 依次为 <code>1、0、1</code>。但第一题也有隐患：两个段落都只命中 <code>ac</code> 和 <code>ck</code>，正确段落排在前面靠的是 ID 字典序。交换两个段落的位置再看 <code>answer(&quot;什么时候 ACK？&quot;, 1)</code>，排名第一的摘录就只讲了风险。</p>
+<p>先修第二题：在检索前把「确认消息」替换成领域词「ACK」，然后重新运行。这个规则能解决这一道题，仍然无法解决第一题的同分问题。保留原始查询和改写查询各自的结果，才能判断改写是否伤到了其他问题。</p>
 <h2 id="文档切分要保存来源"><a href="#文档切分要保存来源" class="headerlink" title="文档切分要保存来源"></a>文档切分要保存来源</h2><p>每个 chunk 至少保存：</p>
 <ul>
 <li><code>chunk_id</code>；</li>
@@ -81,32 +134,32 @@
 <li>文档版本。</li>
 </ul>
 <p>固定字符数切分可以作为基线，但标题、段落和代码块边界通常比任意位置更有意义。重叠能减少信息被边界切断的问题，也会增加重复召回和索引体积。</p>
-<h2 id="检索接口应该足够简单"><a href="#检索接口应该足够简单" class="headerlink" title="检索接口应该足够简单"></a>检索接口应该足够简单</h2><pre><code class="hljs python"><span class="hljs-keyword">from</span> dataclasses <span class="hljs-keyword">import</span> dataclass
-
-<span class="hljs-meta">@dataclass</span>
-<span class="hljs-keyword">class</span> <span class="hljs-title class_">SearchHit</span>:
-    chunk_id: <span class="hljs-built_in">str</span>
-    text: <span class="hljs-built_in">str</span>
-    source: <span class="hljs-built_in">str</span>
-    score: <span class="hljs-built_in">float</span>
-
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">search</span>(<span class="hljs-params">query: <span class="hljs-built_in">str</span>, top_k: <span class="hljs-built_in">int</span> = <span class="hljs-number">5</span></span>) -&gt; <span class="hljs-built_in">list</span>[SearchHit]:
-    query_vector = embedder.encode(query)
-    <span class="hljs-keyword">return</span> vector_store.search(query_vector, top_k=top_k)</code></pre>
-
-<p>把 Embedding 和向量库放在接口后面，便于替换方案时保持评测流程不变。</p>
+<p>加入 Embedding 时保持 <code>search(question, k)</code> 仍返回有序片段 ID。在入库时编码文档，在查询时用匹配的查询编码器取向量；换模型或改变切分后重建索引，并更新标注。不同检索器的分数尺度不同，不能原样复用上面的阈值。</p>
 <h2 id="用问题集评测检索"><a href="#用问题集评测检索" class="headerlink" title="用问题集评测检索"></a>用问题集评测检索</h2><p>为每个问题标记至少一个相关 chunk，形成小型 golden set：</p>
 <pre><code class="hljs json"><span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;query&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;如何设置模型超时？&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;relevant&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;api-timeout-01&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">&#125;</span></code></pre>
 
 <p>如果一道题有 3 个相关片段，前 5 条结果只找到了其中 1 个，那么 Hit@5 为 1（至少命中一次），Recall@5 为 1&#x2F;3（找回的相关片段占全部相关片段的比例）。只有在每题恰好一个相关片段时，两者才等价。需要多个证据才能回答的问题，单看命中率会高估检索质量。还可以根据场景选择 MRR 或 NDCG@k；k 应与真实传给模型的片段数量一致。</p>
-<h2 id="再加入答案生成"><a href="#再加入答案生成" class="headerlink" title="再加入答案生成"></a>再加入答案生成</h2><p>Prompt 明确要求：只能根据提供片段回答；证据不足就说明不知道；每个关键结论附来源 ID。返回结果包含：</p>
-<pre><code class="hljs json"><span class="hljs-punctuation">&#123;</span>
-  <span class="hljs-attr">&quot;answer&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;...&quot;</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;citations&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;api-timeout-01&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
-  <span class="hljs-attr">&quot;retrieved_chunks&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;...&quot;</span><span class="hljs-punctuation">]</span>
-<span class="hljs-punctuation">&#125;</span></code></pre>
+<h2 id="再加入答案生成"><a href="#再加入答案生成" class="headerlink" title="再加入答案生成"></a>再加入答案生成</h2><p>如果已有本地 Ollama 服务和模型，把下面的代码放进同目录的 <code>generate.py</code>，将 <code>OLLAMA_MODEL</code> 环境变量设为已经下载的模型名。这个可选步骤不计入上述离线结果。</p>
+<pre><code class="hljs python"><span class="hljs-keyword">import</span> json, os, re, urllib.request
+<span class="hljs-keyword">from</span> mini_rag <span class="hljs-keyword">import</span> answer, search
 
-<p>引用存在不代表引用支持结论，还要检查 citation correctness。</p>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">generate</span>(<span class="hljs-params">question</span>):
+    allowed = <span class="hljs-built_in">set</span>(search(question))
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> allowed:
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;证据不足&quot;</span>
+    prompt = (<span class="hljs-string">&quot;仅根据材料回答，每个结论引用 [文件名:段号]，材料不足就回答证据不足。&quot;</span>
+              <span class="hljs-string">f&quot;\n材料：\n<span class="hljs-subst">&#123;answer(question)&#125;</span>\n问题：<span class="hljs-subst">&#123;question&#125;</span>&quot;</span>)
+    body = &#123;<span class="hljs-string">&quot;model&quot;</span>: os.environ[<span class="hljs-string">&quot;OLLAMA_MODEL&quot;</span>], <span class="hljs-string">&quot;prompt&quot;</span>: prompt, <span class="hljs-string">&quot;stream&quot;</span>: <span class="hljs-literal">False</span>&#125;
+    req = urllib.request.Request(<span class="hljs-string">&quot;http://127.0.0.1:11434/api/generate&quot;</span>,
+        data=json.dumps(body).encode(), headers=&#123;<span class="hljs-string">&quot;Content-Type&quot;</span>: <span class="hljs-string">&quot;application/json&quot;</span>&#125;)
+    <span class="hljs-keyword">with</span> urllib.request.urlopen(req, timeout=<span class="hljs-number">60</span>) <span class="hljs-keyword">as</span> resp:
+        text = json.load(resp)[<span class="hljs-string">&quot;response&quot;</span>]
+    refs = <span class="hljs-built_in">set</span>(re.findall(<span class="hljs-string">r&quot;\[([^\]]+)\]&quot;</span>, text))
+    <span class="hljs-keyword">return</span> text <span class="hljs-keyword">if</span> refs <span class="hljs-keyword">and</span> refs &lt;= allowed <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;证据不足&quot;</span>
+
+<span class="hljs-built_in">print</span>(generate(<span class="hljs-string">&quot;什么时候 ACK？&quot;</span>))</code></pre>
+
+<p>这里仅验证至少一个引用存在，且所有引用都在候选集合里。假如模型回答「必须先 ACK 再提交 [queue.md:1]」，这个校验仍会通过。引用内容是否真的支持结论，需要逐条评估。还可以打开<a href="/lab/retrieval-evidence/#play">十个片段的交互实验</a>，观察命中率不变但证据缺失的情况。</p>
 <h2 id="什么时候加入混合检索和重排"><a href="#什么时候加入混合检索和重排" class="headerlink" title="什么时候加入混合检索和重排"></a>什么时候加入混合检索和重排</h2><p>Dense 检索擅长语义相似，Sparse&#x2F;BM25 对产品编号、函数名和精确关键词更敏感。Qdrant 当前 Query API 支持 dense 与 sparse 的混合检索，并使用 RRF 或 DBSF 融合；在候选集合上再使用 reranker，可以提高精度，但会增加延迟与计算成本。</p>
 <p>不要因为“混合检索更先进”就直接启用。先分别测 dense-only、sparse-only 和 hybrid，确认它在自己的问题集上确实改善指标。</p>
 <h2 id="常见失败顺序"><a href="#常见失败顺序" class="headerlink" title="常见失败顺序"></a>常见失败顺序</h2><ol>
@@ -131,7 +184,9 @@
     
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
-      <a href="/#experiment">查看实验回放 →</a>
+      
+        <a href="/lab/">查看实验 →</a>
+      
     </div>
   
   
@@ -169,9 +224,12 @@
   <footer class="foot">
   <div class="wrap">
     <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/archives/">全部文章</a>
+    <a href="/series/">专题路线</a>
+    <a href="/projects/">开源项目</a>
     <a href="/ai-learning/">AI 学习</a>
     <a href="/interview/">AI 面试</a>
-    <a target="_blank" rel="noopener" href="https://github.com/dochaoing">GitHub ↗</a>
+    <a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub ↗</a>
     <a href="/atom.xml">RSS ↗</a>
   </div>
 </footer>

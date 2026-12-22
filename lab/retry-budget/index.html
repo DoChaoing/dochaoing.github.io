@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>四次尝试，十二次请求：在 Anthropic SDK 的传输层数一遍 · Chao Lab</title>
+  <meta name="description" content="从站内的一段重试代码出发，用 MockTransport 注入 429，核对 40 组请求轨迹。一次成功也可能隐藏五次传输。">
+  <meta property="og:title" content="四次尝试，十二次请求：在 Anthropic SDK 的传输层数一遍 · Chao Lab">
+  <meta property="og:description" content="从站内的一段重试代码出发，用 MockTransport 注入 429，核对 40 组请求轨迹。一次成功也可能隐藏五次传输。">
+  <meta name="theme-color" content="#0c0d0f">
+  <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://dochaoing.github.io/lab/retry-budget/">
+  <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/css/lab.css?v=4">
+  <script defer src="/js/lab.js?v=4"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body class="post-page">
+  <header class="mast">
+  <div class="wrap">
+    <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
+    <nav aria-label="主导航">
+      
+        
+        <a href="/agent/" >Agent</a>
+      
+        
+        <a href="/systems/" aria-current="page">Systems</a>
+      
+        
+        <a href="/retrieval/" >Retrieval</a>
+      
+        
+        <a href="/inference/" >Inference</a>
+      
+        
+        <a href="/lab/" >Lab</a>
+      
+        
+        <a href="/about.html" >关于</a>
+      
+    </nav>
+    <div class="actions">
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/DoChaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
+    </div>
+  </div>
+</header>
+
+  
+  <main class="site-main">
+    <div class="container">
+      
+<article class="post hover-lift">
+  <header class="post-header">
+    <h1 class="post-title">
+      
+        <a href="/lab/retry-budget/">四次尝试，十二次请求：在 Anthropic SDK 的传输层数一遍</a>
+      
+    </h1>
+    <div class="post-meta">
+      <time datetime="2026-12-22T01:47:00.000Z">
+        2026-12-22
+      </time>
+      
+        <span class="separator">•</span>
+        
+          <a href="/categories/%E6%BA%90%E7%A0%81%E5%AE%9E%E9%AA%8C/">源码实验</a>
+        
+      
+      
+        · <a href="/systems/">AI 系统架构 ↗</a>
+      
+    </div>
+  </header>
+  
+  <div class="post-content">
+    
+      
+        <p>我在本站的 <a href="/2026/11/19/2026-LLMAPI%E5%85%A5%E9%97%A8-Messages%E4%B8%8E%E6%B5%81%E5%BC%8F%E5%93%8D%E5%BA%94/">LLM API 入门文章</a>里写过一个 <code>range(4)</code> 循环。遇到 429 就等待，再调一次 <code>messages.create()</code>。把计数器放在这个函数前面，日志里是 4 次。把它挪到 SDK 交给 HTTP 传输层的位置，计数变成了 <strong>12 次</strong>。</p>
+<p>两处日志都对。下面每一列是一次应用层调用，格子里是模拟服务返回的状态码。先切到「第 5 次恢复」，再把 SDK 重试调到 0。</p>
+
+        
+<section class="bench inline-bench" id="play" aria-label="交互实验" data-selected="systems">
+  <div class="bench-head">
+    <h2>动手验证</h2>
+    
+    <span class="progress" hidden></span>
+  </div>
+  
+  <div id="case-systems" class="case" data-case="systems">
+    <div class="copy">
+      <div class="eyebrow">LAB 005 <b>/</b> AI 系统架构</div>
+      
+      <p>每次业务调用都有自己的 SDK 重试。让服务在第 5 次恢复，再看一次成功背后发了多少请求。</p>
+      <div class="goal" hidden>
+        <div role="group" aria-label="挑战难度">
+          <button type="button" data-level="0" data-task="让第 5 次请求成功，且最坏情况也只发 5 次。">挑战</button>
+          <button type="button" data-level="1" data-task="让第 5 次请求成功，业务实际调用 2 轮，最坏发 6 次。">进阶</button>
+        </div>
+        <span></span>
+      </div>
+      <div class="links">
+        
+        <a href="/lab/files/retries.py" download>下载源码 <span>↓</span></a>
+      </div>
+    </div>
+    <div class="console" hidden>
+      <div class="console-bar"><small>Anthropic SDK / 模拟 429</small><button type="button" class="reset">重置</button><button type="button" class="share">复制参数链接</button></div>
+      <div class="inputs"></div>
+      <div class="viz"></div>
+      <div class="result-text" role="status"></div>
+      <details class="compare"><summary>查看对照</summary><div></div></details>
+    </div>
+  </div>
+  
+  <noscript>交互计算需要启用 JavaScript。实验笔记中保留了对照表和复现命令。</noscript>
+</section>
+<script defer src="/lab/files/bench.js?v=1"></script>
+<script defer src="/js/play.js?v=1"></script>
+
+        
+
+<h2 id="哪一层先看见-429？"><a href="#哪一层先看见-429？" class="headerlink" title="哪一层先看见 429？"></a>哪一层先看见 429？</h2><p>用 Python 3.12、<code>anthropic==2.24.0</code>、<code>httpx2==2.18.1</code>。保留真实客户端的请求构造、错误映射和重试逻辑，把发往网络的最后一步换成 <code>MockTransport</code>。计数点在回调里。没有真实 HTTP 出网、推理或扣费。</p>
+<pre><code class="hljs text">业务第 1 次 → SDK 发送 → 429 → SDK 重试 → 429 → SDK 重试 → 429
+                                                       ↓
+业务第 2 次 ← 应用捕获 RateLimitError ← SDK 用尽本轮额度</code></pre>
+
+<p>在这个版本的<a target="_blank" rel="noopener" href="https://github.com/anthropics/anthropic-sdk-python/blob/2cadad6b88c0abbf225e30b9ae880b1cdb776515/src/anthropic/_base_client.py#L1396-L1400">同步发送循环</a>里，关键是 <code>range(max_retries + 1)</code>。默认允许重试两次，首次尝试另计。<a target="_blank" rel="noopener" href="https://github.com/anthropics/anthropic-sdk-python/blob/2cadad6b88c0abbf225e30b9ae880b1cdb776515/src/anthropic/_base_client.py#L1039-L1077">状态码判断</a>把 429 视为可重试，并优先检查 <code>x-should-retry</code>。接着<a target="_blank" rel="noopener" href="https://github.com/anthropics/anthropic-sdk-python/blob/2cadad6b88c0abbf225e30b9ae880b1cdb776515/src/anthropic/_base_client.py#L1456-L1471">剩余次数和判定结果</a>一起决定是否再次发送。</p>
+<p>本实验没有设置 <code>x-should-retry</code>。假设应用最多尝试 A 次、SDK 每轮最多重试 R 次，只有这两层参与，发送上限就是 <code>A × (1 + R)</code>。持续 429 才会在这个模型里用满预算。</p>
+<h2 id="早一点放弃，还是再等一次？"><a href="#早一点放弃，还是再等一次？" class="headerlink" title="早一点放弃，还是再等一次？"></a>早一点放弃，还是再等一次？</h2><table>
+<thead>
+<tr>
+<th>应用尝试 &#x2F; SDK 重试</th>
+<th align="right">持续 429</th>
+<th>第五次恢复时每轮发送数</th>
+<th>最后结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>4 &#x2F; 2</td>
+<td align="right">12</td>
+<td>3 + 2</td>
+<td>成功</td>
+</tr>
+<tr>
+<td>4 &#x2F; 0</td>
+<td align="right">4</td>
+<td>1 + 1 + 1 + 1</td>
+<td>失败</td>
+</tr>
+<tr>
+<td>2 &#x2F; 2</td>
+<td align="right">6</td>
+<td>3 + 2</td>
+<td>成功</td>
+</tr>
+<tr>
+<td>5 &#x2F; 0</td>
+<td align="right">5</td>
+<td>1 + 1 + 1 + 1 + 1</td>
+<td>成功</td>
+</tr>
+</tbody></table>
+<p>第二行能解释一个常见误判：关掉内层重试以后，故障注入测试反而失败。原来的测试实际上允许了更多次发送。比较重试策略时，先让双方得到相同的<strong>总发送预算</strong>。</p>
+<p>再做一个对照：试试 <a href="/lab/retry-budget/?lab=systems&v=2.2.1#play">2 × 3</a> 和 <a href="/lab/retry-budget/?lab=systems&v=3.1.1#play">3 × 2</a>。两者上限都是 6，第 5 次都成功。前者应用只经历一次 <code>RateLimitError</code>，后者经历两次。若熔断器只围在 <code>messages.create()</code> 外面，它看到的故障样本也不同。</p>
+<h2 id="给原来的例子做一次最小修正"><a href="#给原来的例子做一次最小修正" class="headerlink" title="给原来的例子做一次最小修正"></a>给原来的例子做一次最小修正</h2><p>若需求是「一轮推理最多交给传输层四次」，最简单的实现是让 SDK 单独管理这四次机会：</p>
+<pre><code class="hljs python"><span class="hljs-keyword">import</span> anthropic
+
+client = anthropic.Anthropic(max_retries=<span class="hljs-number">3</span>, timeout=<span class="hljs-number">15.0</span>)
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">ask</span>(<span class="hljs-params">model, messages</span>):
+    <span class="hljs-keyword">return</span> client.messages.create(model=model, max_tokens=<span class="hljs-number">512</span>, messages=messages)</code></pre>
+
+<p>这个例子里没有应用循环。<code>timeout=15.0</code> 约束底层请求的超时行为，无法保证包含退避和多次发送的整项任务在 15 秒内返回。若要跨模型、工具和队列统一控制，应用更适合接管预算，显式设 <code>max_retries=0</code>。</p>
+<p>我会在任务上存一份到期时间和剩余发送次数。每次发起调用前检查两者，退避时遵循服务端的等待提示；如果等待后已经来不及完成，就返回可恢复状态，避免再发一轮。队列重投要读回这份记录。若每次重投都重新得到四次机会，原来的上限只在单次消费内有效。</p>
+<p>有两件事值得单独记日志：</p>
+<ul>
+<li><strong>调用方</strong>：任务号、业务尝试序号、剩余期限、最终异常。用于解释用户等了多久。</li>
+<li><strong>传输层</strong>：同一任务号、发送序号、状态码、服务端请求 ID（如果有）。用于区分 SDK 内部消化的限流和应用看见的失败。请求正文和密钥不进入这份日志。</li>
+</ul>
+<h2 id="下载原始轨迹"><a href="#下载原始轨迹" class="headerlink" title="下载原始轨迹"></a>下载原始轨迹</h2><p>下载 <a href="/lab/files/retries.py">retries.py</a>，用 <a target="_blank" rel="noopener" href="https://docs.astral.sh/uv/">uv</a> 运行。脚本把每次 <code>messages.create()</code> 对应的传输记录放进一个子数组。默认两次重试那一组有意省略了参数，以便检测 SDK 默认值。</p>
+<pre><code class="hljs sh">uv run --python 3.12 retries.py &gt; observed.json
+python3 -c <span class="hljs-string">&#x27;import json; print([r[&quot;groups&quot;] for r in json.load(open(&quot;observed.json&quot;)) if r[&quot;attempts&quot;] == 4 and r[&quot;retries&quot;] == 2])&#x27;</span></code></pre>
+
+<pre><code class="hljs text">持续限流  [[429,429,429], [429,429,429], [429,429,429], [429,429,429]]
+中途恢复  [[429,429,429], [429,200]]</code></pre>
+
+<p><a href="/lab/files/retries.json">40 组记录</a>覆盖 1–5 次应用尝试、0–3 次 SDK 重试和两种服务行为。实验跳过实际等待，把恢复条件固定在<strong>第几次发送</strong>。真实服务通常按时间窗口恢复，因此这里不能比较退避策略的延迟或真实成功率。传输层的尝试次数也无法直接换算成计费次数。</p>
+<p>最后一个边界：如果失败发生在工具已经写入、客户端尚未拿到结果的时刻，控制次数无法决定能否重放。那需要单独回答<a href="/lab/agent-recovery/">这次写入到底提交了吗</a>。</p>
+
+      
+    
+  </div>
+  
+  
+    
+    <div class="links">
+      <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
+      
+        <a href="/systems/">继续阅读该专题 →</a>
+      
+    </div>
+  
+  
+  <footer class="post-footer">
+    <div class="post-tags">
+      
+        <a href="/tags/LLM/">#LLM</a>
+      
+        <a href="/tags/Python/">#Python</a>
+      
+        <a href="/tags/%E9%87%8D%E8%AF%95/">#重试</a>
+      
+        <a href="/tags/%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7/">#可观测性</a>
+      
+    </div>
+  </footer>
+  
+</article>
+
+      
+      <!-- 上一篇/下一篇導航 -->
+      <nav class="post-nav">
+        
+          <a href="/lab/agent-steps/" class="prev">
+            ← Agent 只走两步，为什么查了六次？读 smolagents 的执行循环
+          </a>
+        
+        
+          <a href="/lab/retrieval-evidence/" class="next">
+            Hit@2 全部命中，答案却缺一半：一次 RAG 检索反例 →
+          </a>
+        
+      </nav>
+    </div>
+  </main>
+  
+  <footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/archives/">全部文章</a>
+    <a href="/series/">专题路线</a>
+    <a href="/projects/">开源项目</a>
+    <a href="/ai-learning/">AI 学习</a>
+    <a href="/interview/">AI 面试</a>
+    <a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub ↗</a>
+    <a href="/atom.xml">RSS ↗</a>
+  </div>
+</footer>
+
+</body>
+</html>

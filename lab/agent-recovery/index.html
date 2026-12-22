@@ -14,8 +14,8 @@
   <link rel="canonical" href="https://dochaoing.github.io/lab/agent-recovery/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg">
-  <link rel="stylesheet" href="/css/lab.css">
-  <script defer src="/js/lab.js"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=4">
+  <script defer src="/js/lab.js?v=4"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
@@ -24,17 +24,27 @@
     <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
     <nav aria-label="主导航">
       
-        <a href="/#experiment">实验室</a>
+        
+        <a href="/agent/" >Agent</a>
       
-        <a href="/archives/">文章</a>
+        
+        <a href="/systems/" >Systems</a>
       
-        <a href="/projects/">项目</a>
+        
+        <a href="/retrieval/" >Retrieval</a>
       
-        <a href="/about.html">关于</a>
+        
+        <a href="/inference/" >Inference</a>
+      
+        
+        <a href="/lab/" >Lab</a>
+      
+        
+        <a href="/about.html" >关于</a>
       
     </nav>
     <div class="actions">
-      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/dochaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/DoChaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
       <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
     </div>
   </div>
@@ -43,7 +53,8 @@
   
   <main class="site-main">
     <div class="container">
-      <article class="post hover-lift">
+      
+<article class="post hover-lift">
   <header class="post-header">
     <h1 class="post-title">
       
@@ -59,6 +70,9 @@
         
           <a href="/categories/%E6%95%85%E9%9A%9C%E5%AE%9E%E9%AA%8C/">故障实验</a>
         
+      
+      
+        · <a href="/systems/">AI 系统架构 ↗</a>
       
     </div>
   </header>
@@ -132,6 +146,28 @@
 <p>这里有个容易误读的数字：退出 72 后，按原键恢复的 <code>attempts</code> 也是 2。计数器在调用前就增加了，工具实际只执行了一次。如果把它当成远端请求量，监控也会出错。</p>
 <h2 id="一次提交，要留下两样东西"><a href="#一次提交，要留下两样东西" class="headerlink" title="一次提交，要留下两样东西"></a>一次提交，要留下两样东西</h2><p>我的执行器只接受 <code>create_ticket</code> 和 <code>title</code>。租户来自应用上下文，操作 ID 来自一次已经确认并持久化的请求。模型的调用 ID 可以变，恢复时读取保存过的操作和参数。</p>
 <p>工单库用 <code>UNIQUE(tenant, op)</code> 约束操作。第一次建单时，工单号与操作键写在同一行。后续相同请求读回原工单号；同键换了标题则拒绝。把写入结果和去重记录拆成两次提交，就会在工具内部重新引入同样的故障窗口。</p>
+<h2 id="八个进程只建了一张单，谁拦住了重复调用？"><a href="#八个进程只建了一张单，谁拦住了重复调用？" class="headerlink" title="八个进程只建了一张单，谁拦住了重复调用？"></a>八个进程只建了一张单，谁拦住了重复调用？</h2><p>我用同一存储目录启动八个子进程竞争一个操作，又关掉工具端的幂等键做了对照。每个格子使用独立的新目录，分别统计所有进程结束后工具库里的行数。</p>
+<table>
+<thead>
+<tr>
+<th>起点</th>
+<th align="right">按原键重放</th>
+<th align="right">无键重放</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>八个进程首次 <code>start</code></td>
+<td align="right">1</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td>先让一个进程在提交后退出（73），再同时 <code>resume</code></td>
+<td align="right">1</td>
+<td align="right">2</td>
+</tr>
+</tbody></table>
+<p>第一行即使拿掉幂等键也通过了。<a target="_blank" rel="noopener" href="https://github.com/DoChaoing/agent-recovery/blob/a6c42da/recovery.py">执行器</a>用 <code>flock</code> 串行化同目录的请求。先获得锁的进程写下 <code>done</code>，其余进程进来就能读到结果。第二行里，先前进程已经退出，锁释放了，执行器看到的却是 <code>dispatching</code>。第一个恢复进程就可能重建工单。后面七个读到的是第二张工单的编号。</p>
+<p>因此我会保留两个断言：检查同目录竞争时返回值是否一致，也要检查提交后崩溃时工具库有没有多一行。第一个断言单独通过，无法说明工具端的键生效了。</p>
 <h2 id="自己切断一次进程"><a href="#自己切断一次进程" class="headerlink" title="自己切断一次进程"></a>自己切断一次进程</h2><pre><code class="hljs sh">git <span class="hljs-built_in">clone</span> https://github.com/DoChaoing/agent-recovery.git
 <span class="hljs-built_in">cd</span> agent-recovery
 python3 demo.py
@@ -166,7 +202,9 @@ python3 recovery.py resume --op order-17</code></pre>
     
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
-      <a href="/#agent-recovery">查看实验回放 →</a>
+      
+        <a href="/#agent-recovery">查看实验 →</a>
+      
     </div>
   
   
@@ -190,6 +228,10 @@ python3 recovery.py resume --op order-17</code></pre>
       <!-- 上一篇/下一篇導航 -->
       <nav class="post-nav">
         
+          <a href="/lab/kv-budget/" class="prev">
+            ← 8 GiB 的 KV Cache 能撑几路对话？从一个 token 算到一页
+          </a>
+        
         
           <a href="/lab/pulsar-ack/" class="next">
             工单已提交，Pulsar 消费者在 ACK 前退出：为什么只按消息 ID 去重还会多一张？ →
@@ -202,9 +244,12 @@ python3 recovery.py resume --op order-17</code></pre>
   <footer class="foot">
   <div class="wrap">
     <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/archives/">全部文章</a>
+    <a href="/series/">专题路线</a>
+    <a href="/projects/">开源项目</a>
     <a href="/ai-learning/">AI 学习</a>
     <a href="/interview/">AI 面试</a>
-    <a target="_blank" rel="noopener" href="https://github.com/dochaoing">GitHub ↗</a>
+    <a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub ↗</a>
     <a href="/atom.xml">RSS ↗</a>
   </div>
 </footer>

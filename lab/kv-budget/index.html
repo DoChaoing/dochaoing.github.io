@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>8 GiB 的 KV Cache 能撑几路对话？从一个 token 算到一页 · Chao Lab</title>
+  <meta name="description" content="用 Llama 3.1 8B 的结构参数推导每 token 128 KiB，再用 NumPy 对照一个容易写错的缓存注意力掩码。">
+  <meta property="og:title" content="8 GiB 的 KV Cache 能撑几路对话？从一个 token 算到一页 · Chao Lab">
+  <meta property="og:description" content="用 Llama 3.1 8B 的结构参数推导每 token 128 KiB，再用 NumPy 对照一个容易写错的缓存注意力掩码。">
+  <meta name="theme-color" content="#0c0d0f">
+  <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://dochaoing.github.io/lab/kv-budget/">
+  <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/css/lab.css?v=4">
+  <script defer src="/js/lab.js?v=4"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body class="post-page">
+  <header class="mast">
+  <div class="wrap">
+    <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
+    <nav aria-label="主导航">
+      
+        
+        <a href="/agent/" >Agent</a>
+      
+        
+        <a href="/systems/" >Systems</a>
+      
+        
+        <a href="/retrieval/" >Retrieval</a>
+      
+        
+        <a href="/inference/" aria-current="page">Inference</a>
+      
+        
+        <a href="/lab/" >Lab</a>
+      
+        
+        <a href="/about.html" >关于</a>
+      
+    </nav>
+    <div class="actions">
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/DoChaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
+    </div>
+  </div>
+</header>
+
+  
+  <main class="site-main">
+    <div class="container">
+      
+<article class="post hover-lift">
+  <header class="post-header">
+    <h1 class="post-title">
+      
+        <a href="/lab/kv-budget/">8 GiB 的 KV Cache 能撑几路对话？从一个 token 算到一页</a>
+      
+    </h1>
+    <div class="post-meta">
+      <time datetime="2026-12-22T01:45:00.000Z">
+        2026-12-22
+      </time>
+      
+        <span class="separator">•</span>
+        
+          <a href="/categories/%E6%8E%A8%E7%90%86%E5%AE%9E%E9%AA%8C/">推理实验</a>
+        
+      
+      
+        · <a href="/inference/">大模型推理 ↗</a>
+      
+    </div>
+  </header>
+  
+  <div class="post-content">
+    
+      
+        <p>假设权重、工作区和安全余量都已扣除，剩下 <strong>8 GiB 专门给 KV Cache</strong>。每条请求都要保留 8192 个 token。用 32 个注意力头代入公式，算出来只能接两路。看了一眼配置里的 <code>num_key_value_heads</code>，答案变成八路。</p>
+<p>先在下面把 KV 头数从 8 改成 32。模型层数、每头维度和缓存精度都保持不变。</p>
+
+        
+<section class="bench inline-bench" id="play" aria-label="交互实验" data-selected="inference">
+  <div class="bench-head">
+    <h2>动手验证</h2>
+    
+    <span class="progress" hidden></span>
+  </div>
+  
+  <div id="case-inference" class="case" data-case="inference">
+    <div class="copy">
+      <div class="eyebrow">LAB 007 <b>/</b> 大模型推理</div>
+      
+      <p>保持 32 层、每头 128 维、BF16 不变。切换假设的模型结构，估算不同上下文长度下的缓存需求。</p>
+      <div class="goal" hidden>
+        <div role="group" aria-label="挑战难度">
+          <button type="button" data-level="0" data-task="8 路并发，每路 8K token，恰好占用 8 GiB。">挑战</button>
+          <button type="button" data-level="1" data-task="16 路并发，每路 32K token，仍然不超预算。">进阶</button>
+        </div>
+        <span></span>
+      </div>
+      <div class="links">
+        
+        <a href="/lab/files/bench.js" download>下载源码 <span>↓</span></a>
+      </div>
+    </div>
+    <div class="console" hidden>
+      <div class="console-bar"><small>KV Cache / 理论估算</small><button type="button" class="reset">重置</button><button type="button" class="share">复制参数链接</button></div>
+      <div class="inputs"></div>
+      <div class="viz"></div>
+      <div class="result-text" role="status"></div>
+      <details class="compare"><summary>查看对照</summary><div></div></details>
+    </div>
+  </div>
+  
+  <noscript>交互计算需要启用 JavaScript。实验笔记中保留了对照表和复现命令。</noscript>
+</section>
+<script defer src="/lab/files/bench.js?v=1"></script>
+<script defer src="/js/play.js?v=1"></script>
+
+        
+
+<h2 id="算错四倍的那个维度"><a href="#算错四倍的那个维度" class="headerlink" title="算错四倍的那个维度"></a>算错四倍的那个维度</h2><p>以 <a target="_blank" rel="noopener" href="https://huggingface.co/NousResearch/Meta-Llama-3.1-8B/blob/1f47e50cdbe801ad8a5174156ec3a0655108fb9f/config.json">Llama 3.1 8B 的公开配置副本</a>为例，32 层，隐藏维度 4096，32 个 Query 头，8 个 KV 头。这里每头维度为 <code>4096 / 32 = 128</code>。缓存按 BF16 计算，每个元素 2 字节。</p>
+<p>在一层注意力里，新 token 生成自己的 Query，用它和历史 Key 算权重，再加权读取 Value。下一步会产生新的 Query。需要跨步保存的历史张量是 K 和 V。</p>
+<pre><code class="hljs text">单层 K 或 V 的逻辑形状：[序列长度, KV 头数, 每头维度]
+每 token 跨层缓存 = 2 × 32 × 8 × 128 × 2 字节
+                  = 131072 字节 = 128 KiB
+每条 8K 序列      = 8192 × 128 KiB = 1 GiB</code></pre>
+
+<p>分组查询注意力（GQA）在这里让每四个 Query 头共用一组 Key 和 Value。用 32 代替 8，相当于按每个 Query 头独享一组 KV 来预算。下面把这一处变量单独拿出来比较：</p>
+<table>
+<thead>
+<tr>
+<th>假设结构</th>
+<th align="right">KV 头数</th>
+<th align="right">每 token</th>
+<th align="right">单路 8K</th>
+<th align="right">8 GiB 的容量上限</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MHA</td>
+<td align="right">32</td>
+<td align="right">512 KiB</td>
+<td align="right">4 GiB</td>
+<td align="right">2 路</td>
+</tr>
+<tr>
+<td>GQA</td>
+<td align="right">8</td>
+<td align="right">128 KiB</td>
+<td align="right">1 GiB</td>
+<td align="right">8 路</td>
+</tr>
+<tr>
+<td>MQA</td>
+<td align="right">1</td>
+<td align="right">16 KiB</td>
+<td align="right">128 MiB</td>
+<td align="right">64 路</td>
+</tr>
+</tbody></table>
+<p>只有中间一行来自上面的模型结构。其余两行是反事实计算。切换头数意味着改变模型结构，不能在部署参数里随意改写已有权重的头数。</p>
+<h2 id="多生成一个-token，要再分配多少？"><a href="#多生成一个-token，要再分配多少？" class="headerlink" title="多生成一个 token，要再分配多少？"></a>多生成一个 token，要再分配多少？</h2><p>假设引擎按每页 16 个 token 分配，每条序列独占自己的页面。8192 恰好填满 512 页。第 8193 个 token 的有效数据只有 128 KiB，新页却要占 <strong>2 MiB</strong>。如果八路已经各占 1 GiB，任何一路继续增长都需要腾出空间。</p>
+<pre><code class="hljs js"><span class="hljs-keyword">const</span> b = <span class="hljs-built_in">require</span>(<span class="hljs-string">&#x27;./bench.js&#x27;</span>);
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> t <span class="hljs-keyword">of</span> [<span class="hljs-number">8191</span>, <span class="hljs-number">8192</span>, <span class="hljs-number">8193</span>]) <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(t, b.<span class="hljs-title function_">inference</span>(t, <span class="hljs-number">8</span>, <span class="hljs-number">8</span>));</code></pre>
+
+<p>下载 <a href="/lab/files/bench.js">bench.js</a>，把上面三行放进同目录下的 <code>pages.js</code>，用 <code>node pages.js</code> 运行。<code>allocated</code> 表示每路已分配的 token 槽位，<code>gib</code> 是整个批次需求。</p>
+<table>
+<thead>
+<tr>
+<th align="right">每路实际长度</th>
+<th align="right">每路已分配</th>
+<th align="right">八路需求</th>
+<th align="right">同长度容量</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">8191</td>
+<td align="right">8192</td>
+<td align="right">8 GiB</td>
+<td align="right">8 路</td>
+</tr>
+<tr>
+<td align="right">8192</td>
+<td align="right">8192</td>
+<td align="right">8 GiB</td>
+<td align="right">8 路</td>
+</tr>
+<tr>
+<td align="right">8193</td>
+<td align="right">8208</td>
+<td align="right">8.015625 GiB</td>
+<td align="right">7 路</td>
+</tr>
+</tbody></table>
+<p>这会影响准入策略。如果承诺每个 8K 输入还能继续生成 1K，就应该按 9K 留量，八路需要 9 GiB。若选择按需分配，就要预先决定缓存紧张时谁等待、谁被抢占，以及恢复时是否愿意付出重算代价。</p>
+<h2 id="缓存大小算对了，输出也可能错"><a href="#缓存大小算对了，输出也可能错" class="headerlink" title="缓存大小算对了，输出也可能错"></a>缓存大小算对了，输出也可能错</h2><p>我另外做了一个 CPU 数值对照。给单层 GQA 固定 9 个位置的 Q、K、V，先整段做因果注意力，再把前几个位置视为已缓存，只算后缀。正确实现的后缀输出应与整段计算对应的行一致。</p>
+<p>最容易漏掉的是<strong>新 Query 在原序列里的位置</strong>。假设已有三个位置，再送入两个 token。掩码的行是新 Query，列是所有 Key，1 表示可见：</p>
+<pre><code class="hljs text">               K0 K1 K2 K3 K4
+正确  Q3        1  1  1  1  0
+      Q4        1  1  1  1  1
+
+漏掉偏移  Q3    1  0  0  0  0
+          Q4    1  1  0  0  0</code></pre>
+
+<pre><code class="hljs python">allowed = np.arange(<span class="hljs-built_in">len</span>(k))[<span class="hljs-literal">None</span>, :] &lt;= offset + np.arange(<span class="hljs-built_in">len</span>(q))[:, <span class="hljs-literal">None</span>]</code></pre>
+
+<p>下载 <a href="/lab/files/kv_check.py">kv_check.py</a>，用 <a target="_blank" rel="noopener" href="https://docs.astral.sh/uv/">uv</a> 执行：</p>
+<pre><code class="hljs sh">uv run --python 3.12 kv_check.py</code></pre>
+
+<p>本地运行用 NumPy 2.2.6、随机种子 42、8 个 Query 头、2 个 KV 头和 16 维向量。前缀从 1 到 8，八组正确掩码都通过 <code>atol=1e-12, rtol=0</code> 的断言。故意把偏移清零后，部分结果如下：</p>
+<table>
+<thead>
+<tr>
+<th align="right">缓存前缀</th>
+<th align="right">新输入</th>
+<th align="right">错误掩码的最大绝对误差</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">1</td>
+<td align="right">8</td>
+<td align="right">2.650788</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td align="right">6</td>
+<td align="right">2.885715</td>
+</tr>
+<tr>
+<td align="right">8</td>
+<td align="right">1</td>
+<td align="right">3.141074</td>
+</tr>
+</tbody></table>
+<p>最后一行很直观：第九个 token 本来能看见所有位置，错误掩码却只放行了第一个。测试恰好能抓住只在增量解码路径出现的差异。</p>
+<p>这里用 float64 隔离数值舍入的影响，单层 K、V 共 <code>2 × 9 × 2 × 16 × 8 = 4608</code> 字节。脚本直接提供投影后的张量，省略了权重、位置编码和实际缓存分配器，计算时临时展开共享头，展开副本不计入持久缓存。</p>
+<h2 id="上线前还差哪些数据"><a href="#上线前还差哪些数据" class="headerlink" title="上线前还差哪些数据"></a>上线前还差哪些数据</h2><p>以上容量模型假设所有层保留完整历史、没有共享前缀、没有张量并行复制和额外元数据。滑动窗口、量化缓存、混合架构都要改公式。8 GiB 也只是专用预算，整卡显存还要扣除权重和运行时开销。</p>
+<p>要把容量上限变成服务并发，下一步应在同一模型和硬件上记录输入、输出长度分布，逐级提高并发，同时观察可用缓存块、抢占次数、首 token 延迟和生成间隔。即使没有耗尽显存，延迟也可能已越过服务目标。本文没有测 GPU 吞吐或延迟。</p>
+<p>延伸阅读：<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2305.13245">GQA 论文</a> · <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2309.06180">PagedAttention 论文</a> · <a href="/2026/08/28/2026-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%80%A7%E8%83%BD%E8%B0%83%E4%BC%98/">在 Mac 上建立推理基线</a></p>
+
+      
+    
+  </div>
+  
+  
+    
+    <div class="links">
+      <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
+      
+        <a href="/inference/">继续阅读该专题 →</a>
+      
+    </div>
+  
+  
+  <footer class="post-footer">
+    <div class="post-tags">
+      
+        <a href="/tags/KV-Cache/">#KV Cache</a>
+      
+        <a href="/tags/GQA/">#GQA</a>
+      
+        <a href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86/">#大模型推理</a>
+      
+    </div>
+  </footer>
+  
+</article>
+
+      
+      <!-- 上一篇/下一篇導航 -->
+      <nav class="post-nav">
+        
+          <a href="/lab/retrieval-evidence/" class="prev">
+            ← Hit@2 全部命中，答案却缺一半：一次 RAG 检索反例
+          </a>
+        
+        
+          <a href="/lab/agent-recovery/" class="next">
+            Agent 重启后，日志里那次工具调用到底执行了吗？ →
+          </a>
+        
+      </nav>
+    </div>
+  </main>
+  
+  <footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/archives/">全部文章</a>
+    <a href="/series/">专题路线</a>
+    <a href="/projects/">开源项目</a>
+    <a href="/ai-learning/">AI 学习</a>
+    <a href="/interview/">AI 面试</a>
+    <a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub ↗</a>
+    <a href="/atom.xml">RSS ↗</a>
+  </div>
+</footer>
+
+</body>
+</html>

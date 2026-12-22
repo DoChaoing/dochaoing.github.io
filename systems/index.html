@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Systems · AI 系统架构 · Chao Lab</title>
+  <meta name="description" content="追踪一次模型请求、一笔用户确认和一条消息，定位重试、丢失与重复执行。">
+  <meta property="og:title" content="Systems · AI 系统架构 · Chao Lab">
+  <meta property="og:description" content="追踪一次模型请求、一笔用户确认和一条消息，定位重试、丢失与重复执行。">
+  <meta name="theme-color" content="#0c0d0f">
+  <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://dochaoing.github.io/systems/">
+  <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/css/lab.css?v=4">
+  <script defer src="/js/lab.js?v=4"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <header class="mast">
+  <div class="wrap">
+    <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
+    <nav aria-label="主导航">
+      
+        
+        <a href="/agent/" >Agent</a>
+      
+        
+        <a href="/systems/" aria-current="page">Systems</a>
+      
+        
+        <a href="/retrieval/" >Retrieval</a>
+      
+        
+        <a href="/inference/" >Inference</a>
+      
+        
+        <a href="/lab/" >Lab</a>
+      
+        
+        <a href="/about.html" >关于</a>
+      
+    </nav>
+    <div class="actions">
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/DoChaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
+    </div>
+  </div>
+</header>
+
+  
+  <main class="wrap home">
+    <header class="track-head">
+      <div class="eyebrow">SYSTEMS / 调用预算、持久化执行、故障恢复与一致性</div>
+      <h1>AI 系统架构<span>.</span></h1>
+      <p>从调用方一路追到数据库，遇到超时就停下来：哪一方知道结果，哪一方有权重试？Spring 和 Pulsar 在这里各承担一段可以单独验证的工作。</p>
+
+    </header>
+    
+<section class="bench " id="play" aria-label="交互实验" data-selected="systems">
+  <div class="bench-head">
+    <h2>实验台</h2>
+    
+    <span class="progress" hidden></span>
+  </div>
+  
+  <div id="case-systems" class="case" data-case="systems">
+    <div class="copy">
+      <div class="eyebrow">LAB 005 <b>/</b> AI 系统架构</div>
+      <h3><a href="/lab/retry-budget/">写了四次尝试，怎么发出了十二次请求？</a></h3>
+      <p>每次业务调用都有自己的 SDK 重试。让服务在第 5 次恢复，再看一次成功背后发了多少请求。</p>
+      <div class="goal" hidden>
+        <div role="group" aria-label="挑战难度">
+          <button type="button" data-level="0" data-task="让第 5 次请求成功，且最坏情况也只发 5 次。">挑战</button>
+          <button type="button" data-level="1" data-task="让第 5 次请求成功，业务实际调用 2 轮，最坏发 6 次。">进阶</button>
+        </div>
+        <span></span>
+      </div>
+      <div class="links">
+        <a href="/lab/retry-budget/">读实验笔记 <span>→</span></a>
+        <a href="/lab/files/retries.py" download>下载源码 <span>↓</span></a>
+      </div>
+    </div>
+    <div class="console" hidden>
+      <div class="console-bar"><small>Anthropic SDK / 模拟 429</small><button type="button" class="reset">重置</button><button type="button" class="share">复制参数链接</button></div>
+      <div class="inputs"></div>
+      <div class="viz"></div>
+      <div class="result-text" role="status"></div>
+      <details class="compare"><summary>查看对照</summary><div></div></details>
+    </div>
+  </div>
+  
+  <noscript>交互计算需要启用 JavaScript。实验笔记中保留了对照表和复现命令。</noscript>
+</section>
+<script defer src="/lab/files/bench.js?v=1"></script>
+<script defer src="/js/play.js?v=1"></script>
+
+    
+      <section id="notes">
+        <div class="section-title"><h2>阅读路线</h2><small>SYSTEMS</small><a href="/archives/">文章归档 →</a></div>
+        
+          <a class="route-item" href="/lab/retry-budget/"><small>01</small><div><strong>四次尝试，十二次请求：在 Anthropic SDK 的传输层数一遍</strong><p>从站内的一段重试代码出发，用 MockTransport 注入 429，核对 40 组请求轨迹。一次成功也可能隐藏五次传输。</p></div><span>↗</span></a>
+        
+          <a class="route-item" href="/lab/agent-retry/"><small>02</small><div><strong>Agent 调工具超时了，工单到底建了几张？</strong><p>用四组 SQLite 对照实验和进程崩溃测试，区分一次调用、一次重试和一次新的用户意图。</p></div><span>↗</span></a>
+        
+          <a class="route-item" href="/notes/spring-agent-outbox/"><small>03</small><div><strong>Spring 事务提交了，Agent 的任务为什么还会丢？</strong><p>对比事务内发送、AFTER_COMMIT 与 Outbox，推演四个故障窗口，并给出任务表、租约和重试的设计。</p></div><span>↗</span></a>
+        
+          <a class="route-item" href="/lab/pulsar-ack/"><small>04</small><div><strong>工单已提交，Pulsar 消费者在 ACK 前退出：为什么只按消息 ID 去重还会多一张？</strong><p>消费者提交 SQLite 后未 ACK 就退出，生产者又补发同一命令。对比三组真实 Pulsar 消费记录，区分消息标识与业务意图。</p></div><span>↗</span></a>
+        
+          <a class="route-item" href="/lab/agent-recovery/"><small>05</small><div><strong>Agent 重启后，日志里那次工具调用到底执行了吗？</strong><p>在四个位置退出进程，对照 12 组恢复记录。相同的 dispatching 日志背后，工具实际写入了零张或一张工单。</p></div><span>↗</span></a>
+        
+          <a class="route-item" href="/2026/11/19/2026-LLMAPI%E5%85%A5%E9%97%A8-Messages%E4%B8%8E%E6%B5%81%E5%BC%8F%E5%93%8D%E5%BA%94/"><small>06</small><div><strong>LLM API 调用入门：messages、流式响应与错误处理</strong><p>从 messages 结构到流式响应到限流重试：调 LLM 接口和调普通 Web API 的差异，一次写清楚并给出可用的最小实现。</p></div><span>↗</span></a>
+        
+          <a class="route-item" href="/2026/08/16/2026-FastAPI-AI%E6%9C%8D%E5%8A%A1/"><small>07</small><div><strong>FastAPI 构建 AI 服务：响应模型、超时、测试一次讲清</strong><p>把模型调用封装成可测试的 FastAPI 服务，覆盖请求校验、响应模型、超时、错误映射、健康检查和 TestClient 测试。</p></div><span>↗</span></a>
+        
+          <a class="route-item" href="/2026/08/23/2026-AI%E9%9D%A2%E8%AF%95-%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/"><small>08</small><div><strong>AI 系统设计面试：如何设计一个可上线的知识库问答服务</strong><p>以企业知识库问答为例，从需求、数据、检索、模型服务、权限、缓存、可观测性和评测完成一次 AI 系统设计。</p></div><span>↗</span></a>
+        
+      </section>
+    
+    <div class="invite">
+  <div><strong>跟进下一次实验</strong><p>通过 RSS 收到完整笔记、实验记录和复现脚本。</p></div>
+  <a href="/subscribe/">订阅 Chao Lab ↗</a>
+</div>
+
+  </main>
+  <footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/archives/">全部文章</a>
+    <a href="/series/">专题路线</a>
+    <a href="/projects/">开源项目</a>
+    <a href="/ai-learning/">AI 学习</a>
+    <a href="/interview/">AI 面试</a>
+    <a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub ↗</a>
+    <a href="/atom.xml">RSS ↗</a>
+  </div>
+</footer>
+
+</body>
+</html>

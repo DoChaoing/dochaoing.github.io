@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   
   <title>你好，我是 Chao。 · Chao Lab</title>
-  <meta name="description" content="十年 Java 开发，主要做系统架构。用可复现的故障实验研究 Agent 工具调用、消息重投和进程恢复。">
+  <meta name="description" content="十年 Java 开发，主要做系统架构。目前转向 AI 系统工程，围绕智能体、系统架构、检索和推理做可复现的实验。">
   <meta property="og:title" content="你好，我是 Chao。 · Chao Lab">
-  <meta property="og:description" content="十年 Java 开发，主要做系统架构。用可复现的故障实验研究 Agent 工具调用、消息重投和进程恢复。">
+  <meta property="og:description" content="十年 Java 开发，主要做系统架构。目前转向 AI 系统工程，围绕智能体、系统架构、检索和推理做可复现的实验。">
   <meta name="theme-color" content="#0c0d0f">
   <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://dochaoing.github.io/about.html">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg">
-  <link rel="stylesheet" href="/css/lab.css">
-  <script defer src="/js/lab.js"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=4">
+  <script defer src="/js/lab.js?v=4"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body>
@@ -24,17 +24,27 @@
     <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
     <nav aria-label="主导航">
       
-        <a href="/#experiment">实验室</a>
+        
+        <a href="/agent/" >Agent</a>
       
-        <a href="/archives/">文章</a>
+        
+        <a href="/systems/" >Systems</a>
       
-        <a href="/projects/">项目</a>
+        
+        <a href="/retrieval/" >Retrieval</a>
       
-        <a href="/about.html">关于</a>
+        
+        <a href="/inference/" >Inference</a>
+      
+        
+        <a href="/lab/" >Lab</a>
+      
+        
+        <a href="/about.html" aria-current="page">关于</a>
       
     </nav>
     <div class="actions">
-      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/dochaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/DoChaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
       <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
     </div>
   </div>
@@ -46,54 +56,17 @@
       <article class="page-content">
         <h1 class="page-title">你好，我是 Chao。</h1>
         <div class="page-body">
-          <p>我写了十年 Java，主要做架构，工作中曾引入 Apache Pulsar 和 Spring 生态的组件。现在转向 AI 工程，最感兴趣的是那些只有在系统出错时才会浮现的问题。</p>
-<p>以前处理消息重投，要判断一条消息是不是已经消费过。今天让 Agent 创建工单，同一个问题换了个样子：模型重新规划后，连调用 ID 都变了。应该由谁来判断这是一次重试？</p>
-<p>我在 <a href="/lab/agent-retry/">LAB 001</a> 用 SQLite 拆解了这个问题。<a href="/lab/pulsar-ack/">LAB 002</a> 在 Pulsar 上复现了消费者提交后退出。<a href="/lab/agent-recovery/">LAB 003</a> 把工具与执行器的状态分开保存，观察重启后还能知道什么。</p>
-<p>可以先<a href="/#agent-recovery">切换故障点</a>，再下载 <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/agent-recovery">Agent Recovery</a>，亲手让进程退出一次。</p>
-<p><a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub · DoChaoing</a> · <a href="/subscribe/">订阅实验与文章</a></p>
-<h2 id="关于-Chao-Lab"><a href="#关于-Chao-Lab" class="headerlink" title="关于 Chao Lab"></a>关于 Chao Lab</h2><p>这里收录我的 AI 工程笔记和故障实验。</p>
-<p>核心方向是：<strong>从开源项目出发，把大模型技术做成可以运行、评测和部署的工程系统。</strong></p>
-<p>这里不会把名词整理、框架安装或成功截图直接当成学习成果。文章会尽量交代环境、代码、验收方式、失败情况和已知限制。</p>
-<p>当前主线是：</p>
-<pre><code class="hljs text">模型原理
-  -&gt; 小模型训练
-  -&gt; 结构化 AI 应用
-  -&gt; RAG / Agent
-  -&gt; 推理与部署</code></pre>
-
-<h2 id="四条内容主线"><a href="#四条内容主线" class="headerlink" title="四条内容主线"></a>四条内容主线</h2><table>
-<thead>
-<tr>
-<th align="left">方向</th>
-<th align="left">说明</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="left">AI 工程入门</td>
-<td align="left">从 Python 脚本到结构化、可测试的 AI 服务</td>
-</tr>
-<tr>
-<td align="left">可靠 RAG</td>
-<td align="left">检索、重排序、引用溯源、评测与部署</td>
-</tr>
-<tr>
-<td align="left">可控 Agent</td>
-<td align="left">工具调用、权限、超时、重试与可观测性</td>
-</tr>
-<tr>
-<td align="left">推理部署</td>
-<td align="left">KV cache、量化、吞吐、延迟与压测</td>
-</tr>
-</tbody></table>
-<h2 id="目标"><a href="#目标" class="headerlink" title="目标"></a>目标</h2><p>本站希望帮助读者完成三件事：</p>
-<ol>
-<li>根据目标选择应用、模型或基础设施方向；</li>
-<li>完成一个能运行、能解释、能验证的成果；</li>
-<li>通过代码、数据和复盘逐步建立可靠的工程判断。</li>
-</ol>
-<h2 id="内容标准"><a href="#内容标准" class="headerlink" title="内容标准"></a>内容标准</h2><p>一篇完整的实践文章应尽量包含：问题、运行效果、环境、最小实现、核心原理、测试结果、失败情况、改进方向和源码。</p>
-<p>如果内容尚未完成验证，会明确标记为“规划中”或“建设中”，不把计划写成已经完成的成果。</p>
-<p>入口：<a href="/ai-learning/">AI 学习</a> · <a href="/projects/">AI 项目实战</a> · <a href="/interview/">AI 面试</a></p>
+          <p>我写了十年 Java，主要做系统架构，曾在团队引入 Apache Pulsar 和 Spring 生态的组件。现在转向 AI 系统工程。</p>
+<p>过去遇到消息重投，我会先找消息 ID。后来研究 Agent，碰到了一个熟悉又陌生的问题：模型第一次建单超时，重新规划后换了调用 ID。用户接着又说「再建一张一样的」。如果只看参数，三次调用完全相同；如果只看 ID，三次又全都不同。</p>
+<p>我写了一个<a href="/lab/agent-retry/">只有三次调用的实验</a>。后来发现，即使最后正好建了两张单，也可能同时发生一次重复建单和一次漏单。从那以后，我会把每一步的返回值也留下来。</p>
+<h2 id="我在研究什么"><a href="#我在研究什么" class="headerlink" title="我在研究什么"></a>我在研究什么</h2><ul>
+<li><a href="/agent/">智能体工程</a>：执行器如何把一条模型消息拆成多次工具调用？步数耗尽以后，用户拿到的回答从哪来？</li>
+<li><a href="/systems/">AI 系统架构</a>：当工具、执行器和消息队列各自保存一部分状态，谁有足够的证据决定重试？</li>
+<li><a href="/retrieval/">检索与知识工程</a>：怎样找出平均命中率背后丢失的那条证据？</li>
+<li><a href="/inference/">大模型推理</a>：一个 token 会留下多少缓存？增量计算与整段计算何时一致？</li>
+</ul>
+<h2 id="怎么读-Chao-Lab"><a href="#怎么读-Chao-Lab" class="headerlink" title="怎么读 Chao Lab"></a>怎么读 Chao Lab</h2><p>可以先<a href="/lab/">改一组参数</a>，再沿着文章里的源码行号和复现命令往下看。我会注明哪些记录来自真实框架或进程，哪些响应由脚本提供，哪些数字只在指定假设下成立。</p>
+<p><a href="/projects/">开源项目和实验数据</a> · <a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub &#x2F; DoChaoing</a> · <a href="/subscribe/">订阅 Chao Lab</a></p>
 
         </div>
       </article>
@@ -103,9 +76,12 @@
   <footer class="foot">
   <div class="wrap">
     <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/archives/">全部文章</a>
+    <a href="/series/">专题路线</a>
+    <a href="/projects/">开源项目</a>
     <a href="/ai-learning/">AI 学习</a>
     <a href="/interview/">AI 面试</a>
-    <a target="_blank" rel="noopener" href="https://github.com/dochaoing">GitHub ↗</a>
+    <a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub ↗</a>
     <a href="/atom.xml">RSS ↗</a>
   </div>
 </footer>

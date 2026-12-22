@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Agent 只走两步，为什么查了六次？读 smolagents 的执行循环 · Chao Lab</title>
+  <meta name="description" content="给 ToolCallingAgent 装两个计数器。32 组离线运行里，有两次生成和查询次数完全相同，结束状态却相反。">
+  <meta property="og:title" content="Agent 只走两步，为什么查了六次？读 smolagents 的执行循环 · Chao Lab">
+  <meta property="og:description" content="给 ToolCallingAgent 装两个计数器。32 组离线运行里，有两次生成和查询次数完全相同，结束状态却相反。">
+  <meta name="theme-color" content="#0c0d0f">
+  <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://dochaoing.github.io/lab/agent-steps/">
+  <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/css/lab.css?v=4">
+  <script defer src="/js/lab.js?v=4"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body class="post-page">
+  <header class="mast">
+  <div class="wrap">
+    <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
+    <nav aria-label="主导航">
+      
+        
+        <a href="/agent/" aria-current="page">Agent</a>
+      
+        
+        <a href="/systems/" >Systems</a>
+      
+        
+        <a href="/retrieval/" >Retrieval</a>
+      
+        
+        <a href="/inference/" >Inference</a>
+      
+        
+        <a href="/lab/" >Lab</a>
+      
+        
+        <a href="/about.html" >关于</a>
+      
+    </nav>
+    <div class="actions">
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/DoChaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
+    </div>
+  </div>
+</header>
+
+  
+  <main class="site-main">
+    <div class="container">
+      
+<article class="post hover-lift">
+  <header class="post-header">
+    <h1 class="post-title">
+      
+        <a href="/lab/agent-steps/">Agent 只走两步，为什么查了六次？读 smolagents 的执行循环</a>
+      
+    </h1>
+    <div class="post-meta">
+      <time datetime="2026-12-22T01:48:00.000Z">
+        2026-12-22
+      </time>
+      
+        <span class="separator">•</span>
+        
+          <a href="/categories/%E6%BA%90%E7%A0%81%E5%AE%9E%E9%AA%8C/">源码实验</a>
+        
+      
+      
+        · <a href="/agent/">智能体工程 ↗</a>
+      
+    </div>
+  </header>
+  
+  <div class="post-content">
+    
+      
+        <p>我给 <code>ToolCallingAgent</code> 设置了 <code>max_steps=2</code>。任务结束，查表函数被调了 <strong>6 次</strong>，模型的 <code>generate()</code> 被调了 <strong>3 次</strong>，屏幕上还有一段回答。任务成功了吗？</p>
+<p>先把步数从 2 拨到 3，其他参数别动。留意最右边的橙色圆点。</p>
+
+        
+<section class="bench inline-bench" id="play" aria-label="交互实验" data-selected="agent">
+  <div class="bench-head">
+    <h2>动手验证</h2>
+    
+    <span class="progress" hidden></span>
+  </div>
+  
+  <div id="case-agent" class="case" data-case="agent">
+    <div class="copy">
+      <div class="eyebrow">LAB 004 <b>/</b> 智能体工程</div>
+      
+      <p>一轮生成可以发起多次工具调用。试着调高步数上限，观察最后一次生成的用途。</p>
+      <div class="goal" hidden>
+        <div role="group" aria-label="挑战难度">
+          <button type="button" data-level="0" data-task="正常提交答案，恰好执行 6 次查询。">挑战</button>
+          <button type="button" data-level="1" data-task="让模型生成 5 次，执行 12 次查询，最后仍未正常交卷。">进阶</button>
+        </div>
+        <span></span>
+      </div>
+      <div class="links">
+        
+        <a href="/lab/files/steps.py" download>下载源码 <span>↓</span></a>
+      </div>
+    </div>
+    <div class="console" hidden>
+      <div class="console-bar"><small>smolagents / 离线回放</small><button type="button" class="reset">重置</button><button type="button" class="share">复制参数链接</button></div>
+      <div class="inputs"></div>
+      <div class="viz"></div>
+      <div class="result-text" role="status"></div>
+      <details class="compare"><summary>查看对照</summary><div></div></details>
+    </div>
+  </div>
+  
+  <noscript>交互计算需要启用 JavaScript。实验笔记中保留了对照表和复现命令。</noscript>
+</section>
+<script defer src="/lab/files/bench.js?v=1"></script>
+<script defer src="/js/play.js?v=1"></script>
+
+        
+
+<h2 id="两次运行，只差最后一个事件"><a href="#两次运行，只差最后一个事件" class="headerlink" title="两次运行，只差最后一个事件"></a>两次运行，只差最后一个事件</h2><p>我固定了模型的行为：前两轮每轮查三条记录，第三轮调用内置的 <code>final_answer</code>。框架、工具分派和内存记录都走 smolagents 1.26.1 的实现。脚本替代模型推理，让两次运行都走到同一个分岔口。</p>
+<table>
+<thead>
+<tr>
+<th align="right">步数上限</th>
+<th>生成 1</th>
+<th>生成 2</th>
+<th>生成 3</th>
+<th><code>RunResult.state</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">2</td>
+<td>查 1-0 至 1-2</td>
+<td>查 2-0 至 2-2</td>
+<td>无工具的兜底摘要</td>
+<td><code>max_steps_error</code></td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td>查 1-0 至 1-2</td>
+<td>查 2-0 至 2-2</td>
+<td>调用 <code>final_answer</code></td>
+<td><code>success</code></td>
+</tr>
+</tbody></table>
+<p>两次都有输出，连生成次数都一样。若监控只统计「最终返回了一段文字」，第一行也会算进成功率。更隐蔽的是，第二行走了内置工具，所以这里刻意把<strong>业务查询次数</strong>和<strong>所有工具调用次数</strong>分开了。</p>
+<h2 id="沿执行路径读四处源码"><a href="#沿执行路径读四处源码" class="headerlink" title="沿执行路径读四处源码"></a>沿执行路径读四处源码</h2><p>下面的行号都固定到与本次安装包一致的提交 <code>8c31c0f</code>。</p>
+<ol>
+<li><a target="_blank" rel="noopener" href="https://github.com/huggingface/smolagents/blob/8c31c0f02d0872039df52edfb39f54badbc5a2d7/src/smolagents/agents.py#L540-L611">外层循环</a>在进入下一轮前检查 <code>step_number &lt;= max_steps</code>。每轮创建一个 <code>ActionStep</code>，无论这一轮发出几个工具请求，<code>finally</code> 只递增一次步号。</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/huggingface/smolagents/blob/8c31c0f02d0872039df52edfb39f54badbc5a2d7/src/smolagents/agents.py#L1309-L1345">ToolCallingAgent 取回一条模型消息</a>，消息里的 <code>tool_calls</code> 是列表。<a target="_blank" rel="noopener" href="https://github.com/huggingface/smolagents/blob/8c31c0f02d0872039df52edfb39f54badbc5a2d7/src/smolagents/agents.py#L1416-L1434">分派代码</a>对单调用直接执行，对多调用提交线程池。把线程数改成 1 也能依次执行完三个查询。</li>
+<li>若循环结束仍未交卷，<a target="_blank" rel="noopener" href="https://github.com/huggingface/smolagents/blob/8c31c0f02d0872039df52edfb39f54badbc5a2d7/src/smolagents/agents.py#L625-L638">超限处理</a>调用 <code>provide_final_answer</code>。它从历史构造提示，再调一次 <a target="_blank" rel="noopener" href="https://github.com/huggingface/smolagents/blob/8c31c0f02d0872039df52edfb39f54badbc5a2d7/src/smolagents/agents.py#L810-L850">model.generate(messages)</a>。这次没有传工具清单。</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/huggingface/smolagents/blob/8c31c0f02d0872039df52edfb39f54badbc5a2d7/src/smolagents/agents.py#L523-L538">run 的返回分支</a>会检查最后一条记忆中的错误。开启 <code>return_full_result=True</code>，调用方才能直接读到这里讨论的 <code>state</code>。</li>
+</ol>
+<pre><code class="hljs text">第 2 步结束，已拿到六行数据
+  ├─ 还允许走一步 → 生成工具请求 → final_answer → success
+  └─ 步数用完了   → 汇总已有历史 → 仍返回文本   → max_steps_error</code></pre>
+
+<p>这里的 <code>success</code> 只说明框架按正常路径结束。若模型提前交卷，漏查了一行，业务验收仍应失败。</p>
+<h2 id="怎么知道工具真的执行了"><a href="#怎么知道工具真的执行了" class="headerlink" title="怎么知道工具真的执行了"></a>怎么知道工具真的执行了</h2><p>只数模型输出的 <code>tool_calls</code> 会把被拒绝的调用也算进去。我在 <code>lookup()</code> 入口写入线程安全队列，运行结束后排序比对所有键。并发任务完成的先后顺序可以变化，但缺一条或重复一条都应让测试失败。</p>
+<pre><code class="hljs python">keys = <span class="hljs-built_in">sorted</span>(seen.get() <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(seen.qsize()))
+expected = [<span class="hljs-string">f&quot;<span class="hljs-subst">&#123;s&#125;</span>-<span class="hljs-subst">&#123;i&#125;</span>&quot;</span> <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, rounds + <span class="hljs-number">1</span>) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(width)]
+<span class="hljs-keyword">assert</span> keys == expected</code></pre>
+
+<p>这里在 <code>run()</code> 返回、工作线程结束后才读取队列。第二个计数器放在模拟模型的 <code>generate()</code> 入口。它记录的是框架调用模型适配器的次数；接入带重试的 HTTP 客户端后，还需要<a href="/lab/retry-budget/">第三个计数器</a>。</p>
+<h2 id="如果业务只允许四次查询"><a href="#如果业务只允许四次查询" class="headerlink" title="如果业务只允许四次查询"></a>如果业务只允许四次查询</h2><p>下一轮可能一次提出三项查询。此时已用三次，只剩一次。执行第一项再拒绝其余两项，会得到一个缺行的数据集。我会先确定业务能否接受部分结果。对需要整批比对的任务，在<strong>提交线程池之前</strong>检查整批并预留额度；拒绝就把缺口返回给规划器。</p>
+<pre><code class="hljs python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">reserve_batch</span>(<span class="hljs-params">calls, budget, lock</span>):
+    <span class="hljs-comment"># 假设工具名、参数、权限已通过检查；budget 属于同一次任务。</span>
+    cost = <span class="hljs-built_in">sum</span>(call.function.name == <span class="hljs-string">&quot;lookup&quot;</span> <span class="hljs-keyword">for</span> call <span class="hljs-keyword">in</span> calls)
+    <span class="hljs-keyword">with</span> lock:
+        <span class="hljs-keyword">if</span> cost &gt; budget[<span class="hljs-string">&quot;remaining&quot;</span>]:
+            <span class="hljs-keyword">return</span> <span class="hljs-literal">False</span>
+        budget[<span class="hljs-string">&quot;remaining&quot;</span>] -= cost
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">True</span></code></pre>
+
+<p>这是单进程的预算设计草图。跨进程要让所有执行器争用同一份原子额度；恢复时还要知道某一批是否已扣过。即便只执行了一次写工具，响应丢失后也有另一层问题：参考<a href="/lab/agent-recovery/">工具已提交，Agent 却没记住结果</a>。</p>
+<h2 id="复现与反驳"><a href="#复现与反驳" class="headerlink" title="复现与反驳"></a>复现与反驳</h2><p>下载 <a href="/lab/files/steps.py">steps.py</a>，安装 <a target="_blank" rel="noopener" href="https://docs.astral.sh/uv/">uv</a> 后执行。脚本声明了依赖，首次运行需要下载包，无需 API 密钥。</p>
+<pre><code class="hljs sh">uv run --python 3.12 steps.py &gt; observed.json
+python3 -c <span class="hljs-string">&#x27;import json; print([r for r in json.load(open(&quot;observed.json&quot;)) if r[&quot;width&quot;] == 3 and r[&quot;finish&quot;]])&#x27;</span></code></pre>
+
+<p><a href="/lab/files/steps.json">32 组原始记录</a>覆盖 4 种步数、4 种查询宽度和两种结束脚本。网页按同一规则计算，测试逐项核对记录。我又把 <code>max_tool_threads=1</code> 传给构造器重新运行，32 组的查询键集合、生成事件和结束状态均与默认配置相同。这项对照没有测耗时。</p>
+<p>本次关闭规划、流式输出和外部重试。若开启 <code>planning_interval</code>，<a target="_blank" rel="noopener" href="https://github.com/huggingface/smolagents/blob/8c31c0f02d0872039df52edfb39f54badbc5a2d7/src/smolagents/agents.py#L549-L567">规划分支</a>还会单独生成计划。因此「步数加一」只能解释这组耗尽步数的轨迹，不能拿来给任意 Agent 估算账单。</p>
+
+      
+    
+  </div>
+  
+  
+    
+    <div class="links">
+      <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
+      
+        <a href="/agent/">继续阅读该专题 →</a>
+      
+    </div>
+  
+  
+  <footer class="post-footer">
+    <div class="post-tags">
+      
+        <a href="/tags/Agent/">#Agent</a>
+      
+        <a href="/tags/Tool-Calling/">#Tool Calling</a>
+      
+        <a href="/tags/smolagents/">#smolagents</a>
+      
+    </div>
+  </footer>
+  
+</article>
+
+      
+      <!-- 上一篇/下一篇導航 -->
+      <nav class="post-nav">
+        
+        
+          <a href="/lab/retry-budget/" class="next">
+            四次尝试，十二次请求：在 Anthropic SDK 的传输层数一遍 →
+          </a>
+        
+      </nav>
+    </div>
+  </main>
+  
+  <footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/archives/">全部文章</a>
+    <a href="/series/">专题路线</a>
+    <a href="/projects/">开源项目</a>
+    <a href="/ai-learning/">AI 学习</a>
+    <a href="/interview/">AI 面试</a>
+    <a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub ↗</a>
+    <a href="/atom.xml">RSS ↗</a>
+  </div>
+</footer>
+
+</body>
+</html>

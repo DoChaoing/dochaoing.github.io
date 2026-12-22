@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Hit@2 全部命中，答案却缺一半：一次 RAG 检索反例 · Chao Lab</title>
+  <meta name="description" content="10 个片段、4 道双证据题。按来源去重救回一道题，又损失另一道题，连平均覆盖率都没有变化。">
+  <meta property="og:title" content="Hit@2 全部命中，答案却缺一半：一次 RAG 检索反例 · Chao Lab">
+  <meta property="og:description" content="10 个片段、4 道双证据题。按来源去重救回一道题，又损失另一道题，连平均覆盖率都没有变化。">
+  <meta name="theme-color" content="#0c0d0f">
+  <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://dochaoing.github.io/lab/retrieval-evidence/">
+  <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/css/lab.css?v=4">
+  <script defer src="/js/lab.js?v=4"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body class="post-page">
+  <header class="mast">
+  <div class="wrap">
+    <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
+    <nav aria-label="主导航">
+      
+        
+        <a href="/agent/" >Agent</a>
+      
+        
+        <a href="/systems/" >Systems</a>
+      
+        
+        <a href="/retrieval/" aria-current="page">Retrieval</a>
+      
+        
+        <a href="/inference/" >Inference</a>
+      
+        
+        <a href="/lab/" >Lab</a>
+      
+        
+        <a href="/about.html" >关于</a>
+      
+    </nav>
+    <div class="actions">
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/DoChaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
+    </div>
+  </div>
+</header>
+
+  
+  <main class="site-main">
+    <div class="container">
+      
+<article class="post hover-lift">
+  <header class="post-header">
+    <h1 class="post-title">
+      
+        <a href="/lab/retrieval-evidence/">Hit@2 全部命中，答案却缺一半：一次 RAG 检索反例</a>
+      
+    </h1>
+    <div class="post-meta">
+      <time datetime="2026-12-22T01:46:00.000Z">
+        2026-12-22
+      </time>
+      
+        <span class="separator">•</span>
+        
+          <a href="/categories/%E6%A3%80%E7%B4%A2%E5%AE%9E%E9%AA%8C/">检索实验</a>
+        
+      
+      
+        · <a href="/retrieval/">检索与知识工程 ↗</a>
+      
+    </div>
+  </header>
+  
+  <div class="post-content">
+    
+      
+        <p>「建单超时以后，怎样才能安全重试？」检索器给了两条高分结果。第一条说沿用原操作号，第二条也说沿用原操作号。可如果工单已经落库，操作号还没写进去，下一次请求拿着原号又能查到什么？</p>
+<p>我把这个问题缩成十个片段。先保持 <code>Top K = 2</code>，切换「按来源去重」。当两条证据都出现后，换到「提交 ACK」这道题，看看同一条规则删掉了什么。</p>
+
+        
+<section class="bench inline-bench" id="play" aria-label="交互实验" data-selected="retrieval">
+  <div class="bench-head">
+    <h2>动手验证</h2>
+    
+    <span class="progress" hidden></span>
+  </div>
+  
+  <div id="case-retrieval" class="case" data-case="retrieval">
+    <div class="copy">
+      <div class="eyebrow">LAB 006 <b>/</b> 检索与知识工程</div>
+      
+      <p>十个片段，四道双证据题。切换按来源去重，观察同一个策略如何帮到第一题，又伤到第二题。</p>
+      <div class="goal" hidden>
+        <div role="group" aria-label="挑战难度">
+          <button type="button" data-level="0" data-task="在「超时重试」题中，用前 2 条结果找齐两条证据。">挑战</button>
+          <button type="button" data-level="1" data-task="找到一道题：即使 K 增至 3，仍只覆盖一半证据。">进阶</button>
+        </div>
+        <span></span>
+      </div>
+      <div class="links">
+        
+        <a href="/lab/files/bench.js" download>下载源码 <span>↓</span></a>
+      </div>
+    </div>
+    <div class="console" hidden>
+      <div class="console-bar"><small>BM25 / 浏览器计算</small><button type="button" class="reset">重置</button><button type="button" class="share">复制参数链接</button></div>
+      <div class="inputs"></div>
+      <div class="viz"></div>
+      <div class="result-text" role="status"></div>
+      <details class="compare"><summary>查看对照</summary><div></div></details>
+    </div>
+  </div>
+  
+  <noscript>交互计算需要启用 JavaScript。实验笔记中保留了对照表和复现命令。</noscript>
+</section>
+<script defer src="/lab/files/bench.js?v=1"></script>
+<script defer src="/js/play.js?v=1"></script>
+
+        
+
+<h2 id="先写判分规则，再看排序"><a href="#先写判分规则，再看排序" class="headerlink" title="先写判分规则，再看排序"></a>先写判分规则，再看排序</h2><p>我手工给每道题指定两个需要回答的事实。第一题要求同时指出：<strong>调用方重用原操作号</strong>，<strong>工单服务在同一事务里提交操作号和工单</strong>。A1 和 A2 都能证明第一个事实，各算一次会让重复文本抬高分数。</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>事实一</th>
+<th>事实二</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>超时重试</td>
+<td>A1 或 A2：沿用原号</td>
+<td>B1：同事务提交</td>
+</tr>
+<tr>
+<td>提交 ACK</td>
+<td>C1：提交成功再确认</td>
+<td>C2：提前确认有丢单风险</td>
+</tr>
+<tr>
+<td>租约</td>
+<td>D1：过期可重领</td>
+<td>E1：用令牌阻止旧持有者覆盖状态</td>
+</tr>
+<tr>
+<td>缓存显存</td>
+<td>F1：随序列长度增长</td>
+<td>G1：与 KV 头数有关</td>
+</tr>
+</tbody></table>
+<p><code>Hit@K</code> 只问是否找到了任一条相关证据。这里另算一个<strong>事实覆盖率</strong>：前 K 条支持的不同必需事实数，除以该题必需事实总数。标注单位是事实；常见的片段级 <code>Recall@K</code> 则以相关片段为单位。</p>
+<p>例如，第一题召回 <code>[A1, A2]</code>，按三个相关片段计算，召回率是 <code>2/3</code>；按两个必需事实计算，覆盖率只有 <code>1/2</code>。这两个值回答不同问题。</p>
+<h2 id="把第一题的分数拆开"><a href="#把第一题的分数拆开" class="headerlink" title="把第一题的分数拆开"></a>把第一题的分数拆开</h2><p>为了让排序可以复算，我固定检索词，手工用空格切词，按片段计算 BM25。查询「超时 重试」对应的正分候选只有下面三个。每个词在十个片段中都出现于三篇，<code>df=3</code>。</p>
+<table>
+<thead>
+<tr>
+<th>ID &#x2F; 来源</th>
+<th>实际分词</th>
+<th align="right">得分</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A1 &#x2F; api</td>
+<td>超时 重试 超时 重试 沿用 原 操作号</td>
+<td align="right">3.0236</td>
+</tr>
+<tr>
+<td>A2 &#x2F; api</td>
+<td>超时 重试 超时 沿用 原 操作号</td>
+<td align="right">2.7347</td>
+</tr>
+<tr>
+<td>B1 &#x2F; store</td>
+<td>超时 重试 工单 与 操作号 同事务 提交</td>
+<td align="right">2.1599</td>
+</tr>
+</tbody></table>
+<pre><code class="hljs text">idf(t) = ln(1 + (N - df(t) + 0.5) / (df(t) + 0.5))
+score  = Σ idf(t) × tf(t) × (k1 + 1)
+                     / (tf(t) + k1 × (1 - b + b × len / avgLen))</code></pre>
+
+<p>取 <code>k1=1.2</code>、<code>b=0.75</code>。A1 和 B1 一样长，但 A1 中每个查询词出现两次，B1 中各一次。词频足以改变它们的顺序，评分函数却没有变量表示「这条证据能补上前一条遗漏的条件」。</p>
+<p>基线过滤零分片段，按得分降序，同分按 ID 排。第二种策略在<strong>完整的正分候选里</strong>保留每个来源的第一条，再取前 K。若先截成两条再去重，第一题只会剩下 A1，B1 根本没有补位机会。</p>
+<h2 id="汇总指标刚好把变化抵消了"><a href="#汇总指标刚好把变化抵消了" class="headerlink" title="汇总指标刚好把变化抵消了"></a>汇总指标刚好把变化抵消了</h2><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>原始前二</th>
+<th align="right">覆盖</th>
+<th>每来源一条</th>
+<th align="right">覆盖</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>超时重试</td>
+<td>A1、A2</td>
+<td align="right">50%</td>
+<td>A1、B1</td>
+<td align="right">100%</td>
+</tr>
+<tr>
+<td>提交 ACK</td>
+<td>C1、C2</td>
+<td align="right">100%</td>
+<td>C1、B1</td>
+<td align="right">50%</td>
+</tr>
+<tr>
+<td>租约</td>
+<td>D1、E1</td>
+<td align="right">100%</td>
+<td>D1、E1</td>
+<td align="right">100%</td>
+</tr>
+<tr>
+<td>缓存显存</td>
+<td>F1、G1</td>
+<td align="right">100%</td>
+<td>F1、G1</td>
+<td align="right">100%</td>
+</tr>
+<tr>
+<td>宏平均</td>
+<td></td>
+<td align="right"><strong>87.5%</strong></td>
+<td></td>
+<td align="right"><strong>87.5%</strong></td>
+</tr>
+</tbody></table>
+<p>两种策略的平均 Hit@2 都是 100%，证据齐全的题目也都是 3&#x2F;4。只保存汇总数字，连一次退化都看不出来。</p>
+<p>第二题的两个片段来自同一篇队列说明。一个规定正常顺序，一个解释违反顺序的后果。来源相同，内容互补。再看补位的 B1：它也包含「提交」，但无法解释提前 ACK 的风险。把 K 加到 3 也救不回被来源规则过滤的 C2。</p>
+<h2 id="换掉一个假设，再跑一遍"><a href="#换掉一个假设，再跑一遍" class="headerlink" title="换掉一个假设，再跑一遍"></a>换掉一个假设，再跑一遍</h2><p>下载 <a href="/lab/files/bench.js">bench.js</a>，其中包含所有片段、查询、标注和评分函数。用 Node.js 在同一目录运行：</p>
+<pre><code class="hljs sh">node &lt;&lt;<span class="hljs-string">&#x27;JS&#x27;</span>
+const b = require(<span class="hljs-string">&#x27;./bench.js&#x27;</span>);
+<span class="hljs-keyword">for</span> (const [i, q] of b.queries.entries()) &#123;
+  <span class="hljs-keyword">for</span> (const grouped of [<span class="hljs-literal">false</span>, <span class="hljs-literal">true</span>]) &#123;
+    const r = b.retrieval(i, 2, grouped);
+    console.log(q.terms, grouped, r.rows.map(x=&gt;x.id), r.hit, r.coverage, r.missing);
+  &#125;
+&#125;
+JS</code></pre>
+
+<p>再做一次消融：把 A2 的来源从 <code>api</code> 改成 <code>mirror</code>，保持文本不变。原始排序不变，来源去重却会让两份重复内容同时进入前二。第一题会退回 50%，第二题仍是 50%，平均覆盖率降到 **75%**。一个文档镜像就足以改变这条规则的效果。</p>
+<p>如果要在知识库上试这个策略，我会先保存每道题的候选、被过滤的 ID 和缺失事实，按「同文多证据」「跨文多证据」「镜像重复」分别看增减，再比较去重粒度。标注只参与判分，不能把答案里的事实编号偷偷交给排序器。</p>
+<p>这是一组刻意构造的反例，能推翻「按来源去重总会改善覆盖」的猜想。它没有测试中文自动分词、向量检索、重排模型或生成质量。证据齐全也只意味着模型<strong>有机会</strong>答全，引用是否支持结论要另测。</p>
+<p>延伸阅读：<a target="_blank" rel="noopener" href="https://doi.org/10.1561/1500000019">BM25 与概率相关性框架</a> · <a href="/2026/08/17/2026-%E4%B8%8D%E7%94%A8LangChain%E5%AE%9E%E7%8E%B0RAG/">实现一个可评测的最小 RAG</a> · <a href="/lab/agent-retry/">工单重试的原始场景</a></p>
+
+      
+    
+  </div>
+  
+  
+    
+    <div class="links">
+      <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
+      
+        <a href="/retrieval/">继续阅读该专题 →</a>
+      
+    </div>
+  
+  
+  <footer class="post-footer">
+    <div class="post-tags">
+      
+        <a href="/tags/RAG/">#RAG</a>
+      
+        <a href="/tags/BM25/">#BM25</a>
+      
+        <a href="/tags/%E6%A3%80%E7%B4%A2%E8%AF%84%E6%B5%8B/">#检索评测</a>
+      
+    </div>
+  </footer>
+  
+</article>
+
+      
+      <!-- 上一篇/下一篇導航 -->
+      <nav class="post-nav">
+        
+          <a href="/lab/retry-budget/" class="prev">
+            ← 四次尝试，十二次请求：在 Anthropic SDK 的传输层数一遍
+          </a>
+        
+        
+          <a href="/lab/kv-budget/" class="next">
+            8 GiB 的 KV Cache 能撑几路对话？从一个 token 算到一页 →
+          </a>
+        
+      </nav>
+    </div>
+  </main>
+  
+  <footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/archives/">全部文章</a>
+    <a href="/series/">专题路线</a>
+    <a href="/projects/">开源项目</a>
+    <a href="/ai-learning/">AI 学习</a>
+    <a href="/interview/">AI 面试</a>
+    <a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub ↗</a>
+    <a href="/atom.xml">RSS ↗</a>
+  </div>
+</footer>
+
+</body>
+</html>

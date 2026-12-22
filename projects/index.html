@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   
-  <title>AI 项目实战 · Chao Lab</title>
-  <meta name="description" content="从 Python 小项目到 RAG、Agent 和推理服务的可验证 AI 工程实践。">
-  <meta property="og:title" content="AI 项目实战 · Chao Lab">
-  <meta property="og:description" content="从 Python 小项目到 RAG、Agent 和推理服务的可验证 AI 工程实践。">
+  <title>开源项目与复现脚本 · Chao Lab</title>
+  <meta name="description" content="Agent Recovery、Chao Lab 故障实验与四个 AI 系统专题的可运行脚本和原始记录。">
+  <meta property="og:title" content="开源项目与复现脚本 · Chao Lab">
+  <meta property="og:description" content="Agent Recovery、Chao Lab 故障实验与四个 AI 系统专题的可运行脚本和原始记录。">
   <meta name="theme-color" content="#0c0d0f">
   <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="canonical" href="https://dochaoing.github.io/projects/index.html">
+  <link rel="canonical" href="https://dochaoing.github.io/projects/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg">
-  <link rel="stylesheet" href="/css/lab.css">
-  <script defer src="/js/lab.js"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=4">
+  <script defer src="/js/lab.js?v=4"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body>
@@ -24,17 +24,27 @@
     <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
     <nav aria-label="主导航">
       
-        <a href="/#experiment">实验室</a>
+        
+        <a href="/agent/" >Agent</a>
       
-        <a href="/archives/">文章</a>
+        
+        <a href="/systems/" >Systems</a>
       
-        <a href="/projects/">项目</a>
+        
+        <a href="/retrieval/" >Retrieval</a>
       
-        <a href="/about.html">关于</a>
+        
+        <a href="/inference/" >Inference</a>
+      
+        
+        <a href="/lab/" >Lab</a>
+      
+        
+        <a href="/about.html" >关于</a>
       
     </nav>
     <div class="actions">
-      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/dochaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/DoChaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
       <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
     </div>
   </div>
@@ -44,9 +54,39 @@
   <main class="site-main">
     <div class="container">
       <article class="page-content">
-        <h1 class="page-title">AI 项目实战</h1>
+        <h1 class="page-title">开源项目与复现脚本</h1>
         <div class="page-body">
-          <h2 id="Agent-Recovery-·-工具调用崩溃恢复"><a href="#Agent-Recovery-·-工具调用崩溃恢复" class="headerlink" title="Agent Recovery · 工具调用崩溃恢复"></a>Agent Recovery · 工具调用崩溃恢复</h2><p>工具已写入，本地却没记下结果。用两个独立数据库复现这个故障窗口，比较 4 个进程退出点和 3 种恢复策略。Python 标准库即可运行，测试覆盖 8 个执行器竞争同一次操作。</p>
+          <h2 id="在浏览器里做实验"><a href="#在浏览器里做实验" class="headerlink" title="在浏览器里做实验"></a>在浏览器里做实验</h2><p>从<a href="/lab/">实验台</a>直接调整参数。下面列出了每个实验能独立核对的部分。</p>
+<table>
+<thead>
+<tr>
+<th>实验</th>
+<th>可下载的材料</th>
+<th>验证范围</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="/lab/agent-steps/">Agent 执行循环</a></td>
+<td><a href="/lab/files/steps.py">Python</a> · <a href="/lab/files/steps.json">32 组记录</a></td>
+<td>真实 smolagents，脚本代替模型</td>
+</tr>
+<tr>
+<td><a href="/lab/retry-budget/">SDK 重试</a></td>
+<td><a href="/lab/files/retries.py">Python</a> · <a href="/lab/files/retries.json">40 组记录</a></td>
+<td>真实 SDK，模拟 HTTP 响应</td>
+</tr>
+<tr>
+<td><a href="/lab/retrieval-evidence/">检索证据</a></td>
+<td><a href="/lab/files/bench.js">算法与语料</a></td>
+<td>BM25 排序、事实覆盖率</td>
+</tr>
+<tr>
+<td><a href="/lab/kv-budget/">KV Cache</a></td>
+<td><a href="/lab/files/bench.js">计算器</a> · <a href="/lab/files/kv_check.py">数值测试</a></td>
+<td>理论容量、单层注意力输出</td>
+</tr>
+</tbody></table>
+<h2 id="Agent-Recovery-·-工具调用崩溃恢复"><a href="#Agent-Recovery-·-工具调用崩溃恢复" class="headerlink" title="Agent Recovery · 工具调用崩溃恢复"></a>Agent Recovery · 工具调用崩溃恢复</h2><p>工具已写入，本地却没记下结果。用两个独立数据库复现这个故障窗口，比较 4 个进程退出点和 3 种恢复策略。Python 标准库即可运行，测试覆盖 8 个执行器竞争同一次操作。</p>
 <p><a target="_blank" rel="noopener" href="https://github.com/DoChaoing/agent-recovery">项目源码</a> · <a href="/#agent-recovery">切换退出点</a> · <a href="/lab/agent-recovery/">LAB 003 报告</a> · <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/agent-recovery/blob/main/results.json">12 组实测</a></p>
 <h2 id="Chao-Lab-002-·-写入成功，消息还没确认"><a href="#Chao-Lab-002-·-写入成功，消息还没确认" class="headerlink" title="Chao Lab 002 · 写入成功，消息还没确认"></a>Chao Lab 002 · 写入成功，消息还没确认</h2><p>消费者在 SQLite 提交后直接退出，另一个进程从同一订阅收取未确认消息。随后，生产者补发同一业务操作。用 9 条交付记录检查消息 ID 的去重边界。</p>
 <p><a href="/#pulsar-ack">交互回放</a> · <a href="/lab/pulsar-ack/">实验报告</a> · <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/chao-lab/tree/main/02-pulsar-ack">原始数据与源码</a></p>
@@ -62,7 +102,6 @@
 <li><a href="/2026/08/10/2026-%E4%BB%8E0%E5%88%B01%E5%AD%A6%E4%B9%A0%E5%A4%A7%E6%A8%A1%E5%9E%8B-%E5%BC%80%E6%BA%90%E8%B7%AF%E7%BA%BF%E5%9B%BE/">查看 8 周开源项目路线</a></li>
 <li><a href="/2026/08/10/2026-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%BC%98%E8%B4%A8%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%96%99%E5%BA%93/">查看配套学习资料</a></li>
 </ul>
-<p>目前这些成果属于学习设计与资料整理，还没有被包装成独立软件项目，因此不会虚构仓库、性能数据或线上 Demo。</p>
 <h2 id="AI-项目实战：7-篇核心文章"><a href="#AI-项目实战：7-篇核心文章" class="headerlink" title="AI 项目实战：7 篇核心文章"></a>AI 项目实战：7 篇核心文章</h2><ol>
 <li><a href="/2026/08/11/2026-Python%E6%96%B0%E6%89%8B%E5%8F%AF%E4%B8%8A%E6%89%8B%E7%9A%84%E5%BC%80%E6%BA%90AI%E9%A1%B9%E7%9B%AE/">Python 新手学 AI：7 个两天内能做完的开源项目</a></li>
 <li><a href="/2026/08/15/2026-Ollama-Python%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA/">Ollama + Python 实战：让本地模型稳定返回结构化 JSON</a></li>
@@ -72,24 +111,7 @@
 <li><a href="/2026/08/28/2026-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%80%A7%E8%83%BD%E8%B0%83%E4%BC%98/">Mac 本地部署大模型：从 Ollama 安装到性能调优</a></li>
 <li><a href="/2026/08/29/2026-Mac-AI%E5%9B%BE%E7%89%87%E4%B8%8E%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90/">Mac AI 图片与视频生成：用 ComfyUI 跑通第一个完整工作流</a></li>
 </ol>
-<h2 id="下一个重点项目：可评测-RAG-系统｜规划中"><a href="#下一个重点项目：可评测-RAG-系统｜规划中" class="headerlink" title="下一个重点项目：可评测 RAG 系统｜规划中"></a>下一个重点项目：可评测 RAG 系统｜规划中</h2><p>项目目标：构建一个面向个人知识库、能够显示引用来源并进行基础自动评测的 RAG 系统。</p>
-<p>预期验收项：</p>
-<ul>
-<li>提供从安装到运行的完整命令；</li>
-<li>使用固定问题集测试检索与回答；</li>
-<li>回答能够展示引用片段与来源；</li>
-<li>记录失败案例，而不只展示成功截图；</li>
-<li>提供 API、容器化配置与基础压测结果。</li>
-</ul>
-<p>项目还没有完成，相关代码、数据和性能结论将在实际验证后发布。</p>
-<h2 id="公开工作原则"><a href="#公开工作原则" class="headerlink" title="公开工作原则"></a>公开工作原则</h2><ol>
-<li>先定义问题和验收标准；</li>
-<li>保存环境、配置与原始结果；</li>
-<li>同时记录成功路径和失败路径；</li>
-<li>文章结论能够追溯到代码、数据或原始资料；</li>
-<li>没有完成的工作明确标记为规划中。</li>
-</ol>
-<p>源码与后续项目将汇总到 <a target="_blank" rel="noopener" href="https://github.com/dochaoing">GitHub</a>。</p>
+<h2 id="检索项目进度"><a href="#检索项目进度" class="headerlink" title="检索项目进度"></a>检索项目进度</h2><p><a href="/retrieval/">检索专题</a>已公开小型评测样本和本地摘录基线。完整知识库的权限过滤、引用支持度评测和服务压测仍在规划中。</p>
 
         </div>
       </article>
@@ -99,9 +121,12 @@
   <footer class="foot">
   <div class="wrap">
     <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/archives/">全部文章</a>
+    <a href="/series/">专题路线</a>
+    <a href="/projects/">开源项目</a>
     <a href="/ai-learning/">AI 学习</a>
     <a href="/interview/">AI 面试</a>
-    <a target="_blank" rel="noopener" href="https://github.com/dochaoing">GitHub ↗</a>
+    <a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub ↗</a>
     <a href="/atom.xml">RSS ↗</a>
   </div>
 </footer>

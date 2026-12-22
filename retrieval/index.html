@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Retrieval · 检索与知识工程 · Chao Lab</title>
+  <meta name="description" content="用可检查的语料、相关性标注和反例，分清检索命中、证据覆盖和答案质量。">
+  <meta property="og:title" content="Retrieval · 检索与知识工程 · Chao Lab">
+  <meta property="og:description" content="用可检查的语料、相关性标注和反例，分清检索命中、证据覆盖和答案质量。">
+  <meta name="theme-color" content="#0c0d0f">
+  <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://dochaoing.github.io/retrieval/">
+  <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/css/lab.css?v=4">
+  <script defer src="/js/lab.js?v=4"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <header class="mast">
+  <div class="wrap">
+    <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
+    <nav aria-label="主导航">
+      
+        
+        <a href="/agent/" >Agent</a>
+      
+        
+        <a href="/systems/" >Systems</a>
+      
+        
+        <a href="/retrieval/" aria-current="page">Retrieval</a>
+      
+        
+        <a href="/inference/" >Inference</a>
+      
+        
+        <a href="/lab/" >Lab</a>
+      
+        
+        <a href="/about.html" >关于</a>
+      
+    </nav>
+    <div class="actions">
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/DoChaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
+    </div>
+  </div>
+</header>
+
+  
+  <main class="wrap home">
+    <header class="track-head">
+      <div class="eyebrow">RETRIEVAL / 切分、排序、证据覆盖与 RAG 评测</div>
+      <h1>检索与知识工程<span>.</span></h1>
+      <p>把问题拆成必须得到支持的事实，再回头检查前几条检索结果。这样可以分清：哪条证据没进候选，哪条被排序挤掉，哪条到了模型面前却没被使用。</p>
+
+    </header>
+    
+<section class="bench " id="play" aria-label="交互实验" data-selected="retrieval">
+  <div class="bench-head">
+    <h2>实验台</h2>
+    
+    <span class="progress" hidden></span>
+  </div>
+  
+  <div id="case-retrieval" class="case" data-case="retrieval">
+    <div class="copy">
+      <div class="eyebrow">LAB 006 <b>/</b> 检索与知识工程</div>
+      <h3><a href="/lab/retrieval-evidence/">检索命中了，答案怎么还缺一半？</a></h3>
+      <p>十个片段，四道双证据题。切换按来源去重，观察同一个策略如何帮到第一题，又伤到第二题。</p>
+      <div class="goal" hidden>
+        <div role="group" aria-label="挑战难度">
+          <button type="button" data-level="0" data-task="在「超时重试」题中，用前 2 条结果找齐两条证据。">挑战</button>
+          <button type="button" data-level="1" data-task="找到一道题：即使 K 增至 3，仍只覆盖一半证据。">进阶</button>
+        </div>
+        <span></span>
+      </div>
+      <div class="links">
+        <a href="/lab/retrieval-evidence/">读实验笔记 <span>→</span></a>
+        <a href="/lab/files/bench.js" download>下载源码 <span>↓</span></a>
+      </div>
+    </div>
+    <div class="console" hidden>
+      <div class="console-bar"><small>BM25 / 浏览器计算</small><button type="button" class="reset">重置</button><button type="button" class="share">复制参数链接</button></div>
+      <div class="inputs"></div>
+      <div class="viz"></div>
+      <div class="result-text" role="status"></div>
+      <details class="compare"><summary>查看对照</summary><div></div></details>
+    </div>
+  </div>
+  
+  <noscript>交互计算需要启用 JavaScript。实验笔记中保留了对照表和复现命令。</noscript>
+</section>
+<script defer src="/lab/files/bench.js?v=1"></script>
+<script defer src="/js/play.js?v=1"></script>
+
+    
+      <section id="notes">
+        <div class="section-title"><h2>阅读路线</h2><small>RETRIEVAL</small><a href="/archives/">文章归档 →</a></div>
+        
+          <a class="route-item" href="/lab/retrieval-evidence/"><small>01</small><div><strong>Hit@2 全部命中，答案却缺一半：一次 RAG 检索反例</strong><p>10 个片段、4 道双证据题。按来源去重救回一道题，又损失另一道题，连平均覆盖率都没有变化。</p></div><span>↗</span></a>
+        
+          <a class="route-item" href="/2026/08/17/2026-%E4%B8%8D%E7%94%A8LangChain%E5%AE%9E%E7%8E%B0RAG/"><small>02</small><div><strong>不用 LangChain，自己实现一个可评测的最小 RAG</strong><p>用 Python 标准库实现段落检索、带来源的摘录和拒答。再替换检索器或模型，追踪失败发生在哪一步。</p></div><span>↗</span></a>
+        
+          <a class="route-item" href="/2026/08/20/2026-AI%E9%9D%A2%E8%AF%95-RAG/"><small>03</small><div><strong>RAG 面试高频问题：切分、检索、重排和评测怎么回答</strong><p>从完整链路回答 RAG 面试问题，覆盖文档切分、Embedding、混合检索、重排、引用、Recall@k 和故障定位。</p></div><span>↗</span></a>
+        
+          <a class="route-item" href="/2026/08/23/2026-AI%E9%9D%A2%E8%AF%95-%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/"><small>04</small><div><strong>AI 系统设计面试：如何设计一个可上线的知识库问答服务</strong><p>以企业知识库问答为例，从需求、数据、检索、模型服务、权限、缓存、可观测性和评测完成一次 AI 系统设计。</p></div><span>↗</span></a>
+        
+          <a class="route-item" href="/2026/11/19/2026-Agent%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86-%E4%BB%8E%E6%96%87%E4%BB%B6%E5%88%B0mem0%E4%B8%8EZep/"><small>05</small><div><strong>Agent 长期记忆：从文件到 mem0 与 Zep</strong><p>会话内记忆是免费的，跨会话记忆都要设计。文件式记忆、mem0 的抽取式记忆、Zep 的时间感知图谱，分别适合谁，以及&#34;记忆要能遗忘&#34;这个最容易忽视的要求。</p></div><span>↗</span></a>
+        
+      </section>
+    
+    <div class="invite">
+  <div><strong>跟进下一次实验</strong><p>通过 RSS 收到完整笔记、实验记录和复现脚本。</p></div>
+  <a href="/subscribe/">订阅 Chao Lab ↗</a>
+</div>
+
+  </main>
+  <footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/archives/">全部文章</a>
+    <a href="/series/">专题路线</a>
+    <a href="/projects/">开源项目</a>
+    <a href="/ai-learning/">AI 学习</a>
+    <a href="/interview/">AI 面试</a>
+    <a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub ↗</a>
+    <a href="/atom.xml">RSS ↗</a>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   
-  <title>Chao Lab · 分布式系统与 AI 工程</title>
-  <meta name="description" content="十年 Java 开发，主要做系统架构。用可复现的故障实验研究 Agent 工具调用、消息重投和进程恢复。">
-  <meta property="og:title" content="Chao Lab · 分布式系统与 AI 工程">
-  <meta property="og:description" content="十年 Java 开发，主要做系统架构。用可复现的故障实验研究 Agent 工具调用、消息重投和进程恢复。">
+  <title>文章总览 · Chao Lab</title>
+  <meta name="description" content="Chao 的 AI 系统工程笔记。沿着开源代码研究智能体、系统架构、检索和推理，在浏览器里动手验证每个结论。">
+  <meta property="og:title" content="文章总览 · Chao Lab">
+  <meta property="og:description" content="Chao 的 AI 系统工程笔记。沿着开源代码研究智能体、系统架构、检索和推理，在浏览器里动手验证每个结论。">
   <meta name="theme-color" content="#0c0d0f">
   <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="canonical" href="https://dochaoing.github.io/archives/index.html">
+  <link rel="canonical" href="https://dochaoing.github.io/archives/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg">
-  <link rel="stylesheet" href="/css/lab.css">
-  <script defer src="/js/lab.js"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=4">
+  <script defer src="/js/lab.js?v=4"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body>
@@ -24,17 +24,27 @@
     <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
     <nav aria-label="主导航">
       
-        <a href="/#experiment">实验室</a>
+        
+        <a href="/agent/" >Agent</a>
       
-        <a href="/archives/">文章</a>
+        
+        <a href="/systems/" >Systems</a>
       
-        <a href="/projects/">项目</a>
+        
+        <a href="/retrieval/" >Retrieval</a>
       
-        <a href="/about.html">关于</a>
+        
+        <a href="/inference/" >Inference</a>
+      
+        
+        <a href="/lab/" >Lab</a>
+      
+        
+        <a href="/about.html" >关于</a>
       
     </nav>
     <div class="actions">
-      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/dochaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/DoChaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
       <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
     </div>
   </div>
@@ -46,111 +56,159 @@
       <h1 class="archive-title">文章总览</h1>
       
       
-        
-        
+        <div class="catalog">
+          <label hidden>搜索标题、标签或摘要<input type="search" placeholder="例如：工具、KV Cache、Pulsar"></label>
+          <p role="status" class="post-meta"></p>
           
+            <a href="/lab/agent-steps/" class="archive-post" data-key="给 ToolCallingAgent 装两个计数器。32 组离线运行里，有两次生成和查询次数完全相同，结束状态却相反。 Agent Tool Calling smolagents">
+              <time>2026.12.22</time><span>Agent 只走两步，为什么查了六次？读 smolagents 的执行循环</span>
+            </a>
           
-            
-            
-            <div class="archive-year">
-              <h2 class="year-title animate-fade-in-left">2026</h2>
+            <a href="/lab/retry-budget/" class="archive-post" data-key="从站内的一段重试代码出发，用 MockTransport 注入 429，核对 40 组请求轨迹。一次成功也可能隐藏五次传输。 LLM Python 重试 可观测性">
+              <time>2026.12.22</time><span>四次尝试，十二次请求：在 Anthropic SDK 的传输层数一遍</span>
+            </a>
           
-          <article class="archive-post scroll-animate">
-            <time datetime="2026-12-21T06:00:00.000Z">
-              12-21
-            </time>
-            <a href="/lab/agent-recovery/">Agent 重启后，日志里那次工具调用到底执行了吗？</a>
-          </article>
-        
+            <a href="/lab/retrieval-evidence/" class="archive-post" data-key="10 个片段、4 道双证据题。按来源去重救回一道题，又损失另一道题，连平均覆盖率都没有变化。 RAG BM25 检索评测">
+              <time>2026.12.22</time><span>Hit@2 全部命中，答案却缺一半：一次 RAG 检索反例</span>
+            </a>
           
+            <a href="/lab/kv-budget/" class="archive-post" data-key="用 Llama 3.1 8B 的结构参数推导每 token 128 KiB，再用 NumPy 对照一个容易写错的缓存注意力掩码。 KV Cache GQA 大模型推理">
+              <time>2026.12.22</time><span>8 GiB 的 KV Cache 能撑几路对话？从一个 token 算到一页</span>
+            </a>
           
-          <article class="archive-post scroll-animate">
-            <time datetime="2026-12-18T08:10:00.000Z">
-              12-18
-            </time>
-            <a href="/lab/pulsar-ack/">工单已提交，Pulsar 消费者在 ACK 前退出：为什么只按消息 ID 去重还会多一张？</a>
-          </article>
-        
+            <a href="/lab/agent-recovery/" class="archive-post" data-key="在四个位置退出进程，对照 12 组恢复记录。相同的 dispatching 日志背后，工具实际写入了零张或一张工单。 Agent SQLite 幂等 故障恢复">
+              <time>2026.12.21</time><span>Agent 重启后，日志里那次工具调用到底执行了吗？</span>
+            </a>
           
+            <a href="/lab/pulsar-ack/" class="archive-post" data-key="消费者提交 SQLite 后未 ACK 就退出，生产者又补发同一命令。对比三组真实 Pulsar 消费记录，区分消息标识与业务意图。 Agent 幂等 Pulsar 消息队列">
+              <time>2026.12.18</time><span>工单已提交，Pulsar 消费者在 ACK 前退出：为什么只按消息 ID 去重还会多一张？</span>
+            </a>
           
-          <article class="archive-post scroll-animate">
-            <time datetime="2026-12-18T07:00:00.000Z">
-              12-18
-            </time>
-            <a href="/notes/spring-agent-outbox/">Spring 事务提交了，Agent 的任务为什么还会丢？</a>
-          </article>
-        
+            <a href="/notes/spring-agent-outbox/" class="archive-post" data-key="对比事务内发送、AFTER_COMMIT 与 Outbox，推演四个故障窗口，并给出任务表、租约和重试的设计。 Agent Pulsar Spring Outbox">
+              <time>2026.12.18</time><span>Spring 事务提交了，Agent 的任务为什么还会丢？</span>
+            </a>
           
+            <a href="/lab/agent-retry/" class="archive-post" data-key="用四组 SQLite 对照实验和进程崩溃测试，区分一次调用、一次重试和一次新的用户意图。 Agent SQLite 幂等">
+              <time>2026.12.18</time><span>Agent 调工具超时了，工单到底建了几张？</span>
+            </a>
           
-          <article class="archive-post scroll-animate">
-            <time datetime="2026-12-18T02:00:00.000Z">
-              12-18
-            </time>
-            <a href="/lab/agent-retry/">Agent 调工具超时了，工单到底建了几张？</a>
-          </article>
-        
+            <a href="/2026/11/19/2026-Agent%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86-%E4%BB%8E%E6%96%87%E4%BB%B6%E5%88%B0mem0%E4%B8%8EZep/" class="archive-post" data-key="会话内记忆是免费的，跨会话记忆都要设计。文件式记忆、mem0 的抽取式记忆、Zep 的时间感知图谱，分别适合谁，以及&#34;记忆要能遗忘&#34;这个最容易忽视的要求。 Agent RAG 记忆">
+              <time>2026.11.19</time><span>Agent 长期记忆：从文件到 mem0 与 Zep</span>
+            </a>
           
+            <a href="/2026/11/19/2026-LLMAPI%E5%85%A5%E9%97%A8-Messages%E4%B8%8E%E6%B5%81%E5%BC%8F%E5%93%8D%E5%BA%94/" class="archive-post" data-key="从 messages 结构到流式响应到限流重试：调 LLM 接口和调普通 Web API 的差异，一次写清楚并给出可用的最小实现。 LLM Python API">
+              <time>2026.11.19</time><span>LLM API 调用入门：messages、流式响应与错误处理</span>
+            </a>
           
-          <article class="archive-post scroll-animate">
-            <time datetime="2026-11-19T01:00:00.000Z">
-              11-19
-            </time>
-            <a href="/2026/11/19/2026-Agent%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86-%E4%BB%8E%E6%96%87%E4%BB%B6%E5%88%B0mem0%E4%B8%8EZep/">Agent 长期记忆：从文件到 mem0 与 Zep</a>
-          </article>
-        
+            <a href="/2026/11/19/2026-MCP%E5%85%A5%E9%97%A8-%E5%8D%8F%E8%AE%AE%E4%B8%8E%E7%AC%AC%E4%B8%80%E4%B8%AAMCP%E5%B7%A5%E5%85%B7/" class="archive-post" data-key="MCP 是让 Agent 接入外部工具的开放协议：JSON-RPC 通信、三种原语、stdio 与 HTTP 两种传输。用一个可运行的最小 server 讲清楚，再讨论什么时候不该用它。 Claude Code Python MCP">
+              <time>2026.11.19</time><span>MCP 入门：协议拆解与开发第一个 MCP 工具</span>
+            </a>
           
+            <a href="/2026/11/19/2026-%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8EToken%E8%AE%A1%E8%B4%B9-%E7%9C%81%E9%92%B1%E5%8E%9F%E7%90%86/" class="archive-post" data-key="上下文是每轮都全量重发的完整对话历史，这决定了&#34;越聊越贵&#34;。理解 input/output 与缓存计费结构，就理解了 Agent 工程为什么处处在管理上下文。 LLM 上下文 成本">
+              <time>2026.11.19</time><span>上下文是什么？token 怎么计费？</span>
+            </a>
           
-          <article class="archive-post scroll-animate">
-            <time datetime="2026-11-19T01:00:00.000Z">
-              11-19
-            </time>
-            <a href="/2026/11/19/2026-LLMAPI%E5%85%A5%E9%97%A8-Messages%E4%B8%8E%E6%B5%81%E5%BC%8F%E5%93%8D%E5%BA%94/">LLM API 调用入门：messages、流式响应与错误处理</a>
-          </article>
-        
+            <a href="/2026/11/19/2026-%E7%BB%99Agent%E8%AE%BE%E5%AE%9A%E7%9B%AE%E6%A0%87-%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%BE%AA%E7%8E%AF/" class="archive-post" data-key="把它做完不是目标，测试全绿才是。定义可验证的完成标准、先规划再执行、必要时让 Agent 自检迭代，直到目标达成。 Agent Claude Code 自动化">
+              <time>2026.11.19</time><span>给 Agent 设定目标：验收标准与自动循环</span>
+            </a>
           
+            <a href="/2026/11/18/2026-ClaudeCode%E4%BC%9A%E8%AF%9D%E5%AD%98%E5%82%A8-%E8%81%8A%E5%A4%A9%E8%AE%B0%E5%BD%95%E5%AD%98%E5%9C%A8%E5%93%AA/" class="archive-post" data-key="会话按项目目录明文存在本地 jsonl 文件里，可以恢复、可以搜索、可以回退。理解这几点，长项目工作流会顺畅很多。 Claude Code Session 隐私">
+              <time>2026.11.18</time><span>Claude Code 会话存储：你的聊天记录存在哪</span>
+            </a>
           
-          <article class="archive-post scroll-animate">
-            <time datetime="2026-11-19T01:00:00.000Z">
-              11-19
-            </time>
-            <a href="/2026/11/19/2026-MCP%E5%85%A5%E9%97%A8-%E5%8D%8F%E8%AE%AE%E4%B8%8E%E7%AC%AC%E4%B8%80%E4%B8%AAMCP%E5%B7%A5%E5%85%B7/">MCP 入门：协议拆解与开发第一个 MCP 工具</a>
-          </article>
-        
+            <a href="/2026/11/17/2026-SubAgent-%E4%B8%8A%E4%B8%8B%E6%96%87%E7%AE%A1%E7%90%86%E7%9A%84%E8%89%BA%E6%9C%AF/" class="archive-post" data-key="上下文窗口是 Agent 最稀缺的资源。把可隔离的子任务委派给独立上下文的子代理，主对话只保留结论，不保留过程。 Claude Code Sub Agent 上下文">
+              <time>2026.11.17</time><span>Sub Agent：上下文管理的艺术</span>
+            </a>
           
+            <a href="/2026/11/16/2026-ClaudeCodeSkills-%E5%AE%9A%E5%88%B6%E5%8F%AF%E5%A4%8D%E7%94%A8%E5%B7%A5%E4%BD%9C%E6%B5%81/" class="archive-post" data-key="同一段流程粘贴三次就该做成 Skill 了。SKILL.md 的结构、渐进式加载的原理、与 CLAUDE.md 和自定义命令的分工，一次讲清。 Claude Code 自动化 Skills">
+              <time>2026.11.16</time><span>Claude Code Skills：把重复操作固化成可复用的工作流</span>
+            </a>
           
-          <article class="archive-post scroll-animate">
-            <time datetime="2026-11-19T01:00:00.000Z">
-              11-19
-            </time>
-            <a href="/2026/11/19/2026-%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8EToken%E8%AE%A1%E8%B4%B9-%E7%9C%81%E9%92%B1%E5%8E%9F%E7%90%86/">上下文是什么？token 怎么计费？</a>
-          </article>
-        
+            <a href="/2026/11/15/2026-ClaudeCodeHooks-%E7%BB%99Agent%E7%AB%8B%E8%A7%84%E7%9F%A9/" class="archive-post" data-key="CLAUDE.md 只是提醒，Hooks 才是强制。在工具调用、提交 prompt、会话结束等关键时机执行你的脚本，把&#34;指望模型自觉&#34;变成系统保证。 Claude Code Hooks 自动化">
+              <time>2026.11.15</time><span>Claude Code Hooks：给 Agent 立下系统层面的规矩</span>
+            </a>
           
+            <a href="/2026/11/14/2026-ClaudeCode%E5%B8%B8%E7%94%A8%E6%8A%80%E5%B7%A7-CLAUDE%E6%96%87%E4%BB%B6%E4%B8%8EPlanMode/" class="archive-post" data-key="用好 CLAUDE.md 沉淀项目约定，用 Plan Mode 先对齐再动手，再记住十来个高频命令，Claude Code 的效率差距一大半来自这些基本功。 Claude Code CLAUDE.md 工作流">
+              <time>2026.11.14</time><span>Claude Code 常用技巧：CLAUDE.md、Plan Mode 与高频命令</span>
+            </a>
           
-          <article class="archive-post scroll-animate">
-            <time datetime="2026-11-19T01:00:00.000Z">
-              11-19
-            </time>
-            <a href="/2026/11/19/2026-%E7%BB%99Agent%E8%AE%BE%E5%AE%9A%E7%9B%AE%E6%A0%87-%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%BE%AA%E7%8E%AF/">给 Agent 设定目标：验收标准与自动循环</a>
-          </article>
-        
+            <a href="/2026/11/13/2026-ClaudeCode%E5%85%A5%E9%97%A8-%E5%AE%89%E8%A3%85%E8%AE%A4%E8%AF%81%E4%B8%8E%E6%9D%83%E9%99%90/" class="archive-post" data-key="从安装启动到第一次真实改动：两种认证方式的区别、权限模式的选择、以及让 Agent 在真实仓库里安全干活的基本约定。 Agent Claude Code CLI">
+              <time>2026.11.13</time><span>Claude Code 入门：安装、认证与权限边界</span>
+            </a>
           
+            <a href="/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/" class="archive-post" data-key="从密码朋克运动和中本聪白皮书讲起，解释比特币如何发行、挖矿与减半，并建立一套不依赖价格预测的投资和风险管理框架。 比特币 区块链 投资风险 数字资产">
+              <time>2026.08.30</time><span>比特币从哪里来：起源、发行机制与理性投资指南</span>
+            </a>
           
-          <article class="archive-post scroll-animate">
-            <time datetime="2026-11-18T01:00:00.000Z">
-              11-18
-            </time>
-            <a href="/2026/11/18/2026-ClaudeCode%E4%BC%9A%E8%AF%9D%E5%AD%98%E5%82%A8-%E8%81%8A%E5%A4%A9%E8%AE%B0%E5%BD%95%E5%AD%98%E5%9C%A8%E5%93%AA/">Claude Code 会话存储：你的聊天记录存在哪</a>
-          </article>
-        
+            <a href="/2026/08/29/2026-Mac-AI%E5%9B%BE%E7%89%87%E4%B8%8E%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90/" class="archive-post" data-key="在 Apple 芯片 Mac 上安装 ComfyUI，先生成一张赛博朋克图片，再把它制作成短视频，并讲清模型、工作流、参数和内存优化。 Mac ComfyUI AI 绘画 视频生成 提示词">
+              <time>2026.08.29</time><span>Mac AI 图片与视频生成：用 ComfyUI 跑通第一个完整工作流</span>
+            </a>
+          
+            <a href="/2026/08/28/2026-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%80%A7%E8%83%BD%E8%B0%83%E4%BC%98/" class="archive-post" data-key="在 Apple 芯片 Mac 上安装并运行本地大模型，再从模型大小、量化、上下文、并发和提示词五个方向完成一次可复现的调优。 Ollama Mac MLX 性能调优 量化">
+              <time>2026.08.28</time><span>Mac 本地部署大模型：从 Ollama 安装到性能调优</span>
+            </a>
+          
+            <a href="/2026/08/23/2026-AI%E9%9D%A2%E8%AF%95-%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/" class="archive-post" data-key="以企业知识库问答为例，从需求、数据、检索、模型服务、权限、缓存、可观测性和评测完成一次 AI 系统设计。 AI 面试 RAG 系统设计">
+              <time>2026.08.23</time><span>AI 系统设计面试：如何设计一个可上线的知识库问答服务</span>
+            </a>
+          
+            <a href="/2026/08/22/2026-AI%E9%9D%A2%E8%AF%95-%E6%8E%A8%E7%90%86%E6%80%A7%E8%83%BD/" class="archive-post" data-key="解释 TTFT、TPOT、吞吐量、并发、KV Cache、量化和批处理，并给出完整的大模型服务压测回答框架。 AI 面试 推理部署 KV Cache">
+              <time>2026.08.22</time><span>大模型推理面试：首 Token 延迟、吞吐量和 KV Cache</span>
+            </a>
+          
+            <a href="/2026/08/21/2026-AI%E9%9D%A2%E8%AF%95-Agent/" class="archive-post" data-key="解释 Agent 与工作流、Tool Calling 执行循环、状态管理、权限、终止条件和可观测性等面试高频问题。 AI 面试 Agent Tool Calling">
+              <time>2026.08.21</time><span>Agent 面试高频问题：Tool Calling、工作流和安全边界</span>
+            </a>
+          
+            <a href="/2026/08/20/2026-AI%E9%9D%A2%E8%AF%95-RAG/" class="archive-post" data-key="从完整链路回答 RAG 面试问题，覆盖文档切分、Embedding、混合检索、重排、引用、Recall@k 和故障定位。 AI 面试 RAG 向量检索">
+              <time>2026.08.20</time><span>RAG 面试高频问题：切分、检索、重排和评测怎么回答</span>
+            </a>
+          
+            <a href="/2026/08/19/2026-AI%E9%9D%A2%E8%AF%95-%E9%A1%B9%E7%9B%AE%E8%A1%A8%E8%BE%BE/" class="archive-post" data-key="一套适合 AI 应用项目的面试表达结构，帮助你讲清问题、职责、技术取舍、评测结果、失败案例和下一步改进。 AI 面试 项目复盘 AI 工程">
+              <time>2026.08.19</time><span>AI 项目面试怎么讲：用问题、取舍和证据替代框架清单</span>
+            </a>
+          
+            <a href="/2026/08/18/2026-ToolCalling-Agent%E5%AE%89%E5%85%A8%E5%BE%AA%E7%8E%AF/" class="archive-post" data-key="用 Python 标准库实现只读工具循环。逐批校验工具、参数和权限，用断言检查未知工具、越权读取和超额调用。 Agent Tool Calling Python">
+              <time>2026.08.18</time><span>Tool Calling Agent 实战：从工具调用到安全执行循环</span>
+            </a>
+          
+            <a href="/2026/08/17/2026-%E4%B8%8D%E7%94%A8LangChain%E5%AE%9E%E7%8E%B0RAG/" class="archive-post" data-key="用 Python 标准库实现段落检索、带来源的摘录和拒答。再替换检索器或模型，追踪失败发生在哪一步。 RAG 向量检索 Python">
+              <time>2026.08.17</time><span>不用 LangChain，自己实现一个可评测的最小 RAG</span>
+            </a>
+          
+            <a href="/2026/08/16/2026-FastAPI-AI%E6%9C%8D%E5%8A%A1/" class="archive-post" data-key="把模型调用封装成可测试的 FastAPI 服务，覆盖请求校验、响应模型、超时、错误映射、健康检查和 TestClient 测试。 Python FastAPI AI 应用">
+              <time>2026.08.16</time><span>FastAPI 构建 AI 服务：响应模型、超时、测试一次讲清</span>
+            </a>
+          
+            <a href="/2026/08/15/2026-Ollama-Python%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA/" class="archive-post" data-key="使用 Ollama、Pydantic 和 JSON Schema 构建本地信息抽取工具，并处理校验、重试和模型不可用等失败情况。 Python Ollama 结构化输出">
+              <time>2026.08.15</time><span>Ollama + Python 实战：让本地模型稳定返回结构化 JSON</span>
+            </a>
+          
+            <a href="/2026/08/14/2026-%E5%BC%80%E6%BA%90%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%80%89%E6%8B%A9%E6%8C%87%E5%8D%97/" class="archive-post" data-key="不做模型排行榜，从任务、许可、参数规模、量化、上下文、显存和评测七个维度选择适合自己的开源大模型。 推理部署 量化 开源模型">
+              <time>2026.08.14</time><span>开源大模型怎么选：参数、量化、上下文和硬件指南</span>
+            </a>
+          
+            <a href="/2026/08/13/2026-Transformer%E5%85%A5%E9%97%A8-%E4%B8%80%E6%AC%A1%E7%94%9F%E6%88%90%E6%B5%81%E7%A8%8B/" class="archive-post" data-key="从输入、位置、Attention、前馈网络到 KV Cache，解释 Decoder-only Transformer 完成一次文本生成的主要步骤。 LLM Transformer Attention">
+              <time>2026.08.13</time><span>Transformer 入门：一次文本生成经历了什么</span>
+            </a>
+          
+            <a href="/2026/08/12/2026-AI%E5%85%A5%E9%97%A8-Token%E5%88%B0%E6%96%87%E6%9C%AC%E7%94%9F%E6%88%90/" class="archive-post" data-key="用一次完整文本生成过程解释 Token、Embedding、上下文、概率分布和解码，帮助初学者建立大模型最小心智模型。 AI 入门 LLM Tokenizer">
+              <time>2026.08.12</time><span>AI 入门第一课：Token、Embedding 和文本生成到底是什么</span>
+            </a>
+          
+            <a href="/2026/08/11/2026-Python%E6%96%B0%E6%89%8B%E5%8F%AF%E4%B8%8A%E6%89%8B%E7%9A%84%E5%BC%80%E6%BA%90AI%E9%A1%B9%E7%9B%AE/" class="archive-post" data-key="为 Python 新手选择 7 个两天内可完成的 AI 开源项目，覆盖模型调用、Gradio、FastAPI、RAG、Agent 和模型原理。 Agent AI 入门 RAG Python 开源项目">
+              <time>2026.08.11</time><span>Python 新手学 AI：7 个两天内能做完的开源项目</span>
+            </a>
+          
+            <a href="/2026/08/10/2026-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%BC%98%E8%B4%A8%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%96%99%E5%BA%93/" class="archive-post" data-key="精选大模型原理、微调、RAG、Agent、评测与推理部署资料，并标注适合人群、学习顺序和最小实践成果。 Agent LLM 推理部署 开源项目 学习路线 模型训练">
+              <time>2026.08.10</time><span>大模型学习资料推荐：从入门、RAG 到推理部署</span>
+            </a>
+          
+            <a href="/2026/08/10/2026-%E4%BB%8E0%E5%88%B01%E5%AD%A6%E4%B9%A0%E5%A4%A7%E6%A8%A1%E5%9E%8B-%E5%BC%80%E6%BA%90%E8%B7%AF%E7%BA%BF%E5%9B%BE/" class="archive-post" data-key="面向零基础开发者的 8 周大模型学习路线，用四个开源项目逐步理解模型原理、训练、AI 应用、Agent 和推理部署。 Agent LLM 推理部署 开源项目 学习路线 模型训练">
+              <time>2026.08.10</time><span>零基础学大模型：一条能真正执行的 8 周开源项目路线</span>
+            </a>
+          
         </div>
-      
-      
-      <!-- 分頁導航 -->
-      
-        <nav class="pagination">
-          <span class="page-number current">1</span><a class="page-number" href="/archives/page/2/">2</a><a class="page-number" href="/archives/page/3/">3</a><a class="page-number" href="/archives/page/4/">4</a><a class="extend next" rel="next" href="/archives/page/2/">下一页 →</a>
-        </nav>
       
     </div>
   </main>
@@ -158,9 +216,12 @@
   <footer class="foot">
   <div class="wrap">
     <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/archives/">全部文章</a>
+    <a href="/series/">专题路线</a>
+    <a href="/projects/">开源项目</a>
     <a href="/ai-learning/">AI 学习</a>
     <a href="/interview/">AI 面试</a>
-    <a target="_blank" rel="noopener" href="https://github.com/dochaoing">GitHub ↗</a>
+    <a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub ↗</a>
     <a href="/atom.xml">RSS ↗</a>
   </div>
 </footer>

@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   
-  <title>Chao Lab · 分布式系统与 AI 工程</title>
-  <meta name="description" content="十年 Java 开发，主要做系统架构。用可复现的故障实验研究 Agent 工具调用、消息重投和进程恢复。">
-  <meta property="og:title" content="Chao Lab · 分布式系统与 AI 工程">
-  <meta property="og:description" content="十年 Java 开发，主要做系统架构。用可复现的故障实验研究 Agent 工具调用、消息重投和进程恢复。">
+  <title>Chao Lab · AI 系统工程</title>
+  <meta name="description" content="Chao 的 AI 系统工程笔记。沿着开源代码研究智能体、系统架构、检索和推理，在浏览器里动手验证每个结论。">
+  <meta property="og:title" content="Chao Lab · AI 系统工程">
+  <meta property="og:description" content="Chao 的 AI 系统工程笔记。沿着开源代码研究智能体、系统架构、检索和推理，在浏览器里动手验证每个结论。">
   <meta name="theme-color" content="#0c0d0f">
   <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="canonical" href="https://dochaoing.github.io/page/4/index.html">
+  <link rel="canonical" href="https://dochaoing.github.io/page/4/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg">
-  <link rel="stylesheet" href="/css/lab.css">
-  <script defer src="/js/lab.js"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=4">
+  <script defer src="/js/lab.js?v=4"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body>
@@ -24,17 +24,27 @@
     <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
     <nav aria-label="主导航">
       
-        <a href="/#experiment">实验室</a>
+        
+        <a href="/agent/" >Agent</a>
       
-        <a href="/archives/">文章</a>
+        
+        <a href="/systems/" >Systems</a>
       
-        <a href="/projects/">项目</a>
+        
+        <a href="/retrieval/" >Retrieval</a>
       
-        <a href="/about.html">关于</a>
+        
+        <a href="/inference/" >Inference</a>
+      
+        
+        <a href="/lab/" >Lab</a>
+      
+        
+        <a href="/about.html" >关于</a>
       
     </nav>
     <div class="actions">
-      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/dochaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/DoChaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
       <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
     </div>
   </div>
@@ -44,11 +54,11 @@
     <section class="hero">
       <div class="intro">
         <h1>Chao<span>.</span></h1>
-        <div class="specialty">分布式系统 <b>/</b> AI 工程</div>
-        <p>写了十年 Java，主要做系统架构。<br>现在用故障实验研究 Agent 的可靠性。</p>
+        <div class="specialty">AI 系统工程 <b>/</b> AI Systems</div>
+        <p>写了十年 Java，主要做系统架构。<br>现在读开源代码，做可以亲手验证的 AI 实验。</p>
         <div class="links">
-          <a class="primary" href="#experiment">回放故障 <span>↓</span></a>
-          <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/agent-recovery">Agent Recovery <span>↗</span></a>
+          <a class="primary" href="#play">动手实验 <span>↓</span></a>
+          <a href="/archives/">全部文章 <span>↗</span></a>
         </div>
       </div>
       <div class="terrain" aria-hidden="true">
@@ -56,9 +66,201 @@
         <i></i><i></i>
       </div>
     </section>
+    
+<section class="bench " id="play" aria-label="交互实验" data-selected="">
+  <div class="bench-head">
+    <h2>实验台</h2>
+    
+      <div class="switches" role="group" aria-label="切换实验" hidden>
+        
+          <button type="button" data-switch="agent" aria-controls="case-agent">Agent</button>
+        
+          <button type="button" data-switch="systems" aria-controls="case-systems">Systems</button>
+        
+          <button type="button" data-switch="retrieval" aria-controls="case-retrieval">Retrieval</button>
+        
+          <button type="button" data-switch="inference" aria-controls="case-inference">Inference</button>
+        
+      </div>
+    
+    <span class="progress" hidden></span>
+  </div>
+  
+  <div id="case-agent" class="case" data-case="agent">
+    <div class="copy">
+      <div class="eyebrow">LAB 004 <b>/</b> 智能体工程</div>
+      <h3><a href="/lab/agent-steps/">Agent 只走两步，为什么查了六次？</a></h3>
+      <p>一轮生成可以发起多次工具调用。试着调高步数上限，观察最后一次生成的用途。</p>
+      <div class="goal" hidden>
+        <div role="group" aria-label="挑战难度">
+          <button type="button" data-level="0" data-task="正常提交答案，恰好执行 6 次查询。">挑战</button>
+          <button type="button" data-level="1" data-task="让模型生成 5 次，执行 12 次查询，最后仍未正常交卷。">进阶</button>
+        </div>
+        <span></span>
+      </div>
+      <div class="links">
+        <a href="/lab/agent-steps/">读实验笔记 <span>→</span></a>
+        <a href="/agent/">进入专题 <span>↗</span></a>
+        
+      </div>
+    </div>
+    <div class="console" hidden>
+      <div class="console-bar"><small>smolagents / 离线回放</small><button type="button" class="reset">重置</button><button type="button" class="share">复制参数链接</button></div>
+      <div class="inputs"></div>
+      <div class="viz"></div>
+      <div class="result-text" role="status"></div>
+      <details class="compare"><summary>查看对照</summary><div></div></details>
+    </div>
+  </div>
+  
+  <div id="case-systems" class="case" data-case="systems">
+    <div class="copy">
+      <div class="eyebrow">LAB 005 <b>/</b> AI 系统架构</div>
+      <h3><a href="/lab/retry-budget/">写了四次尝试，怎么发出了十二次请求？</a></h3>
+      <p>每次业务调用都有自己的 SDK 重试。让服务在第 5 次恢复，再看一次成功背后发了多少请求。</p>
+      <div class="goal" hidden>
+        <div role="group" aria-label="挑战难度">
+          <button type="button" data-level="0" data-task="让第 5 次请求成功，且最坏情况也只发 5 次。">挑战</button>
+          <button type="button" data-level="1" data-task="让第 5 次请求成功，业务实际调用 2 轮，最坏发 6 次。">进阶</button>
+        </div>
+        <span></span>
+      </div>
+      <div class="links">
+        <a href="/lab/retry-budget/">读实验笔记 <span>→</span></a>
+        <a href="/systems/">进入专题 <span>↗</span></a>
+        
+      </div>
+    </div>
+    <div class="console" hidden>
+      <div class="console-bar"><small>Anthropic SDK / 模拟 429</small><button type="button" class="reset">重置</button><button type="button" class="share">复制参数链接</button></div>
+      <div class="inputs"></div>
+      <div class="viz"></div>
+      <div class="result-text" role="status"></div>
+      <details class="compare"><summary>查看对照</summary><div></div></details>
+    </div>
+  </div>
+  
+  <div id="case-retrieval" class="case" data-case="retrieval">
+    <div class="copy">
+      <div class="eyebrow">LAB 006 <b>/</b> 检索与知识工程</div>
+      <h3><a href="/lab/retrieval-evidence/">检索命中了，答案怎么还缺一半？</a></h3>
+      <p>十个片段，四道双证据题。切换按来源去重，观察同一个策略如何帮到第一题，又伤到第二题。</p>
+      <div class="goal" hidden>
+        <div role="group" aria-label="挑战难度">
+          <button type="button" data-level="0" data-task="在「超时重试」题中，用前 2 条结果找齐两条证据。">挑战</button>
+          <button type="button" data-level="1" data-task="找到一道题：即使 K 增至 3，仍只覆盖一半证据。">进阶</button>
+        </div>
+        <span></span>
+      </div>
+      <div class="links">
+        <a href="/lab/retrieval-evidence/">读实验笔记 <span>→</span></a>
+        <a href="/retrieval/">进入专题 <span>↗</span></a>
+        
+      </div>
+    </div>
+    <div class="console" hidden>
+      <div class="console-bar"><small>BM25 / 浏览器计算</small><button type="button" class="reset">重置</button><button type="button" class="share">复制参数链接</button></div>
+      <div class="inputs"></div>
+      <div class="viz"></div>
+      <div class="result-text" role="status"></div>
+      <details class="compare"><summary>查看对照</summary><div></div></details>
+    </div>
+  </div>
+  
+  <div id="case-inference" class="case" data-case="inference">
+    <div class="copy">
+      <div class="eyebrow">LAB 007 <b>/</b> 大模型推理</div>
+      <h3><a href="/lab/kv-budget/">留给 KV 的 8 GiB，能同时聊几路？</a></h3>
+      <p>保持 32 层、每头 128 维、BF16 不变。切换假设的模型结构，估算不同上下文长度下的缓存需求。</p>
+      <div class="goal" hidden>
+        <div role="group" aria-label="挑战难度">
+          <button type="button" data-level="0" data-task="8 路并发，每路 8K token，恰好占用 8 GiB。">挑战</button>
+          <button type="button" data-level="1" data-task="16 路并发，每路 32K token，仍然不超预算。">进阶</button>
+        </div>
+        <span></span>
+      </div>
+      <div class="links">
+        <a href="/lab/kv-budget/">读实验笔记 <span>→</span></a>
+        <a href="/inference/">进入专题 <span>↗</span></a>
+        
+      </div>
+    </div>
+    <div class="console" hidden>
+      <div class="console-bar"><small>KV Cache / 理论估算</small><button type="button" class="reset">重置</button><button type="button" class="share">复制参数链接</button></div>
+      <div class="inputs"></div>
+      <div class="viz"></div>
+      <div class="result-text" role="status"></div>
+      <details class="compare"><summary>查看对照</summary><div></div></details>
+    </div>
+  </div>
+  
+  <noscript>交互计算需要启用 JavaScript。实验笔记中保留了对照表和复现命令。</noscript>
+</section>
+<script defer src="/lab/files/bench.js?v=1"></script>
+<script defer src="/js/play.js?v=1"></script>
 
-    <section id="experiment">
-      <div class="section-title"><h2>故障实验</h2><small>EXPERIMENTS</small><a href="/projects/">项目索引 →</a></div>
+    <section id="notes">
+      <div class="section-title"><h2>研究笔记</h2><small>NOTES</small><a href="/archives/">全部 37 篇 →</a></div>
+      
+        <a class="entry" href="/lab/agent-steps/">
+          <time>2026.12.22</time>
+          <strong>Agent 只走两步，为什么查了六次？读 smolagents 的执行循环</strong>
+          <small>Agent</small>
+          <span>↗</span>
+        </a>
+      
+        <a class="entry" href="/lab/retry-budget/">
+          <time>2026.12.22</time>
+          <strong>四次尝试，十二次请求：在 Anthropic SDK 的传输层数一遍</strong>
+          <small>Systems</small>
+          <span>↗</span>
+        </a>
+      
+        <a class="entry" href="/lab/retrieval-evidence/">
+          <time>2026.12.22</time>
+          <strong>Hit@2 全部命中，答案却缺一半：一次 RAG 检索反例</strong>
+          <small>Retrieval</small>
+          <span>↗</span>
+        </a>
+      
+        <a class="entry" href="/lab/kv-budget/">
+          <time>2026.12.22</time>
+          <strong>8 GiB 的 KV Cache 能撑几路对话？从一个 token 算到一页</strong>
+          <small>Inference</small>
+          <span>↗</span>
+        </a>
+      
+        <a class="entry" href="/lab/agent-recovery/">
+          <time>2026.12.21</time>
+          <strong>Agent 重启后，日志里那次工具调用到底执行了吗？</strong>
+          <small>故障实验</small>
+          <span>↗</span>
+        </a>
+      
+        <a class="entry" href="/lab/pulsar-ack/">
+          <time>2026.12.18</time>
+          <strong>工单已提交，Pulsar 消费者在 ACK 前退出：为什么只按消息 ID 去重还会多一张？</strong>
+          <small>故障实验</small>
+          <span>↗</span>
+        </a>
+      
+        <a class="entry" href="/notes/spring-agent-outbox/">
+          <time>2026.12.18</time>
+          <strong>Spring 事务提交了，Agent 的任务为什么还会丢？</strong>
+          <small>架构笔记</small>
+          <span>↗</span>
+        </a>
+      
+        <a class="entry" href="/lab/agent-retry/">
+          <time>2026.12.18</time>
+          <strong>Agent 调工具超时了，工单到底建了几张？</strong>
+          <small>故障实验</small>
+          <span>↗</span>
+        </a>
+      
+    </section>
+        <section id="experiment">
+      <div class="section-title"><h2>故障回放</h2><small>TRACES</small><a href="/projects/">项目索引 →</a></div>
       <div class="feature" id="agent-recovery">
         <div class="copy">
           <div class="eyebrow">LAB 003 <b>/</b> AGENT RECOVERY</div>
@@ -398,74 +600,22 @@
 
       </div>
     </section>
-    <section id="notes">
-      <div class="section-title"><h2>工程笔记</h2><small>JOURNAL</small><a href="/archives/">全部 33 篇 →</a></div>
-      
-        <a class="entry" href="/notes/spring-agent-outbox/">
-          <time>2026.12.18</time>
-          <strong>Spring 事务提交了，Agent 的任务为什么还会丢？</strong>
-          <small>架构笔记</small>
-          <span>↗</span>
-        </a>
-      
-        <a class="entry" href="/2026/11/19/2026-Agent%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86-%E4%BB%8E%E6%96%87%E4%BB%B6%E5%88%B0mem0%E4%B8%8EZep/">
-          <time>2026.11.19</time>
-          <strong>Agent 长期记忆：从文件到 mem0 与 Zep</strong>
-          <small>AI 应用实战</small>
-          <span>↗</span>
-        </a>
-      
-        <a class="entry" href="/2026/11/19/2026-LLMAPI%E5%85%A5%E9%97%A8-Messages%E4%B8%8E%E6%B5%81%E5%BC%8F%E5%93%8D%E5%BA%94/">
-          <time>2026.11.19</time>
-          <strong>LLM API 调用入门：messages、流式响应与错误处理</strong>
-          <small>AI 学习路线</small>
-          <span>↗</span>
-        </a>
-      
-        <a class="entry" href="/2026/11/19/2026-MCP%E5%85%A5%E9%97%A8-%E5%8D%8F%E8%AE%AE%E4%B8%8E%E7%AC%AC%E4%B8%80%E4%B8%AAMCP%E5%B7%A5%E5%85%B7/">
-          <time>2026.11.19</time>
-          <strong>MCP 入门：协议拆解与开发第一个 MCP 工具</strong>
-          <small>AI 应用实战</small>
-          <span>↗</span>
-        </a>
-      
-        <a class="entry" href="/2026/11/19/2026-%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8EToken%E8%AE%A1%E8%B4%B9-%E7%9C%81%E9%92%B1%E5%8E%9F%E7%90%86/">
-          <time>2026.11.19</time>
-          <strong>上下文是什么？token 怎么计费？</strong>
-          <small>AI 学习路线</small>
-          <span>↗</span>
-        </a>
-      
-        <a class="entry" href="/2026/11/19/2026-%E7%BB%99Agent%E8%AE%BE%E5%AE%9A%E7%9B%AE%E6%A0%87-%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%BE%AA%E7%8E%AF/">
-          <time>2026.11.19</time>
-          <strong>给 Agent 设定目标：验收标准与自动循环</strong>
-          <small>AI 应用实战</small>
-          <span>↗</span>
-        </a>
-      
-    </section>
-    <section class="topics" aria-label="按分类浏览">
-      
-        <a href="/categories/AI-%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/">AI 学习路线 <small>7</small></a>
-      
-        <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战 <small>16</small></a>
-      
-        <a href="/categories/AI-%E9%9D%A2%E8%AF%95/">AI 面试 <small>5</small></a>
-      
-        <a href="/categories/%E5%85%B6%E4%BB%96/">其他 <small>1</small></a>
-      
-        <a href="/categories/%E6%95%85%E9%9A%9C%E5%AE%9E%E9%AA%8C/">故障实验 <small>3</small></a>
-      
-        <a href="/categories/%E6%9E%B6%E6%9E%84%E7%AC%94%E8%AE%B0/">架构笔记 <small>1</small></a>
-      
-    </section>
+
+    <div class="invite">
+  <div><strong>跟进下一次实验</strong><p>通过 RSS 收到完整笔记、实验记录和复现脚本。</p></div>
+  <a href="/subscribe/">订阅 Chao Lab ↗</a>
+</div>
+
   </main>
   <footer class="foot">
   <div class="wrap">
     <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/archives/">全部文章</a>
+    <a href="/series/">专题路线</a>
+    <a href="/projects/">开源项目</a>
     <a href="/ai-learning/">AI 学习</a>
     <a href="/interview/">AI 面试</a>
-    <a target="_blank" rel="noopener" href="https://github.com/dochaoing">GitHub ↗</a>
+    <a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub ↗</a>
     <a href="/atom.xml">RSS ↗</a>
   </div>
 </footer>

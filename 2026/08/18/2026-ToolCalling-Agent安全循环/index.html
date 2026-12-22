@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   
   <title>Tool Calling Agent 实战：从工具调用到安全执行循环 · Chao Lab</title>
-  <meta name="description" content="不依赖复杂 Agent 框架，实现工具定义、参数校验、执行白名单、循环上限、日志和失败处理。">
+  <meta name="description" content="用 Python 标准库实现只读工具循环。逐批校验工具、参数和权限，用断言检查未知工具、越权读取和超额调用。">
   <meta property="og:title" content="Tool Calling Agent 实战：从工具调用到安全执行循环 · Chao Lab">
-  <meta property="og:description" content="不依赖复杂 Agent 框架，实现工具定义、参数校验、执行白名单、循环上限、日志和失败处理。">
+  <meta property="og:description" content="用 Python 标准库实现只读工具循环。逐批校验工具、参数和权限，用断言检查未知工具、越权读取和超额调用。">
   <meta name="theme-color" content="#0c0d0f">
   <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://dochaoing.github.io/2026/08/18/2026-ToolCalling-Agent%E5%AE%89%E5%85%A8%E5%BE%AA%E7%8E%AF/">
   <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
   <link rel="icon" href="/mark.svg">
-  <link rel="stylesheet" href="/css/lab.css">
-  <script defer src="/js/lab.js"></script>
+  <link rel="stylesheet" href="/css/lab.css?v=4">
+  <script defer src="/js/lab.js?v=4"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 
 <body class="post-page">
@@ -24,17 +24,27 @@
     <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
     <nav aria-label="主导航">
       
-        <a href="/#experiment">实验室</a>
+        
+        <a href="/agent/" >Agent</a>
       
-        <a href="/archives/">文章</a>
+        
+        <a href="/systems/" >Systems</a>
       
-        <a href="/projects/">项目</a>
+        
+        <a href="/retrieval/" >Retrieval</a>
       
-        <a href="/about.html">关于</a>
+        
+        <a href="/inference/" >Inference</a>
+      
+        
+        <a href="/lab/" >Lab</a>
+      
+        
+        <a href="/about.html" >关于</a>
       
     </nav>
     <div class="actions">
-      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/dochaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/DoChaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
       <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
     </div>
   </div>
@@ -43,7 +53,8 @@
   
   <main class="site-main">
     <div class="container">
-      <article class="post hover-lift">
+      
+<article class="post hover-lift">
   <header class="post-header">
     <h1 class="post-title">
       
@@ -60,60 +71,76 @@
           <a href="/categories/AI-%E5%BA%94%E7%94%A8%E5%AE%9E%E6%88%98/">AI 应用实战</a>
         
       
+      
+        · <a href="/agent/">智能体工程 ↗</a>
+      
     </div>
   </header>
   
   <div class="post-content">
     
       <p>Tool Calling 不是模型直接执行函数。模型只生成“希望调用哪个工具、参数是什么”，真正执行工具的是你的程序。这条边界决定了 Agent 能否被控制和审计。</p>
-<h2 id="最小工具集合"><a href="#最小工具集合" class="headerlink" title="最小工具集合"></a>最小工具集合</h2><p>第一版只提供两个只读工具：搜索笔记和读取单篇笔记。</p>
-<pre><code class="hljs python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">search_notes</span>(<span class="hljs-params">query: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">list</span>[<span class="hljs-built_in">dict</span>]:
-    <span class="hljs-string">&quot;&quot;&quot;Search note metadata by query.&quot;&quot;&quot;</span>
-    ...
+<h2 id="一批里有一条越权调用，前一条执行吗？"><a href="#一批里有一条越权调用，前一条执行吗？" class="headerlink" title="一批里有一条越权调用，前一条执行吗？"></a>一批里有一条越权调用，前一条执行吗？</h2><p>假设用户只能看团队 A 的笔记。模型同一轮提议读取两篇，第一篇属于 A，第二篇属于 B。这里选一条明确的规则：<strong>整批先校验，有一条不合格就全部拒绝</strong>。这样下一轮不会拿着不完整的资料误以为查询已经成功。这条规则只适用于此处的只读任务。</p>
+<p>把下面代码保存为 <code>loop.py</code>，用 Python 3.9+ 运行。<code>decide(history)</code> 是模型适配器的接口：返回文字代表结束，列表代表一批已解析的工具请求。内置脚本让每次测试都能精确复现相同的提议。</p>
+<pre><code class="hljs python">NOTES = &#123;<span class="hljs-string">&quot;a1&quot;</span>: (<span class="hljs-string">&quot;A&quot;</span>, <span class="hljs-string">&quot;提交成功后再 ACK&quot;</span>), <span class="hljs-string">&quot;b1&quot;</span>: (<span class="hljs-string">&quot;B&quot;</span>, <span class="hljs-string">&quot;内部资料&quot;</span>)&#125;
 
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">get_note</span>(<span class="hljs-params">note_id: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">dict</span>:
-    <span class="hljs-string">&quot;&quot;&quot;Read one note by its public identifier.&quot;&quot;&quot;</span>
-    ...</code></pre>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">loop</span>(<span class="hljs-params">decide, tenant, budget=<span class="hljs-number">2</span></span>):
+    history, audit = [], []
+    <span class="hljs-keyword">for</span> step <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, <span class="hljs-number">4</span>):
+        proposal = decide(history)
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">isinstance</span>(proposal, <span class="hljs-built_in">str</span>) <span class="hljs-keyword">and</span> proposal.strip():
+            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;done&quot;</span>, proposal, audit
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> <span class="hljs-built_in">isinstance</span>(proposal, <span class="hljs-built_in">list</span>) <span class="hljs-keyword">or</span> <span class="hljs-keyword">not</span> proposal:
+            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;bad_format&quot;</span>, <span class="hljs-literal">None</span>, audit
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(proposal) &gt; budget:
+            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;over_budget&quot;</span>, <span class="hljs-literal">None</span>, audit
+        checked = []
+        <span class="hljs-keyword">for</span> call <span class="hljs-keyword">in</span> proposal:
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> <span class="hljs-built_in">isinstance</span>(call, <span class="hljs-built_in">dict</span>) <span class="hljs-keyword">or</span> <span class="hljs-built_in">set</span>(call) != &#123;<span class="hljs-string">&quot;name&quot;</span>, <span class="hljs-string">&quot;args&quot;</span>&#125;:
+                <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;bad_format&quot;</span>, <span class="hljs-literal">None</span>, audit
+            <span class="hljs-keyword">if</span> call[<span class="hljs-string">&quot;name&quot;</span>] != <span class="hljs-string">&quot;get_note&quot;</span>:
+                <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;unknown_tool&quot;</span>, <span class="hljs-literal">None</span>, audit
+            args = call[<span class="hljs-string">&quot;args&quot;</span>]
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> <span class="hljs-built_in">isinstance</span>(args, <span class="hljs-built_in">dict</span>) <span class="hljs-keyword">or</span> <span class="hljs-built_in">set</span>(args) != &#123;<span class="hljs-string">&quot;note_id&quot;</span>&#125;:
+                <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;bad_args&quot;</span>, <span class="hljs-literal">None</span>, audit
+            key = args[<span class="hljs-string">&quot;note_id&quot;</span>]
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> <span class="hljs-built_in">isinstance</span>(key, <span class="hljs-built_in">str</span>) <span class="hljs-keyword">or</span> <span class="hljs-keyword">not</span> <span class="hljs-number">1</span> &lt;= <span class="hljs-built_in">len</span>(key) &lt;= <span class="hljs-number">32</span>:
+                <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;bad_args&quot;</span>, <span class="hljs-literal">None</span>, audit
+            <span class="hljs-keyword">if</span> key <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> NOTES <span class="hljs-keyword">or</span> NOTES[key][<span class="hljs-number">0</span>] != tenant:
+                <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;unavailable&quot;</span>, <span class="hljs-literal">None</span>, audit
+            checked.append(key)
+        budget -= <span class="hljs-built_in">len</span>(checked)
+        <span class="hljs-keyword">for</span> key <span class="hljs-keyword">in</span> checked:
+            history.append(&#123;<span class="hljs-string">&quot;note_id&quot;</span>: key, <span class="hljs-string">&quot;text&quot;</span>: NOTES[key][<span class="hljs-number">1</span>][:<span class="hljs-number">256</span>]&#125;)
+            audit.append((step, <span class="hljs-string">&quot;get_note&quot;</span>, <span class="hljs-string">&quot;ok&quot;</span>))
+    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;step_limit&quot;</span>, <span class="hljs-literal">None</span>, audit
 
-<p>不要一开始提供删除文件、发送邮件或执行任意命令。工具越少，越容易写清楚参数、权限和测试。</p>
-<h2 id="一个完整执行循环"><a href="#一个完整执行循环" class="headerlink" title="一个完整执行循环"></a>一个完整执行循环</h2><pre><code class="hljs text">用户消息
-  -&gt; 模型选择工具
-  -&gt; 程序校验工具名与参数
-  -&gt; 执行工具
-  -&gt; 将结果作为 tool 消息加入历史
-  -&gt; 模型决定继续调用或给出答案</code></pre>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">get</span>(<span class="hljs-params">key</span>):
+    <span class="hljs-keyword">return</span> &#123;<span class="hljs-string">&quot;name&quot;</span>: <span class="hljs-string">&quot;get_note&quot;</span>, <span class="hljs-string">&quot;args&quot;</span>: &#123;<span class="hljs-string">&quot;note_id&quot;</span>: key&#125;&#125;
 
-<p>Ollama 当前官方工具调用文档覆盖单工具、并行工具和多轮 Agent loop。无论使用哪个 SDK，程序都应维护明确的工具注册表。</p>
-<pre><code class="hljs python">TOOLS = &#123;
-    <span class="hljs-string">&quot;search_notes&quot;</span>: search_notes,
-    <span class="hljs-string">&quot;get_note&quot;</span>: get_note,
-&#125;
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">scripted</span>(<span class="hljs-params">*actions</span>):
+    stream = <span class="hljs-built_in">iter</span>(actions)
+    <span class="hljs-keyword">return</span> <span class="hljs-keyword">lambda</span> history: <span class="hljs-built_in">next</span>(stream)
 
-<span class="hljs-keyword">for</span> step <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">3</span>):
-    response = chat(model=MODEL, messages=messages, tools=<span class="hljs-built_in">list</span>(TOOLS.values()))
-    messages.append(response.message)
+ok = loop(<span class="hljs-keyword">lambda</span> h: h[<span class="hljs-number">0</span>][<span class="hljs-string">&quot;text&quot;</span>] <span class="hljs-keyword">if</span> h <span class="hljs-keyword">else</span> [get(<span class="hljs-string">&quot;a1&quot;</span>)], <span class="hljs-string">&quot;A&quot;</span>)
+<span class="hljs-keyword">assert</span> ok == (<span class="hljs-string">&quot;done&quot;</span>, <span class="hljs-string">&quot;提交成功后再 ACK&quot;</span>, [(<span class="hljs-number">1</span>, <span class="hljs-string">&quot;get_note&quot;</span>, <span class="hljs-string">&quot;ok&quot;</span>)])
+<span class="hljs-keyword">for</span> bad, reason <span class="hljs-keyword">in</span> [
+    (get(<span class="hljs-string">&quot;b1&quot;</span>), <span class="hljs-string">&quot;unavailable&quot;</span>),
+    (get(<span class="hljs-number">42</span>), <span class="hljs-string">&quot;bad_args&quot;</span>),
+    (&#123;<span class="hljs-string">&quot;name&quot;</span>: <span class="hljs-string">&quot;get_note&quot;</span>, <span class="hljs-string">&quot;args&quot;</span>: &#123;<span class="hljs-string">&quot;note_id&quot;</span>: <span class="hljs-string">&quot;a1&quot;</span>, <span class="hljs-string">&quot;tenant&quot;</span>: <span class="hljs-string">&quot;B&quot;</span>&#125;&#125;, <span class="hljs-string">&quot;bad_args&quot;</span>),
+    (&#123;<span class="hljs-string">&quot;name&quot;</span>: <span class="hljs-string">&quot;delete_note&quot;</span>, <span class="hljs-string">&quot;args&quot;</span>: &#123;&#125;&#125;, <span class="hljs-string">&quot;unknown_tool&quot;</span>),
+]:
+    <span class="hljs-keyword">assert</span> loop(scripted([get(<span class="hljs-string">&quot;a1&quot;</span>), bad]), <span class="hljs-string">&quot;A&quot;</span>) == (reason, <span class="hljs-literal">None</span>, [])
+<span class="hljs-keyword">assert</span> loop(scripted([get(<span class="hljs-string">&quot;a1&quot;</span>)] * <span class="hljs-number">3</span>), <span class="hljs-string">&quot;A&quot;</span>) == (<span class="hljs-string">&quot;over_budget&quot;</span>, <span class="hljs-literal">None</span>, [])
+<span class="hljs-keyword">assert</span> loop(<span class="hljs-keyword">lambda</span> h: [get(<span class="hljs-string">&quot;a1&quot;</span>)], <span class="hljs-string">&quot;A&quot;</span>, budget=<span class="hljs-number">3</span>)[<span class="hljs-number">0</span>] == <span class="hljs-string">&quot;step_limit&quot;</span>
+<span class="hljs-built_in">print</span>(ok)</code></pre>
 
-    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> response.message.tool_calls:
-        <span class="hljs-keyword">return</span> response.message.content
-
-    <span class="hljs-keyword">for</span> call <span class="hljs-keyword">in</span> response.message.tool_calls:
-        function = TOOLS.get(call.function.name)
-        <span class="hljs-keyword">if</span> function <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>:
-            <span class="hljs-keyword">raise</span> UnknownTool(call.function.name)
-        result = function(**call.function.arguments)
-        messages.append(&#123;
-            <span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;tool&quot;</span>,
-            <span class="hljs-string">&quot;tool_name&quot;</span>: call.function.name,
-            <span class="hljs-string">&quot;content&quot;</span>: json.dumps(result, ensure_ascii=<span class="hljs-literal">False</span>),
-        &#125;)
-
-<span class="hljs-keyword">raise</span> StepLimitExceeded(<span class="hljs-string">&quot;Agent 超过最大执行步数&quot;</span>)</code></pre>
-
-<h2 id="参数必须由程序验证"><a href="#参数必须由程序验证" class="headerlink" title="参数必须由程序验证"></a>参数必须由程序验证</h2><p>工具描述不是安全边界。使用 Pydantic 或 JSON Schema 验证类型、长度、枚举和格式；再做业务授权，例如当前用户是否有权读取这个 <code>note_id</code>。</p>
+<p>留意失败用例最后的 <code>[]</code>。即使第一条合法，第二条非法时也没有一次成功读取。把第二个循环里的执行代码移到第一个循环中，测试就能抓到这次退化。<code>audit</code> 只记录成功读取，返回的状态单独说明拒绝原因。</p>
+<h2 id="换成真实模型时，边界放在哪里"><a href="#换成真实模型时，边界放在哪里" class="headerlink" title="换成真实模型时，边界放在哪里"></a>换成真实模型时，边界放在哪里</h2><p><code>tenant</code> 由认证上下文传入。即使模型拿到了一个格式正确的 ID，也必须在实际读数据时按租户过滤。示例用静态字典；数据库实现可用 <code>WHERE tenant_id = :tenant AND id = :id</code>，在一次查询里完成授权过滤和读取。把不存在与无权访问都映射为 <code>unavailable</code>。</p>
+<p>将适配器接入真实 SDK 时，保存模型原始的工具请求，按协议关联每个调用的 ID 和工具结果，再发给下一轮。示例的 <code>history</code> 只是本地业务结果，不能原样作为供应商的消息数组。切换到写工具还要另做<a href="/lab/agent-retry/">操作确认和幂等</a>；整批校验不保证执行时的事务原子性。</p>
 <p>模型生成的路径、URL、SQL 和命令都应视为不可信输入。</p>
-<h2 id="设置资源上限"><a href="#设置资源上限" class="headerlink" title="设置资源上限"></a>设置资源上限</h2><p>至少限制：</p>
+<h2 id="设置资源上限"><a href="#设置资源上限" class="headerlink" title="设置资源上限"></a>设置资源上限</h2><p>上面的三个生成步骤和两个读取名额相互独立。可以在 <a href="/lab/agent-steps/#play">smolagents 实验</a> 里看到同时放大每轮请求数的效果。接入外部服务时还要限制：</p>
 <ul>
-<li>最大循环步数；</li>
 <li>单工具超时；</li>
 <li>单次返回数据大小；</li>
 <li>并行工具数量；</li>
@@ -122,21 +149,11 @@
 <p>工具失败时返回结构化错误，让模型知道是“未找到、无权限、超时”还是“参数错误”。不要把内部堆栈直接交给模型或用户。</p>
 <h2 id="保存可审计记录"><a href="#保存可审计记录" class="headerlink" title="保存可审计记录"></a>保存可审计记录</h2><p>一次执行应该能还原：用户请求、模型版本、工具名、参数摘要、授权结果、开始结束时间、工具返回摘要和最终状态。敏感字段需要脱敏。</p>
 <p>有了完整记录，才能回答“为什么调用了这个工具”和“失败发生在哪一步”。</p>
-<h2 id="测试场景"><a href="#测试场景" class="headerlink" title="测试场景"></a>测试场景</h2><ol>
-<li>正常搜索后读取笔记；</li>
-<li>模型请求不存在的工具；</li>
-<li>参数类型错误；</li>
-<li>工具超时；</li>
-<li>连续重复同一个调用；</li>
-<li>用户诱导读取无权限数据；</li>
-<li>达到最大步骤后仍未结束。</li>
-</ol>
-<p>这些测试比展示一次成功对话更能说明 Agent 的工程质量。</p>
+<p>这段程序没有网络调用，也没有覆盖超时、并发撤权和审计持久化。可以继续做一个测试：让读取超时，区分「未开始」「已发出但结果未知」和「已完成」。这三种状态对写操作的意义见<a href="/lab/agent-recovery/">恢复实验</a>。</p>
 <h2 id="官方资料"><a href="#官方资料" class="headerlink" title="官方资料"></a>官方资料</h2><ul>
 <li><a target="_blank" rel="noopener" href="https://docs.ollama.com/capabilities/tool-calling">Ollama：Tool calling</a></li>
 <li><a target="_blank" rel="noopener" href="https://platform.openai.com/docs/guides/function-calling">OpenAI API：Function calling</a></li>
 </ul>
-<p>Agent 的核心不是“自主”，而是模型选择能力与程序控制边界之间的协议。</p>
 
     
   </div>
@@ -145,7 +162,9 @@
     
     <div class="links">
       <a class="primary" href="/subscribe/">订阅更新 <span>↗</span></a>
-      <a href="/#experiment">查看实验回放 →</a>
+      
+        <a href="/lab/">查看实验 →</a>
+      
     </div>
   
   
@@ -183,9 +202,12 @@
   <footer class="foot">
   <div class="wrap">
     <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/archives/">全部文章</a>
+    <a href="/series/">专题路线</a>
+    <a href="/projects/">开源项目</a>
     <a href="/ai-learning/">AI 学习</a>
     <a href="/interview/">AI 面试</a>
-    <a target="_blank" rel="noopener" href="https://github.com/dochaoing">GitHub ↗</a>
+    <a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub ↗</a>
     <a href="/atom.xml">RSS ↗</a>
   </div>
 </footer>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Lab · 交互实验室 · Chao Lab</title>
+  <meta name="description" content="四个参数实验和三组故障回放。调整输入、分享现场、下载源码，在本地复现。">
+  <meta property="og:title" content="Lab · 交互实验室 · Chao Lab">
+  <meta property="og:description" content="四个参数实验和三组故障回放。调整输入、分享现场、下载源码，在本地复现。">
+  <meta name="theme-color" content="#0c0d0f">
+  <meta property="og:image" content="https://dochaoing.github.io/lab-assets/cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://dochaoing.github.io/lab/">
+  <link rel="alternate" type="application/atom+xml" title="Chao Lab" href="/atom.xml">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/css/lab.css?v=4">
+  <script defer src="/js/lab.js?v=4"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <header class="mast">
+  <div class="wrap">
+    <a class="brand" href="/"><img width="32" height="32" src="/mark.svg" alt="">Chao Lab</a>
+    <nav aria-label="主导航">
+      
+        
+        <a href="/agent/" >Agent</a>
+      
+        
+        <a href="/systems/" >Systems</a>
+      
+        
+        <a href="/retrieval/" >Retrieval</a>
+      
+        
+        <a href="/inference/" >Inference</a>
+      
+        
+        <a href="/lab/" aria-current="page">Lab</a>
+      
+        
+        <a href="/about.html" >关于</a>
+      
+    </nav>
+    <div class="actions">
+      <a class="github" aria-label="GitHub 主页" target="_blank" rel="noopener" href="https://github.com/DoChaoing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="21" height="21"><path d="M12 .5a12 12 0 0 0-3.8 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.28c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a class="subscribe" href="/subscribe/"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3a15 15 0 0 1 15 15M2 9a9 9 0 0 1 9 9"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>订阅</a>
+    </div>
+  </div>
+</header>
+
+  
+  <main class="wrap home">
+    <header class="track-head">
+      <div class="eyebrow">CHAO LAB / PLAYGROUND</div>
+      <h1>交互实验室<span>.</span></h1>
+      <p>四个实验各有两道挑战。调参数、看对照，试着找出让结论翻转的那个条件。进度保存在当前浏览器，分享链接只带题目和参数。也可以直接<a href="#experiment">回放三次工单故障</a>。</p>
+
+    </header>
+    
+<section class="bench " id="play" aria-label="交互实验" data-selected="">
+  <div class="bench-head">
+    <h2>实验台</h2>
+    
+      <div class="switches" role="group" aria-label="切换实验" hidden>
+        
+          <button type="button" data-switch="agent" aria-controls="case-agent">Agent</button>
+        
+          <button type="button" data-switch="systems" aria-controls="case-systems">Systems</button>
+        
+          <button type="button" data-switch="retrieval" aria-controls="case-retrieval">Retrieval</button>
+        
+          <button type="button" data-switch="inference" aria-controls="case-inference">Inference</button>
+        
+      </div>
+    
+    <span class="progress" hidden></span>
+  </div>
+  
+  <div id="case-agent" class="case" data-case="agent">
+    <div class="copy">
+      <div class="eyebrow">LAB 004 <b>/</b> 智能体工程</div>
+      <h3><a href="/lab/agent-steps/">Agent 只走两步，为什么查了六次？</a></h3>
+      <p>一轮生成可以发起多次工具调用。试着调高步数上限，观察最后一次生成的用途。</p>
+      <div class="goal" hidden>
+        <div role="group" aria-label="挑战难度">
+          <button type="button" data-level="0" data-task="正常提交答案，恰好执行 6 次查询。">挑战</button>
+          <button type="button" data-level="1" data-task="让模型生成 5 次，执行 12 次查询，最后仍未正常交卷。">进阶</button>
+        </div>
+        <span></span>
+      </div>
+      <div class="links">
+        <a href="/lab/agent-steps/">读实验笔记 <span>→</span></a>
+        <a href="/agent/">进入专题 <span>↗</span></a>
+        
+      </div>
+    </div>
+    <div class="console" hidden>
+      <div class="console-bar"><small>smolagents / 离线回放</small><button type="button" class="reset">重置</button><button type="button" class="share">复制参数链接</button></div>
+      <div class="inputs"></div>
+      <div class="viz"></div>
+      <div class="result-text" role="status"></div>
+      <details class="compare"><summary>查看对照</summary><div></div></details>
+    </div>
+  </div>
+  
+  <div id="case-systems" class="case" data-case="systems">
+    <div class="copy">
+      <div class="eyebrow">LAB 005 <b>/</b> AI 系统架构</div>
+      <h3><a href="/lab/retry-budget/">写了四次尝试，怎么发出了十二次请求？</a></h3>
+      <p>每次业务调用都有自己的 SDK 重试。让服务在第 5 次恢复，再看一次成功背后发了多少请求。</p>
+      <div class="goal" hidden>
+        <div role="group" aria-label="挑战难度">
+          <button type="button" data-level="0" data-task="让第 5 次请求成功，且最坏情况也只发 5 次。">挑战</button>
+          <button type="button" data-level="1" data-task="让第 5 次请求成功，业务实际调用 2 轮，最坏发 6 次。">进阶</button>
+        </div>
+        <span></span>
+      </div>
+      <div class="links">
+        <a href="/lab/retry-budget/">读实验笔记 <span>→</span></a>
+        <a href="/systems/">进入专题 <span>↗</span></a>
+        
+      </div>
+    </div>
+    <div class="console" hidden>
+      <div class="console-bar"><small>Anthropic SDK / 模拟 429</small><button type="button" class="reset">重置</button><button type="button" class="share">复制参数链接</button></div>
+      <div class="inputs"></div>
+      <div class="viz"></div>
+      <div class="result-text" role="status"></div>
+      <details class="compare"><summary>查看对照</summary><div></div></details>
+    </div>
+  </div>
+  
+  <div id="case-retrieval" class="case" data-case="retrieval">
+    <div class="copy">
+      <div class="eyebrow">LAB 006 <b>/</b> 检索与知识工程</div>
+      <h3><a href="/lab/retrieval-evidence/">检索命中了，答案怎么还缺一半？</a></h3>
+      <p>十个片段，四道双证据题。切换按来源去重，观察同一个策略如何帮到第一题，又伤到第二题。</p>
+      <div class="goal" hidden>
+        <div role="group" aria-label="挑战难度">
+          <button type="button" data-level="0" data-task="在「超时重试」题中，用前 2 条结果找齐两条证据。">挑战</button>
+          <button type="button" data-level="1" data-task="找到一道题：即使 K 增至 3，仍只覆盖一半证据。">进阶</button>
+        </div>
+        <span></span>
+      </div>
+      <div class="links">
+        <a href="/lab/retrieval-evidence/">读实验笔记 <span>→</span></a>
+        <a href="/retrieval/">进入专题 <span>↗</span></a>
+        
+      </div>
+    </div>
+    <div class="console" hidden>
+      <div class="console-bar"><small>BM25 / 浏览器计算</small><button type="button" class="reset">重置</button><button type="button" class="share">复制参数链接</button></div>
+      <div class="inputs"></div>
+      <div class="viz"></div>
+      <div class="result-text" role="status"></div>
+      <details class="compare"><summary>查看对照</summary><div></div></details>
+    </div>
+  </div>
+  
+  <div id="case-inference" class="case" data-case="inference">
+    <div class="copy">
+      <div class="eyebrow">LAB 007 <b>/</b> 大模型推理</div>
+      <h3><a href="/lab/kv-budget/">留给 KV 的 8 GiB，能同时聊几路？</a></h3>
+      <p>保持 32 层、每头 128 维、BF16 不变。切换假设的模型结构，估算不同上下文长度下的缓存需求。</p>
+      <div class="goal" hidden>
+        <div role="group" aria-label="挑战难度">
+          <button type="button" data-level="0" data-task="8 路并发，每路 8K token，恰好占用 8 GiB。">挑战</button>
+          <button type="button" data-level="1" data-task="16 路并发，每路 32K token，仍然不超预算。">进阶</button>
+        </div>
+        <span></span>
+      </div>
+      <div class="links">
+        <a href="/lab/kv-budget/">读实验笔记 <span>→</span></a>
+        <a href="/inference/">进入专题 <span>↗</span></a>
+        
+      </div>
+    </div>
+    <div class="console" hidden>
+      <div class="console-bar"><small>KV Cache / 理论估算</small><button type="button" class="reset">重置</button><button type="button" class="share">复制参数链接</button></div>
+      <div class="inputs"></div>
+      <div class="viz"></div>
+      <div class="result-text" role="status"></div>
+      <details class="compare"><summary>查看对照</summary><div></div></details>
+    </div>
+  </div>
+  
+  <noscript>交互计算需要启用 JavaScript。实验笔记中保留了对照表和复现命令。</noscript>
+</section>
+<script defer src="/lab/files/bench.js?v=1"></script>
+<script defer src="/js/play.js?v=1"></script>
+
+    
+          <section id="experiment">
+      <div class="section-title"><h2>故障回放</h2><small>TRACES</small><a href="/projects/">项目索引 →</a></div>
+      <div class="feature" id="agent-recovery">
+        <div class="copy">
+          <div class="eyebrow">LAB 003 <b>/</b> AGENT RECOVERY</div>
+          <h3><a href="/lab/agent-recovery/">进程重启后，<br>这次调用能重试吗？</a></h3>
+          <p>调用前和工具提交后退出，Agent 都只记得自己准备发请求。切换故障点，对比三种恢复策略实际留下的工单数。</p>
+          <div class="links">
+            <a href="/lab/agent-recovery/">阅读实验报告 <span>→</span></a>
+            <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/agent-recovery">复现源码 <span>↗</span></a>
+          </div>
+        </div>
+        
+<div class="replay recovery">
+  <div class="replay-header"><span><b>&gt;_</b> 切换退出点</span><small>Python / SQLite</small></div>
+  <fieldset>
+    <legend>进程退出的位置</legend>
+    
+      <label><input type="radio" name="crash" value="prepared" ><span>已记账</span></label>
+    
+      <label><input type="radio" name="crash" value="dispatching" ><span>调用前</span></label>
+    
+      <label><input type="radio" name="crash" value="committed" checked><span>工具提交后</span></label>
+    
+      <label><input type="radio" name="crash" value="recorded" ><span>已存结果</span></label>
+    
+  </fieldset>
+  <div aria-live="polite">
+    
+      <div class="scene" data-point="prepared">
+        <div class="local-state">本地日志 <code>prepared</code> · 恢复前 0 张</div>
+        
+          <div class="outcome ">
+            <span>无键重试</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>完成</small>
+          </div>
+        
+          <div class="outcome ">
+            <span>不确定时暂停</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>完成</small>
+          </div>
+        
+          <div class="outcome selected">
+            <span>同键重试</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>完成</small>
+          </div>
+        
+        <div class="verdict"><span>尚未开始调用，恢复后可以执行。</span></div>
+      </div>
+    
+      <div class="scene" data-point="dispatching">
+        <div class="local-state">本地日志 <code>dispatching</code> · 恢复前 0 张</div>
+        
+          <div class="outcome ">
+            <span>无键重试</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>完成</small>
+          </div>
+        
+          <div class="outcome ">
+            <span>不确定时暂停</span>
+            <div class="meter" aria-hidden="true"><i style="width:0%"></i></div>
+            <span>0 张</span>
+            <small>待核对</small>
+          </div>
+        
+          <div class="outcome selected">
+            <span>同键重试</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>完成</small>
+          </div>
+        
+        <div class="verdict"><span>实际未建单。暂停会留下 0 张，等待人工核对。</span></div>
+      </div>
+    
+      <div class="scene" data-point="committed">
+        <div class="local-state">本地日志 <code>dispatching</code> · 恢复前 1 张</div>
+        
+          <div class="outcome ">
+            <span>无键重试</span>
+            <div class="meter" aria-hidden="true"><i style="width:100%"></i></div>
+            <span>2 张</span>
+            <small>重复</small>
+          </div>
+        
+          <div class="outcome ">
+            <span>不确定时暂停</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>待核对</small>
+          </div>
+        
+          <div class="outcome selected">
+            <span>同键重试</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>完成</small>
+          </div>
+        
+        <div class="verdict"><span>实际已建单。无键重试重复写入，同键重试返回原单。</span></div>
+      </div>
+    
+      <div class="scene" data-point="recorded">
+        <div class="local-state">本地日志 <code>done</code> · 恢复前 1 张</div>
+        
+          <div class="outcome ">
+            <span>无键重试</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>完成</small>
+          </div>
+        
+          <div class="outcome ">
+            <span>不确定时暂停</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>完成</small>
+          </div>
+        
+          <div class="outcome selected">
+            <span>同键重试</span>
+            <div class="meter" aria-hidden="true"><i style="width:50%"></i></div>
+            <span>1 张</span>
+            <small>完成</small>
+          </div>
+        
+        <div class="verdict"><span>结果已持久化，直接读取工单号。</span></div>
+      </div>
+    
+  </div>
+</div>
+
+      </div>
+      <div class="feature" id="pulsar-ack">
+        <div class="copy">
+          <div class="eyebrow">LAB 002 <b>/</b> APACHE PULSAR</div>
+          <h3><a href="/lab/pulsar-ack/">写完工单，还没 ACK，<br>消费者突然退出了。</a></h3>
+          <p>一次用户确认，三次消息交付。切换去重策略，对照真实的 Pulsar 消息 ID，看看哪一张工单是多出来的。</p>
+          <div class="links">
+            <a href="/lab/pulsar-ack/">阅读实验报告 <span>→</span></a>
+            <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/chao-lab/tree/main/02-pulsar-ack">实验源码 <span>↗</span></a>
+          </div>
+        </div>
+        
+<div class="replay broker">
+  <div class="replay-header"><span><b>&gt;_</b> 消费记录</span><small>Pulsar 4.0.14</small></div>
+  <fieldset>
+    <legend>切换 Pulsar 消费端去重策略</legend>
+    
+      <label><input type="radio" name="broker-policy" value="none" ><span>不去重</span></label>
+    
+      <label><input type="radio" name="broker-policy" value="message" checked><span>消息 ID</span></label>
+    
+      <label><input type="radio" name="broker-policy" value="operation" ><span>操作 ID</span></label>
+    
+  </fieldset>
+  <div aria-live="polite">
+    
+      <div class="result" data-policy="none">
+        <div class="trace head"><span>事件</span><span>消息 ID</span><span>动作</span><span>累计</span></div>
+        
+          <div class="trace">
+            <span>提交后退出</span>
+            <code>08051000</code>
+            <span>新建</span>
+            <span>1 张</span>
+          </div>
+        
+          <div class="trace">
+            <span>Broker 重投</span>
+            <code>08051000</code>
+            <span>新建</span>
+            <span>2 张</span>
+          </div>
+        
+          <div class="trace">
+            <span>应用补发</span>
+            <code>08051001</code>
+            <span>新建</span>
+            <span>3 张</span>
+          </div>
+        
+        <div class="verdict ">
+          <strong>共 3 张</strong><span>每次交付都创建了工单</span>
+        </div>
+      </div>
+    
+      <div class="result" data-policy="message">
+        <div class="trace head"><span>事件</span><span>消息 ID</span><span>动作</span><span>累计</span></div>
+        
+          <div class="trace">
+            <span>提交后退出</span>
+            <code>08071000</code>
+            <span>新建</span>
+            <span>1 张</span>
+          </div>
+        
+          <div class="trace">
+            <span>Broker 重投</span>
+            <code>08071000</code>
+            <span>复用</span>
+            <span>1 张</span>
+          </div>
+        
+          <div class="trace">
+            <span>应用补发</span>
+            <code>08071001</code>
+            <span>新建</span>
+            <span>2 张</span>
+          </div>
+        
+        <div class="verdict ">
+          <strong>共 2 张</strong><span>挡住了重投，没挡住补发</span>
+        </div>
+      </div>
+    
+      <div class="result" data-policy="operation">
+        <div class="trace head"><span>事件</span><span>消息 ID</span><span>动作</span><span>累计</span></div>
+        
+          <div class="trace">
+            <span>提交后退出</span>
+            <code>08091000</code>
+            <span>新建</span>
+            <span>1 张</span>
+          </div>
+        
+          <div class="trace">
+            <span>Broker 重投</span>
+            <code>08091000</code>
+            <span>复用</span>
+            <span>1 张</span>
+          </div>
+        
+          <div class="trace">
+            <span>应用补发</span>
+            <code>08091001</code>
+            <span>复用</span>
+            <span>1 张</span>
+          </div>
+        
+        <div class="verdict pass">
+          <strong>共 1 张</strong><span>同一操作始终复用首张工单</span>
+        </div>
+      </div>
+    
+  </div>
+</div>
+
+      </div>
+      <div class="feature" id="agent-retry">
+        <div class="copy">
+          <div class="eyebrow">LAB 001 <b>/</b> AGENT RELIABILITY</div>
+          <h3><a href="/lab/agent-retry/">Agent 调工具超时了，<br>工单到底建了几张？</a></h3>
+          <p>第一次建单成功，响应却丢了。Agent 自动重试后，用户又要一张相同的工单。四种去重策略，谁能交付恰好两张？</p>
+          <div class="links">
+            <a href="/lab/agent-retry/">阅读实验报告 <span>→</span></a>
+            <a target="_blank" rel="noopener" href="https://github.com/DoChaoing/chao-lab/tree/main/01-agent-retry">实验源码 <span>↗</span></a>
+          </div>
+        </div>
+        
+<div class="replay">
+  <div class="replay-header"><span><b>&gt;_</b> 实验回放</span><small>Python / SQLite</small></div>
+  <fieldset>
+    <legend>切换工单服务的去重策略</legend>
+    
+      <label><input type="radio" name="policy" value="none" ><span>不去重</span></label>
+    
+      <label><input type="radio" name="policy" value="call" ><span>调用 ID</span></label>
+    
+      <label><input type="radio" name="policy" value="payload" ><span>参数</span></label>
+    
+      <label><input type="radio" name="policy" value="intent" checked><span>操作 ID</span></label>
+    
+  </fieldset>
+  <div aria-live="polite">
+    
+      <div class="result" data-policy="none">
+        
+          <div class="step"><span>01</span><span>首次建单</span><code>op-1 / call-1</code><strong>响应超时</strong></div>
+        
+          <div class="step"><span>02</span><span>自动重试</span><code>op-1 / call-2</code><strong>工单 #2</strong></div>
+        
+          <div class="step"><span>03</span><span>用户再建</span><code>op-2 / call-3</code><strong>工单 #3</strong></div>
+        
+        <div class="verdict ">
+          <strong>共 3 张</strong><span>重试创建了第 2 张工单</span>
+        </div>
+      </div>
+    
+      <div class="result" data-policy="call">
+        
+          <div class="step"><span>01</span><span>首次建单</span><code>op-1 / call-1</code><strong>响应超时</strong></div>
+        
+          <div class="step"><span>02</span><span>自动重试</span><code>op-1 / call-2</code><strong>工单 #2</strong></div>
+        
+          <div class="step"><span>03</span><span>用户再建</span><code>op-2 / call-3</code><strong>工单 #3</strong></div>
+        
+        <div class="verdict ">
+          <strong>共 3 张</strong><span>重试换了调用 ID，重复建单</span>
+        </div>
+      </div>
+    
+      <div class="result" data-policy="payload">
+        
+          <div class="step"><span>01</span><span>首次建单</span><code>op-1 / call-1</code><strong>响应超时</strong></div>
+        
+          <div class="step"><span>02</span><span>自动重试</span><code>op-1 / call-2</code><strong>工单 #1</strong></div>
+        
+          <div class="step"><span>03</span><span>用户再建</span><code>op-2 / call-3</code><strong>工单 #1</strong></div>
+        
+        <div class="verdict ">
+          <strong>共 1 张</strong><span>新请求参数相同，被误判为重试</span>
+        </div>
+      </div>
+    
+      <div class="result" data-policy="intent">
+        
+          <div class="step"><span>01</span><span>首次建单</span><code>op-1 / call-1</code><strong>响应超时</strong></div>
+        
+          <div class="step"><span>02</span><span>自动重试</span><code>op-1 / call-2</code><strong>工单 #1</strong></div>
+        
+          <div class="step"><span>03</span><span>用户再建</span><code>op-2 / call-3</code><strong>工单 #2</strong></div>
+        
+        <div class="verdict pass">
+          <strong>共 2 张</strong><span>重试复用旧单，新请求独立建单</span>
+        </div>
+      </div>
+    
+  </div>
+</div>
+
+      </div>
+    </section>
+
+    
+    <div class="invite">
+  <div><strong>跟进下一次实验</strong><p>通过 RSS 收到完整笔记、实验记录和复现脚本。</p></div>
+  <a href="/subscribe/">订阅 Chao Lab ↗</a>
+</div>
+
+  </main>
+  <footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Chao · Built with <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a></span>
+    <a href="/archives/">全部文章</a>
+    <a href="/series/">专题路线</a>
+    <a href="/projects/">开源项目</a>
+    <a href="/ai-learning/">AI 学习</a>
+    <a href="/interview/">AI 面试</a>
+    <a target="_blank" rel="noopener" href="https://github.com/DoChaoing">GitHub ↗</a>
+    <a href="/atom.xml">RSS ↗</a>
+  </div>
+</footer>
+
+</body>
+</html>
