@@ -1,0 +1,39 @@
+.rebench {
+  display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px;
+  margin:1.5em 0; padding:10px; scroll-margin-top:24px;
+  background:var(--panel); border:1px solid #40375c; border-radius:6px;
+}
+.rebench input { position:absolute; height:1px; width:1px; clip-path:inset(50%) }
+.rebench label {
+  background:#241d3f; text-align:center; font-size:16px; font-weight:600;
+  cursor:pointer; padding:8px 0; border-radius:4px; line-height:1.5;
+}
+.rebench label span { display:block; font:12px/1.5 var(--mono); color:var(--muted) }
+.rebench label:hover { color:var(--accent) }
+.rebench input:focus-visible + label { outline:2px solid white; outline-offset:2px }
+.rebench input:checked + label { background:#153648; color:var(--accent); box-shadow:inset 0 -2px var(--accent) }
+.rebench .scores { display:none; order:1; grid-column:1/-1 }
+.rebench input:checked + label + .scores { display:block }
+.rebench .table-scroll { margin:0 }
+.rebench table { display:table; width:100%; margin:0; font-size:15px; line-height:1.45 }
+.rebench :is(th,td) {
+  min-width:0; padding:10px 8px; border:0; border-bottom:1px solid var(--line);
+  vertical-align:middle; white-space:normal; background:transparent;
+}
+.rebench thead th { color:var(--muted); font-size:14px; font-weight:500 }
+.rebench th:not(:first-child),.rebench td { text-align:right; white-space:nowrap }
+.rebench td { font:14px/1.6 var(--mono) }
+.rebench td:first-of-type { color:var(--accent); width:25% }
+.rebench td i { display:block; height:3px; border-radius:1px; background:currentColor }
+.rebench small { font-size:12px; color:#ffacd2; margin-left:10px }
+@media(max-width:650px) {
+  .rebench { grid-template-columns:repeat(3,minmax(0,1fr)); padding:6px }
+  .rebench :is(th,td) { padding:8px 4px }
+  .rebench small { display:block; margin:2px 0 0 }
+  .rebench td:first-of-type { width:auto }
+}
+@media(max-width:420px) {
+  .rebench :is(th,td) { padding:8px 3px }
+  .rebench label,.rebench tbody th { font-size:14px }
+  .rebench thead th,.rebench td { font-size:12px }
+}
