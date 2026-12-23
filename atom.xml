@@ -10,7 +10,176 @@
   <rights>All rights reserved 2026, Chao</rights>
   <subtitle>AI 系统工程</subtitle>
   <title>Chao Lab</title>
-  <updated>2026-12-22T02:54:48.800Z</updated>
+  <updated>2026-12-23T01:40:27.346Z</updated>
+  <entry>
+    <author>
+      <name>Chao</name>
+    </author>
+    <category term="AI 学习路线" scheme="https://dochaoing.github.io/categories/AI-%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/"/>
+    <category term="AI 入门" scheme="https://dochaoing.github.io/tags/AI-%E5%85%A5%E9%97%A8/"/>
+    <category term="LLM" scheme="https://dochaoing.github.io/tags/LLM/"/>
+    <category term="向量检索" scheme="https://dochaoing.github.io/tags/%E5%90%91%E9%87%8F%E6%A3%80%E7%B4%A2/"/>
+    <category term="多模态" scheme="https://dochaoing.github.io/tags/%E5%A4%9A%E6%A8%A1%E6%80%81/"/>
+    <content type="html"><![CDATA[<p>「电脑进水了，能先修再报销吗？」</p>
+<p>做公司 IT 助手时，你可能会遇到三个名字很像的模型。它们都能接收这句话，返回的结果却完全不同。</p>
+<ul>
+<li><a href="https://huggingface.co/Qwen/Qwen3-0.6B">Qwen3-0.6B</a> 生成<strong>文字</strong>，适合把查到的规定解释给同事听。</li>
+<li><a href="https://huggingface.co/Qwen/Qwen3-Embedding-0.6B">Qwen3-Embedding-0.6B</a> 把文字编码成<strong>向量</strong>，也就是一组数字，方便检索系统找到意思相近的条款。</li>
+<li><a href="https://huggingface.co/Qwen/Qwen3-Reranker-0.6B">Qwen3-Reranker-0.6B</a> 还需要提供候选条款。它给每一对「问题和条款」打<strong>相关性分数</strong>，方便重新排序。</li>
+</ul>
+<p>三个名字里的 0.6B 都表示约 6 亿个参数。挑模型时，我会先问：<strong>调用方拿到返回值后，要用它做什么？</strong></p>
+<h2 id="一张工单，八种文字和数字任务"><a href="https://dochaoing.github.io/notes/model-types/#一张工单，八种文字和数字任务" class="headerlink" title="一张工单，八种文字和数字任务"></a>一张工单，八种文字和数字任务</h2><p>模型从训练数据中学到规律。给它新的输入，它可以预测一个类别、估计一个数值，也可以生成一段新内容。你在聊天窗口里用到的大语言模型（LLM），只是其中一种。下面按任务来分，同一个模型可以承担多种任务。</p>
+<table>
+<thead>
+<tr>
+<th>模型或任务</th>
+<th>输入 → 输出与用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>分类</td>
+<td>工单正文 → 「硬件故障」。从固定标签里选一项，把单子分给对应团队。</td>
+</tr>
+<tr>
+<td>回归</td>
+<td>机型、故障类型、备件库存 → 预计维修小时数。用历史完工记录训练，按预测误差验收。</td>
+</tr>
+<tr>
+<td>向量模型</td>
+<td>一段话 → 一组数字。让「电脑泡水」也有机会搜到「设备液体侵入」。</td>
+</tr>
+<tr>
+<td>重排模型</td>
+<td>问题和一条候选规定 → 相关性分数。把最能回答问题的条款往前排。</td>
+</tr>
+<tr>
+<td>对话模型</td>
+<td>问题和制度原文 → 带出处的回复。也能做摘要、翻译、字段提取。</td>
+</tr>
+<tr>
+<td>推理模型</td>
+<td>多条规则和具体条件 → 判断与依据。例如同时核对购买日期、保修期和进水免责条款。</td>
+</tr>
+<tr>
+<td>代码模型</td>
+<td>接口定义和需求 → 补全代码、补丁或测试用例。例如给报修接口补一条重复提交测试。</td>
+</tr>
+<tr>
+<td>时间序列预测</td>
+<td>每小时报修量和日历信息 → 下周各时段的单量，用于安排值班。</td>
+</tr>
+</tbody></table>
+<p><strong>怎么选第一版？</strong> 只有几个稳定类别、手上又有标注好的历史工单，可以先用词频特征配合逻辑回归做分类。估算维修时长，可以先比较「同类工单的历史中位数」和梯度提升树的预测误差。这样就有了判断新模型是否值得上线的参照。</p>
+<p>对话、推理和编程有很大交集。比如 <a href="https://huggingface.co/deepseek-ai/DeepSeek-R1">DeepSeek-R1</a> 侧重多步推理，<a href="https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct">Qwen2.5-Coder</a> 侧重代码，通用语言模型也可以写程序。选代码模型时，我会让它们改同一个仓库，比较补丁能否编译、通过测试，以及有没有改动需求之外的行为。</p>
+<h2 id="输入换成照片、录音或视频"><a href="https://dochaoing.github.io/notes/model-types/#输入换成照片、录音或视频" class="headerlink" title="输入换成照片、录音或视频"></a>输入换成照片、录音或视频</h2><p>用户又发来一张电脑照片。读出机身编号、圈出破损区域、回答「屏幕上报了什么错」，分别需要什么能力？</p>
+<table>
+<thead>
+<tr>
+<th>模型或任务</th>
+<th>输入 → 输出与用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>文字识别（OCR）</td>
+<td>铭牌照片 → 序列号文字。比如 <a href="https://huggingface.co/PaddlePaddle/PP-OCRv5_server_rec">PP-OCR</a> 的文字识别模型读取裁好的文字区域。</td>
+</tr>
+<tr>
+<td>目标检测</td>
+<td>照片 → 物体类别和矩形框。例如用 <a href="https://huggingface.co/facebook/detr-resnet-50">DETR</a> 找到图中的笔记本电脑。</td>
+</tr>
+<tr>
+<td>图像分割</td>
+<td>照片和标记点 → 一张标出目标轮廓的掩码。例如用 <a href="https://huggingface.co/facebook/sam-vit-base">SAM</a> 勾出点选的区域。</td>
+</tr>
+<tr>
+<td>视觉语言模型（VLM）</td>
+<td>照片或截图加问题 → 文字回答。例如让 <a href="https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct">Qwen2.5-VL</a> 根据截图解释报错。</td>
+</tr>
+<tr>
+<td>语音识别（ASR）</td>
+<td>维修热线录音 → 转写文本。例如用 <a href="https://huggingface.co/openai/whisper-large-v3">Whisper</a> 留下用户的故障描述。</td>
+</tr>
+<tr>
+<td>语音合成（TTS）</td>
+<td>处理结果文本 → 语音。例如用 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> 播报维修进度。</td>
+</tr>
+<tr>
+<td>图像生成</td>
+<td>文字描述 → 图片。例如用 <a href="https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0">SDXL</a> 为报修指南制作插图。</td>
+</tr>
+<tr>
+<td>视频生成</td>
+<td>分镜描述 → 视频片段。例如用 <a href="https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B">Wan</a> 生成培训短片素材。</td>
+</tr>
+</tbody></table>
+<p>文字、图片、音频等信息形式叫<strong>模态</strong>。看到「多模态」时，分别查模型支持哪些输入和输出。一个能看图回答问题的接口，可能只接受图片和文字、只返回文字。需要它生成图片时，要另外确认输出能力。</p>
+<p>选型还得看错在哪里。序列号里的 <code>0</code> 被识别成 <code>O</code>，整段描述依然通顺，却会查到错误的设备。这里我会单独统计<strong>整串序列号完全匹配的比例</strong>，再用资产库核验编号。</p>
+<h2 id="知识库问答里，三个模型怎么配合"><a href="https://dochaoing.github.io/notes/model-types/#知识库问答里，三个模型怎么配合" class="headerlink" title="知识库问答里，三个模型怎么配合"></a>知识库问答里，三个模型怎么配合</h2><p>回到「能先修再报销吗」。假设公司知识库里只有下面三条规定，内容为教学示例：</p>
+<blockquote>
+<p>A · 外接显示器维修后，凭发票报销。<br>B · 公司笔记本送外维修前，须取得 IT 审批。<br>C · 未经审批自行送修的笔记本，维修费不予报销。</p>
+</blockquote>
+<p><strong>第一步，先补齐问题。</strong> 「电脑」可能指主机、笔记本或显示器。助手可以先追问设备类型，或在有权限时查资产记录。这里假设同事确认是公司笔记本，还没送修。</p>
+<p><strong>第二步，找候选。</strong> 建库时用向量模型（Embedding）把每条规定分别转成向量。提问时只需把新问题编码成向量，交给检索程序比较相似度。换了向量模型，即使新旧向量长度相同，也要检查它们是否在同一个向量空间里。通常需要用新模型重新编码文档、重建索引。</p>
+<p><strong>第三步，给候选排序。</strong> 假设检索返回 A、B、C，留给回答模型的位置只有两条。重排模型（Reranker）逐对读取问题和条款，理想结果是把 B、C 排到前面。A 虽然有「发票」「报销」，适用的设备却不对。相关性分数也不能当作审批通过率。</p>
+<p><strong>第四步，根据证据回答。</strong> 把问题、B 和 C 交给语言模型。一个合格的回答是：</p>
+<blockquote>
+<p>请先向 IT 申请外修审批，再把公司笔记本送修（B）。如果未经审批就送修，即使有发票也不能报销（C）。</p>
+</blockquote>
+<p>这套先检索、再把资料交给模型生成回答的做法叫 <strong>RAG（检索增强生成）</strong>。只有三条规则时，直接把三条都交给模型也值得一试。文档多到放不下，或检索结果里经常混入相似条款时，再分别衡量向量检索和重排带来的收益。</p>
+<p>如果同事接着说「那帮我提交申请」，系统还得校验身份、确认参数、调用工单接口并核对返回的单号。让模型根据执行结果决定下一步做什么，就进入了 <a href="https://dochaoing.github.io/lab/agent-steps/">Agent 的执行循环</a>。模型可以提出工具调用，<strong>申请是否成功要以工单服务的记录为准</strong>。</p>
+<h2 id="答错了，该换哪个模型？"><a href="https://dochaoing.github.io/notes/model-types/#答错了，该换哪个模型？" class="headerlink" title="答错了，该换哪个模型？"></a>答错了，该换哪个模型？</h2><p>沿着刚才的问题，先猜故障发生在哪一步，再展开看答案。</p>
+<details>
+<summary><strong>① 只搜到 A、B，重排能找回 C 吗？</strong></summary>
+<p>单靠重排找不回。它只看到了 A 和 B。先查 C 有没有入库、权限过滤是否符合预期、检索返回了多少条，再比较关键词和向量检索能否找回 C。</p>
+</details>
+
+<details>
+<summary><strong>② 搜到了 C，为什么模型没看到？</strong></summary>
+<p>保留这组三条候选，核对重排分数和实际送入模型的内容。若 C 排第三，检查排序；若 C 排第一却消失了，检查拼接顺序、去重和长度截断。</p>
+</details>
+
+<details>
+<summary><strong>③ 给了 B、C，怎么还答错了？</strong></summary>
+<p>固定这两条证据，要求逐条引用适用规定，再比较不同提示词和生成模型。还可以删掉 C 复测：剩下 B 时，只能确定送修前要审批，无法据此断言未审批的报销结果。</p>
+</details>
+
+<p>在<a href="https://dochaoing.github.io/lab/retrieval-evidence/?lab=retrieval&v=0.2.0#play">检索实验台</a>可以亲手试一次：保留「超时 重试」和 <code>Top K = 2</code>，把「原始排序」改成「按来源去重」。两次都命中了相关文档，证据覆盖率却从 50% 变到 100%。再切到「提交 ACK」，看看同一条规则会删掉什么。这个实验用 BM25 关键词检索和固定语料，单独观察候选变化。</p>
+<h2 id="怎么读模型名字和架构"><a href="https://dochaoing.github.io/notes/model-types/#怎么读模型名字和架构" class="headerlink" title="怎么读模型名字和架构"></a>怎么读模型名字和架构</h2><p>下载模型时，名字里的几个词经常是在回答不同的问题：</p>
+<ul>
+<li><strong>谁发布的，属于哪个系列？</strong> GPT、Claude、Gemini、Qwen、Llama、DeepSeek 等名称常用来指代模型系列。接入时还得确认具体版本、支持的输入输出和使用条款。</li>
+<li><strong>训练到了哪一步？</strong> Base 通常指基础预训练版本；Instruct 表示做过指令微调，通常更适合按要求回答问题。Chat 常用于标明面向对话的版本。不同团队命名习惯有差异。</li>
+<li><strong>内部怎么处理信息？</strong> BERT 这类编码器擅长为输入提取表示；GPT 这类自回归解码器逐步生成后续内容；T5 这类编码器与解码器组合可以把一段输入转换为另一段文本。扩散模型则常用逐步去噪来生成图像。</li>
+<li><strong>调用时用了多少参数？</strong> Dense 表示稠密模型；MoE 表示混合专家模型，路由器为每个 token（文本单元）选择一部分专家参与计算。例如 <a href="https://huggingface.co/Qwen/Qwen3-30B-A3B">Qwen3-30B-A3B</a> 的模型卡列出总参数 305 亿，每个 token 激活 33 亿。部署时仍要为其余权重安排存储。</li>
+<li><strong>以什么精度保存？</strong> FP16、INT8、4-bit 描述数值表示或量化精度。它们影响存储和计算，实际速度还取决于硬件和推理引擎。</li>
+</ul>
+<p>还有两个容易混淆的「推理」：<strong>inference</strong> 指用训练好的模型处理输入，给图片分类也算；<strong>reasoning</strong> 指解决需要多步判断的问题，例如综合多条制度判断能否报销。</p>
+<h2 id="动手查：架构相同，任务相同吗？"><a href="https://dochaoing.github.io/notes/model-types/#动手查：架构相同，任务相同吗？" class="headerlink" title="动手查：架构相同，任务相同吗？"></a>动手查：架构相同，任务相同吗？</h2><p>用下面这段 Python 3 代码读取开头三个模型的公开元数据。只需联网和标准库，无需下载权重。<code>architectures</code> 是配置声明的模型类，<code>pipeline_tag</code> 是模型仓库标注的任务。</p>
+<pre><code class="hljs python"><span class="hljs-keyword">import</span> json
+<span class="hljs-keyword">from</span> urllib.request <span class="hljs-keyword">import</span> urlopen
+
+names = [
+    <span class="hljs-string">&quot;Qwen3-0.6B&quot;</span>,
+    <span class="hljs-string">&quot;Qwen3-Embedding-0.6B&quot;</span>,
+    <span class="hljs-string">&quot;Qwen3-Reranker-0.6B&quot;</span>,
+]
+<span class="hljs-keyword">for</span> name <span class="hljs-keyword">in</span> names:
+    url = <span class="hljs-string">f&quot;https://huggingface.co/api/models/Qwen/<span class="hljs-subst">&#123;name&#125;</span>&quot;</span>
+    <span class="hljs-keyword">with</span> urlopen(url, timeout=<span class="hljs-number">15</span>) <span class="hljs-keyword">as</span> response:
+        model = json.load(response)
+    architecture = model[<span class="hljs-string">&quot;config&quot;</span>][<span class="hljs-string">&quot;architectures&quot;</span>][<span class="hljs-number">0</span>]
+    <span class="hljs-built_in">print</span>(name, architecture, model[<span class="hljs-string">&quot;pipeline_tag&quot;</span>])</code></pre>
+
+<p>写作时，三个仓库的 <code>architectures</code> 都列出 <code>Qwen3ForCausalLM</code>，任务标签却依次是 <code>text-generation</code>、<code>feature-extraction</code> 和 <code>text-ranking</code>。</p>
+<p>再点开开头三份模型卡，看示例代码最后取了什么：对话模型把生成的 token 解码为文字；向量模型提取最后一个有效位置的隐藏状态并归一化；重排模型的 Transformers 示例用 <code>yes</code> 和 <code>no</code> 的相对得分判断相关性。相同的架构名，经过不同训练和输出处理，就能承担不同工作。</p>
+<p>选定任务类型后，再读<a href="https://dochaoing.github.io/2026/08/14/2026-%E5%BC%80%E6%BA%90%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%80%89%E6%8B%A9%E6%8C%87%E5%8D%97/">模型参数、量化和硬件怎么选</a>。如果想自己搭一个问答服务，可以先跑通<a href="https://dochaoing.github.io/2026/08/17/2026-%E4%B8%8D%E7%94%A8LangChain%E5%AE%9E%E7%8E%B0RAG/">最小 RAG</a>，保留一条答错的问题，每次只换一个环节。</p>
+]]></content>
+    <id>https://dochaoing.github.io/notes/model-types/</id>
+    <link href="https://dochaoing.github.io/notes/model-types/"/>
+    <published>2026-12-23T01:35:00.000Z</published>
+    <summary>同样写着 Qwen3 和 0.6B，为什么一个能聊天，一个返回向量，还有一个只打分？从一张报修工单认识语言、推理、代码、Embedding、Reranker、视觉、语音与生成模型。</summary>
+    <title>认识 AI 模型：常见类型、用途与选型</title>
+    <updated>2026-12-23T01:40:27.346Z</updated>
+  </entry>
   <entry>
     <author>
       <name>Chao</name>
@@ -1920,262 +2089,5 @@ npm install -g @anthropic-ai/claude-code</code></pre>
     <summary>从安装启动到第一次真实改动：两种认证方式的区别、权限模式的选择、以及让 Agent 在真实仓库里安全干活的基本约定。</summary>
     <title>Claude Code 入门：安装、认证与权限边界</title>
     <updated>2026-12-18T07:32:09.367Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Chao</name>
-    </author>
-    <category term="其他" scheme="https://dochaoing.github.io/categories/%E5%85%B6%E4%BB%96/"/>
-    <category term="比特币" scheme="https://dochaoing.github.io/tags/%E6%AF%94%E7%89%B9%E5%B8%81/"/>
-    <category term="区块链" scheme="https://dochaoing.github.io/tags/%E5%8C%BA%E5%9D%97%E9%93%BE/"/>
-    <category term="投资风险" scheme="https://dochaoing.github.io/tags/%E6%8A%95%E8%B5%84%E9%A3%8E%E9%99%A9/"/>
-    <category term="数字资产" scheme="https://dochaoing.github.io/tags/%E6%95%B0%E5%AD%97%E8%B5%84%E4%BA%A7/"/>
-    <content type="html"><![CDATA[<p>比特币常被同时描述为电子现金、数字黄金、投机资产和去中心化网络。这些说法分别抓住了它的一部分，却也容易把技术事实、市场叙事和投资判断混在一起。</p>
-<p>本文尝试回答三个问题：</p>
-<ol>
-<li>比特币为什么会在 2008 年出现？</li>
-<li>没有央行的情况下，新比特币如何发行？</li>
-<li>普通人如果考虑投资，应如何评估工具、仓位、托管和风险？</li>
-</ol>
-<blockquote>
-<p>本文只用于技术与金融教育，不构成投资、法律或税务建议。比特币价格可能剧烈波动，甚至可能造成全部本金损失。任何操作前都要确认所在地最新法律，并根据自身财务状况咨询合格专业人士。</p>
-</blockquote>
-<h2 id="一、比特币不是凭空出现的"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#一、比特币不是凭空出现的" class="headerlink" title="一、比特币不是凭空出现的"></a>一、比特币不是凭空出现的</h2><p>比特币之前，数字货币一直面临一个核心问题：数字文件可以无限复制，如何防止同一笔钱被花两次？</p>
-<p>传统支付系统依赖银行或支付公司维护中央账本。密码朋克社区则长期探索另一条路线：用密码学、点对点网络和公开规则建立不依赖单一机构的电子现金。</p>
-<p>比特币组合了多项已有思想：</p>
-<ul>
-<li>公钥密码学：证明谁有权花费一笔钱；</li>
-<li>哈希函数：把数据压缩成难以伪造的指纹；</li>
-<li>工作量证明：让创建新区块需要现实计算成本；</li>
-<li>点对点网络：让许多节点共同传播交易与区块；</li>
-<li>链式时间戳：让修改历史记录变得越来越昂贵；</li>
-<li>经济激励：奖励遵守规则并保护网络的矿工。</li>
-</ul>
-<p>它的创新不是单独发明其中某个零件，而是把这些零件组合成一个能在开放网络中运行的系统。</p>
-<h2 id="二、从白皮书到网络启动"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#二、从白皮书到网络启动" class="headerlink" title="二、从白皮书到网络启动"></a>二、从白皮书到网络启动</h2><p>2008 年 10 月 31 日，化名 <strong>Satoshi Nakamoto（中本聪）</strong> 的作者发布《Bitcoin: A Peer-to-Peer Electronic Cash System》。白皮书提出一种无需金融机构作为可信第三方的点对点电子现金系统。</p>
-<p>2009 年 1 月 3 日，比特币创世区块产生，网络开始运行。中本聪的真实身份至今没有得到可靠证实。这种身份未知并不自动证明系统可靠；比特币的规则是否可信，应由公开代码、共识机制、节点验证和长期运行记录来判断，而不是依赖创始人的权威。</p>
-<p>早期比特币几乎没有市场价格，主要是密码学和开源社区的实验。后来才逐步出现兑换、支付、交易平台、矿池、钱包和托管服务。</p>
-<p>可以把它的发展简化为：</p>
-<pre><code class="hljs text">密码学研究与密码朋克思想
-  → 2008 年白皮书
-  → 2009 年主网启动
-  → 早期点对点转账与挖矿
-  → 交易市场和专业矿业出现
-  → 全球监管、机构产品和金融化</code></pre>
-
-<h2 id="三、比特币到底是什么"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#三、比特币到底是什么" class="headerlink" title="三、比特币到底是什么"></a>三、比特币到底是什么</h2><p>比特币不是存在某个文件夹里的一枚数字硬币。比特币网络维护的是一份公开账本，记录哪些未花费交易输出可以被哪些密钥控制。</p>
-<p>三个概念必须分开：</p>
-<ul>
-<li><strong>Bitcoin 网络</strong>：节点、矿工、协议和区块链组成的系统；</li>
-<li><strong>bitcoin &#x2F; BTC</strong>：网络中的记账单位；</li>
-<li><strong>钱包</strong>：管理私钥、生成地址和签署交易的软件或设备。</li>
-</ul>
-<p>钱包并不真正“存放 BTC”，而是管理能够授权花费的私钥。丢失私钥通常意味着永久失去控制权；别人拿到私钥，则可以转走资产。</p>
-<p>一个 BTC 可以拆分为 100,000,000 个 satoshi，通常简称 sats。因此投资比特币并不需要购买完整的 1 BTC。</p>
-<h2 id="四、比特币如何发行"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#四、比特币如何发行" class="headerlink" title="四、比特币如何发行"></a>四、比特币如何发行</h2><p>比特币没有公司在首次发行时预留全部代币，也没有央行按会议决定增发。新币通过区块中的 <strong>coinbase transaction</strong> 按协议规则产生。</p>
-<p>矿工主要完成以下工作：</p>
-<ol>
-<li>收集并验证尚未确认的交易；</li>
-<li>构造候选区块；</li>
-<li>不断改变随机数并计算哈希；</li>
-<li>尝试找到满足当前难度目标的结果；</li>
-<li>将新区块广播给网络；</li>
-<li>节点独立验证区块是否符合共识规则。</li>
-</ol>
-<p>成功区块的矿工可以获得：</p>
-<pre><code class="hljs text">区块奖励 = 区块补贴（新发行 BTC）+ 区块内交易手续费</code></pre>
-
-<p>矿工不能随意给自己更多新币。若 coinbase 交易超过规则允许的金额，其他节点会拒绝整个区块。</p>
-<h3 id="减半机制"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#减半机制" class="headerlink" title="减半机制"></a>减半机制</h3><p>区块补贴每 210,000 个区块减半一次，大约每四年发生一次：</p>
-<table>
-<thead>
-<tr>
-<th>周期</th>
-<th align="right">每个区块的补贴</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>2009 年启动</td>
-<td align="right">50 BTC</td>
-</tr>
-<tr>
-<td>2012 年第一次减半后</td>
-<td align="right">25 BTC</td>
-</tr>
-<tr>
-<td>2016 年第二次减半后</td>
-<td align="right">12.5 BTC</td>
-</tr>
-<tr>
-<td>2020 年第三次减半后</td>
-<td align="right">6.25 BTC</td>
-</tr>
-<tr>
-<td>2024 年第四次减半后</td>
-<td align="right">3.125 BTC</td>
-</tr>
-</tbody></table>
-<p>由于补贴构成递减的几何级数，比特币总发行量趋近但不会超过约 2,100 万枚。最后一小部分预计到 2140 年前后才逐步发行完毕。</p>
-<p>“固定上限”不等于价格一定上涨。稀缺资产仍然需要需求；需求、监管、技术安全、市场流动性和替代品都可能改变价格。</p>
-<h3 id="新币发行完后谁保护网络"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#新币发行完后谁保护网络" class="headerlink" title="新币发行完后谁保护网络"></a>新币发行完后谁保护网络</h3><p>随着区块补贴降低，矿工收入结构会逐渐更多依赖交易手续费。未来手续费能否持续提供足够安全预算，是比特币长期经济模型的重要讨论之一，不应假定它已经得到永久解决。</p>
-<h2 id="五、为什么挖矿难度会变化"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#五、为什么挖矿难度会变化" class="headerlink" title="五、为什么挖矿难度会变化"></a>五、为什么挖矿难度会变化</h2><p>如果更多计算设备加入，而挖矿难度不变，区块会越来越快产生，发行计划也会失控。比特币会周期性调整工作量证明难度，使长期平均出块速度保持在约十分钟附近。</p>
-<p>这形成一个反馈过程：</p>
-<pre><code class="hljs text">算力增加 → 区块暂时变快 → 难度上调
-算力减少 → 区块暂时变慢 → 难度下调</code></pre>
-
-<p>挖矿不是在“解一道对社会有用的数学题”，而是在进行大量可验证但难以提前预测的哈希尝试。这带来网络攻击成本，也带来能源消耗、设备折旧和产业集中等争议。</p>
-<h2 id="六、比特币为什么有价格"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#六、比特币为什么有价格" class="headerlink" title="六、比特币为什么有价格"></a>六、比特币为什么有价格</h2><p>协议只定义了如何验证和转移 BTC，没有规定它值多少美元或人民币。价格来自市场买卖双方。</p>
-<p>常见需求叙事包括：</p>
-<ul>
-<li>不依赖单一发行机构的稀缺数字资产；</li>
-<li>可以跨网络转移和自托管；</li>
-<li>对某些投资者而言，是传统资产之外的组合选择；</li>
-<li>对部分地区用户而言，是跨境价值转移工具；</li>
-<li>机构产品增加了传统账户中的价格敞口渠道。</li>
-</ul>
-<p>但反方风险同样真实：</p>
-<ul>
-<li>没有现金流，估值高度依赖未来需求；</li>
-<li>价格受市场情绪影响，波动极大；</li>
-<li>政策和税务规则可能改变；</li>
-<li>交易平台可能被攻击、破产或冻结提款；</li>
-<li>私钥可能因操作失误永久丢失；</li>
-<li>网络和市场都可能受到技术或治理事件影响。</li>
-</ul>
-<p>因此，“比特币有稀缺性”和“现在值得以某个价格购买”是两个完全不同的判断。</p>
-<h2 id="七、投资前先通过五个问题"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#七、投资前先通过五个问题" class="headerlink" title="七、投资前先通过五个问题"></a>七、投资前先通过五个问题</h2><p>在研究购买方式前，先回答：</p>
-<ol>
-<li>如果这笔资金损失 70% 或全部损失，会不会影响生活？</li>
-<li>是否已经准备应急金，并处理高息债务？</li>
-<li>投资期限是几个月还是五年以上？</li>
-<li>能否承受价格暴跌时仍不冲动加杠杆或割肉？</li>
-<li>是否理解自己购买的是现货、交易产品、衍生品还是公司股票？</li>
-</ol>
-<p>只要第一项答案是“会”，这笔钱就不适合投入高风险资产。</p>
-<h2 id="八、获得比特币价格敞口的几种方式"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#八、获得比特币价格敞口的几种方式" class="headerlink" title="八、获得比特币价格敞口的几种方式"></a>八、获得比特币价格敞口的几种方式</h2><p>各地区允许的工具不同。下表用于解释结构，不代表推荐：</p>
-<table>
-<thead>
-<tr>
-<th>方式</th>
-<th>实际持有什么</th>
-<th>优点</th>
-<th>主要风险</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>直接持有现货 BTC</td>
-<td>链上资产或平台债权</td>
-<td>可以提币、自托管和链上转账</td>
-<td>平台、私钥、诈骗和转账错误</td>
-</tr>
-<tr>
-<td>合规现货 ETP&#x2F;ETF 类产品</td>
-<td>证券账户中的产品份额</td>
-<td>不需要管理私钥，账户和报表熟悉</td>
-<td>管理费、跟踪误差、托管与交易时段</td>
-</tr>
-<tr>
-<td>期货或其他衍生品</td>
-<td>合约</td>
-<td>可用于专业交易或套期保值</td>
-<td>杠杆、爆仓、展期和复杂定价</td>
-</tr>
-<tr>
-<td>持有相关上市公司</td>
-<td>公司股权</td>
-<td>通过传统证券账户交易</td>
-<td>公司经营风险，不等同于 BTC</td>
-</tr>
-<tr>
-<td>挖矿设备或矿企</td>
-<td>设备或企业权益</td>
-<td>参与网络经济</td>
-<td>电价、难度、设备折旧和运营风险</td>
-</tr>
-</tbody></table>
-<p>美国 SEC 在 2024 年批准了若干现货比特币 ETP 上市交易，但明确表示批准上市不等于认可或推荐比特币。产品是否可买、受何种监管以及税务如何处理，都取决于投资者所在地。</p>
-<h3 id="中国内地读者尤其要注意"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#中国内地读者尤其要注意" class="headerlink" title="中国内地读者尤其要注意"></a>中国内地读者尤其要注意</h3><p>中国人民银行等部门发布的《关于进一步防范和处置虚拟货币交易炒作风险的通知》明确指出，虚拟货币不具有与法定货币等同的法律地位，相关业务活动属于非法金融活动，境外虚拟货币交易所向境内居民提供服务同样受到监管。</p>
-<p>因此，本文不会提供绕过地区限制、支付限制或网络限制的交易教程。人在中国内地时，应以监管部门最新公开文件为准，不要把海外平台“能注册”误解为业务合法、资产受保护或风险可控。</p>
-<h2 id="九、一个不依赖预测价格的投资框架"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#九、一个不依赖预测价格的投资框架" class="headerlink" title="九、一个不依赖预测价格的投资框架"></a>九、一个不依赖预测价格的投资框架</h2><p>如果所在地允许、个人也通过了前面的风险检查，可以用以下框架思考，而不是猜明天涨跌。</p>
-<h3 id="1-先定义最大损失预算"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#1-先定义最大损失预算" class="headerlink" title="1. 先定义最大损失预算"></a>1. 先定义最大损失预算</h3><p>高风险仓位应足够小，即使归零也不会改变家庭计划。不要使用生活费、应急金、学费、房租或短期要用的钱。</p>
-<p>一个简单思路是先确定整个可投资资产中允许承担极端损失的比例，再决定其中有多少分配给比特币。这里没有适合所有人的“标准百分比”。年龄、收入稳定性、负债、家庭责任和风险承受力都会改变答案。</p>
-<h3 id="2-分批投入不等于消除风险"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#2-分批投入不等于消除风险" class="headerlink" title="2. 分批投入不等于消除风险"></a>2. 分批投入不等于消除风险</h3><p>定期定额可以降低一次性择时压力，但不能保证盈利，也不能避免长期下跌。它真正解决的是执行纪律，而不是资产本身的风险。</p>
-<p>记录一份规则：</p>
-<pre><code class="hljs text">固定周期：每月一次
-固定预算：不因短期涨跌临时增加
-最大仓位：达到上限后停止新增
-再平衡：按季度或半年检查
-退出条件：投资逻辑、法律环境或个人财务发生变化</code></pre>
-
-<h3 id="3-不使用杠杆"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#3-不使用杠杆" class="headerlink" title="3. 不使用杠杆"></a>3. 不使用杠杆</h3><p>比特币本身已经高度波动。杠杆会把暂时回撤变成强制平仓，还会引入资金费率、保证金和交易对手风险。对初学者而言，“能承受现货波动”与“能控制杠杆风险”不是一回事。</p>
-<h3 id="4-计算总成本"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#4-计算总成本" class="headerlink" title="4. 计算总成本"></a>4. 计算总成本</h3><p>需要比较的不只是买卖手续费，还包括：</p>
-<ul>
-<li>买卖价差；</li>
-<li>入金、出金与链上转账费用；</li>
-<li>ETP 管理费与跟踪误差；</li>
-<li>外汇转换成本；</li>
-<li>税费和报税成本；</li>
-<li>硬件钱包与备份成本。</li>
-</ul>
-<p>频繁交易会让这些摩擦不断累积。</p>
-<h2 id="十、托管：平台保管还是自己保管"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#十、托管：平台保管还是自己保管" class="headerlink" title="十、托管：平台保管还是自己保管"></a>十、托管：平台保管还是自己保管</h2><h3 id="第三方托管"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#第三方托管" class="headerlink" title="第三方托管"></a>第三方托管</h3><p>交易平台或专业托管人控制私钥，用户看到的是账户余额。操作方便，但需要承担对方被攻击、停止服务、冻结账户或破产的风险。</p>
-<p>检查：监管身份、资产隔离方式、提款规则、安全历史、费用、保险范围，以及机构失败时用户处于什么法律位置。</p>
-<h3 id="自托管"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#自托管" class="headerlink" title="自托管"></a>自托管</h3><p>用户自己控制私钥或助记词，不依赖平台批准提款，但所有安全责任也由自己承担。</p>
-<p>基本原则：</p>
-<ul>
-<li>助记词永不拍照、截图、上传网盘或输入陌生网页；</li>
-<li>任何索要私钥或助记词的“客服”都是危险信号；</li>
-<li>大额转账前先做小额测试；</li>
-<li>仔细核对地址和网络，链上转账通常不可撤销；</li>
-<li>备份需要防火、防水、防盗，并考虑继承方案；</li>
-<li>使用硬件钱包前确认来源、初始化过程和恢复流程。</li>
-</ul>
-<p>“Not your keys, not your coins”强调第三方风险，但自托管并不天然更安全。缺乏备份知识的人自行保管，可能比可靠托管更容易永久丢失资产。</p>
-<h2 id="十一、最常见的骗局"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#十一、最常见的骗局" class="headerlink" title="十一、最常见的骗局"></a>十一、最常见的骗局</h2><p>看到以下情况应立即停止：</p>
-<ul>
-<li>承诺固定收益、保本或稳赚；</li>
-<li>陌生网友、恋爱对象或群聊导师带单；</li>
-<li>要求把 BTC 转入所谓“量化托管地址”；</li>
-<li>账户显示盈利，但提款前要求继续缴税或解冻费；</li>
-<li>冒充监管机构、平台客服或名人；</li>
-<li>以空投、钱包升级为名索要助记词；</li>
-<li>声称 AI 机器人能无风险套利；</li>
-<li>已被骗后，又有人收费承诺追回资产。</li>
-</ul>
-<p>链上交易可追踪不等于资金一定能追回。转账前的验证远比事后追讨有效。</p>
-<h2 id="十二、理解比特币的正确学习顺序"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#十二、理解比特币的正确学习顺序" class="headerlink" title="十二、理解比特币的正确学习顺序"></a>十二、理解比特币的正确学习顺序</h2><p>如果目标是研究，而不是马上交易，可以按顺序完成：</p>
-<ol>
-<li>阅读白皮书，理解它试图解决的问题；</li>
-<li>区分地址、私钥、钱包、节点和矿工；</li>
-<li>理解 UTXO、区块、确认和手续费；</li>
-<li>了解工作量证明、难度调整和减半；</li>
-<li>在测试网络体验钱包和转账，不投入真实资金；</li>
-<li>阅读所在地监管和税务文件；</li>
-<li>最后才研究投资工具与仓位。</li>
-</ol>
-<p>这能避免一个常见错误：只研究价格图，却不了解自己买的资产如何运行和保存。</p>
-<h2 id="总结"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#总结" class="headerlink" title="总结"></a>总结</h2><p>比特币的起点是一项点对点电子现金实验。它通过工作量证明、节点验证和预先定义的减半规则，在没有中央发行机构的情况下分发新币，总量趋近约 2,100 万枚。</p>
-<p>但技术上的稀缺性不会自动转化为投资收益。理性参与需要同时理解：</p>
-<pre><code class="hljs text">协议规则 + 市场需求 + 法律环境 + 投资工具
-+ 仓位管理 + 托管安全 + 诈骗风险</code></pre>
-
-<p>如果无法解释私钥、减半、托管方式和最大可能损失，就还没有准备好用真金白银参与。</p>
-<h2 id="主要资料"><a href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/#主要资料" class="headerlink" title="主要资料"></a>主要资料</h2><ul>
-<li><a href="https://bitcoin.org/en/bitcoin-paper">中本聪：Bitcoin 白皮书</a></li>
-<li><a href="https://developer.bitcoin.org/reference/block_chain.html">Bitcoin Developer Reference：区块与区块奖励</a></li>
-<li><a href="https://developer.bitcoin.org/devguide/mining.html">Bitcoin Developer Guide：Mining</a></li>
-<li><a href="https://bitcoin.org/en/faq">Bitcoin.org：总量与发行 FAQ</a></li>
-<li><a href="https://www.pbc.gov.cn/tiaofasi/144941/3581332/4348658/index.html">中国人民银行：关于进一步防范和处置虚拟货币交易炒作风险的通知</a></li>
-<li><a href="https://www.sec.gov/newsroom/speeches-statements/gensler-statement-spot-bitcoin-011023">SEC：现货比特币 ETP 批准声明</a></li>
-<li><a href="https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/crypto-asset-custody-basics-retail-investors-investor-bulletin-0">Investor.gov：加密资产托管基础</a></li>
-<li><a href="https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-alerts/crypto-scams">Investor.gov：加密资产诈骗警示</a></li>
-</ul>
-]]></content>
-    <id>https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/</id>
-    <link href="https://dochaoing.github.io/2026/08/30/2026-%E6%AF%94%E7%89%B9%E5%B8%81%E8%B5%B7%E6%BA%90%E5%8F%91%E8%A1%8C%E4%B8%8E%E6%8A%95%E8%B5%84/"/>
-    <published>2026-08-30T01:00:00.000Z</published>
-    <summary>从密码朋克运动和中本聪白皮书讲起，解释比特币如何发行、挖矿与减半，并建立一套不依赖价格预测的投资和风险管理框架。</summary>
-    <title>比特币从哪里来：起源、发行机制与理性投资指南</title>
-    <updated>2026-12-18T07:32:09.369Z</updated>
   </entry>
 </feed>
